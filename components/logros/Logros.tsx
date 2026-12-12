@@ -26,6 +26,17 @@ const TRAZOS = {
   horizonte: "M3 19h18 M6 15a6 6 0 0 1 12 0 M12 2v3 M4 7l2 2m12 0 2-2",
 };
 
+const NOMBRES_CORTOS = {
+  paso: "Primer paso", distancia: "10 km", subida: "1.000 m", rutas: "5 rutas",
+  sierras: "Nueva sierra", racha: "3 semanas", cumbre: "Gran subida", horizonte: "Horizontes",
+};
+const COLORES = {
+  paso: "bg-accent", distancia: "bg-[#24634d]", subida: "bg-[#785c26]", rutas: "bg-house",
+  sierras: "bg-[#446037]", racha: "bg-[#8a5336]", cumbre: "bg-[#375759]", horizonte: "bg-[#604868]",
+};
+const CANDADO = "M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2";
+type Insignia = (typeof progreso.insignias)[number];
+
 function Medidor({ titulo, valor, maximo }: { titulo: string; valor: number; maximo: number }) {
   return (
     <div className="space-y-1">
@@ -40,59 +51,75 @@ function Medidor({ titulo, valor, maximo }: { titulo: string; valor: number; max
 
 export function Logros() {
   const [filtro, fijarFiltro] = useState<Filtro>("Todas");
+  const [seleccion, fijarSeleccion] = useState<Insignia["id"]>();
   const [meta, fijarMeta] = useDemo("logros:meta-rutas", METAS[0] ?? 20);
   const { preferencias } = usePreferencias();
   const insignias = progreso.insignias.filter(({ conseguida }) => filtro === "Todas" || conseguida === (filtro === "Conseguidas"));
 
+  const activa = insignias.find(({ id }) => id === seleccion);
+
   return (
-    <div className="space-y-6">
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <section className="ticket flex min-w-0 flex-wrap items-center gap-5 p-4 sm:p-6" aria-labelledby="nivel">
-          <Anillo valor={progreso.xpNivel / progreso.xpPorNivel} etiqueta={`Progreso del nivel ${progreso.nivel}`} className="size-32 shrink-0">
-            <span className="block text-xs font-bold">Nivel</span>
-            <span className="text-4xl font-extrabold">{progreso.nivel}</span>
+    <div className="space-y-5">
+      <div className="grid items-start gap-5 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+        <section className="ticket flex min-w-0 flex-col items-center gap-2 p-4 text-center sm:p-6" aria-label="Nivel y experiencia">
+          <Anillo valor={progreso.xpNivel / progreso.xpPorNivel}
+            etiqueta={`Nivel ${progreso.nivel}, Explorador de senderos. Progreso`} className="size-44 max-w-full sm:size-52">
+            <span className="mb-1 flex justify-center text-accent [&_svg]:size-8"><Icono nombre="rutas" /></span>
+            <span className="block text-2xl font-extrabold">Nivel {progreso.nivel}</span>
+            <span className="mx-auto block max-w-32 text-xs leading-tight text-ink-soft">Explorador de senderos</span>
           </Anillo>
-          <div className="min-w-0 flex-[1_1_12rem] space-y-3">
-            <h2 id="nivel" className="text-2xl">Nivel {progreso.nivel}</h2>
-            <p className="text-ink-soft">{FORMATO.format(progreso.xp)} XP en total</p>
-            <Medidor titulo="XP de este nivel" valor={progreso.xpNivel} maximo={progreso.xpPorNivel} />
-            <p className="text-sm text-ink-soft">Te faltan {progreso.xpPorNivel - progreso.xpNivel} XP para subir de nivel.</p>
-          </div>
+          <p className="text-sm font-bold" aria-label="XP de este nivel">
+            {FORMATO.format(progreso.xpNivel)} / {FORMATO.format(progreso.xpPorNivel)} XP
+          </p>
+          <details className="text-sm text-ink-soft">
+            <summary className="min-h-11 cursor-pointer py-3">Detalle de experiencia</summary>
+            <p>{FORMATO.format(progreso.xp)} XP en total</p>
+            <p>Te faltan {progreso.xpPorNivel - progreso.xpNivel} XP para subir de nivel.</p>
+          </details>
         </section>
-        <section className="on-dark rounded-panel bg-house p-4 text-white sm:p-6" aria-labelledby="racha">
-          <p className="eyebrow flex items-center gap-2"><Icono nombre="actividad" /> Racha semanal</p>
-          <h2 id="racha" className="mt-2 text-3xl">{progreso.racha} {progreso.racha === 1 ? "semana" : "semanas"}</h2>
-          <p className="mt-2 text-white/85">Una ruta de lunes a domingo mantiene la racha.</p>
+
+        <section className="ticket min-w-0 space-y-3 p-3 sm:p-6" aria-labelledby="insignias">
+          <h2 id="insignias" className="text-xl">Insignias</h2>
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Filtrar insignias">
+            {FILTROS.map((opcion) => (
+              <button key={opcion} type="button" className="chip min-h-11 px-2 text-sm" aria-pressed={filtro === opcion}
+                onClick={() => { fijarFiltro(opcion); fijarSeleccion(undefined); }}>{opcion}</button>
+            ))}
+          </div>
+          <p role="status" className="sr-only">{insignias.length} insignias visibles</p>
+          {insignias.length === 0 && <p>No hay insignias en este filtro.</p>}
+          <ul className="grid grid-cols-3 gap-1 sm:gap-2">
+            {insignias.map((insignia) => (
+              <li key={insignia.id} className="min-w-0">
+                <button type="button" aria-expanded={activa?.id === insignia.id}
+                  aria-label={`${insignia.titulo}, ${insignia.conseguida ? "conseguida" : "bloqueada"}`}
+                  onClick={() => fijarSeleccion(activa?.id === insignia.id ? undefined : insignia.id)}
+                  className="flex min-h-11 w-full cursor-pointer flex-col items-center gap-1 rounded-field p-1 text-center hover:bg-mint aria-expanded:bg-mint">
+                  <span className={`grid size-14 place-items-center text-white [clip-path:polygon(50%_0,96%_25%,96%_75%,50%_100%,4%_75%,4%_25%)] ${insignia.conseguida ? COLORES[insignia.id] : "bg-gray-500"}`}>
+                    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor"
+                      strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d={insignia.conseguida ? TRAZOS[insignia.id] : CANDADO} />
+                    </svg>
+                  </span>
+                  <span className="text-xs font-bold wrap-anywhere">{NOMBRES_CORTOS[insignia.id]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div role="status">
+            {activa && <div className="rounded-field bg-mint p-3">
+              <h3>{activa.titulo}</h3>
+              <p className="text-sm">{activa.detalle}</p>
+              <p className="text-xs font-bold">{activa.conseguida ? "Conseguida" : "Bloqueada"}</p>
+            </div>}
+          </div>
         </section>
       </div>
 
-      <section className="ticket space-y-4 p-4 sm:p-6" aria-labelledby="insignias">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="insignias" className="text-2xl">Insignias</h2>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar insignias">
-            {FILTROS.map((opcion) => (
-              <button key={opcion} type="button" className="chip text-sm" aria-pressed={filtro === opcion}
-                onClick={() => fijarFiltro(opcion)}>{opcion}</button>
-            ))}
-          </div>
-        </div>
-        <p role="status" className="sr-only">{insignias.length} insignias visibles</p>
-        {insignias.length === 0 && <p>No hay insignias en este filtro.</p>}
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {insignias.map((insignia) => (
-            <li key={insignia.id} className="flex min-w-0 gap-3 rounded-field bg-white/70 p-3">
-              <svg viewBox="0 0 24 24" className={`size-11 shrink-0 rounded-full p-2.5 ${insignia.conseguida ? "bg-mint text-accent" : "bg-paper text-ink-soft"}`}
-                fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d={TRAZOS[insignia.id]} />
-              </svg>
-              <div className="min-w-0 wrap-anywhere">
-                <h3>{insignia.titulo}</h3>
-                <p className="mt-1 text-sm text-ink-soft">{insignia.detalle}</p>
-                <p className="mt-1 text-xs font-bold">{insignia.conseguida ? "Conseguida" : "Bloqueada"}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+      <section className="on-dark rounded-panel bg-house p-4 text-white sm:p-6" aria-labelledby="racha">
+        <p className="eyebrow flex items-center gap-2"><Icono nombre="actividad" /> Racha semanal</p>
+        <h2 id="racha" className="mt-2 text-3xl">{progreso.racha} {progreso.racha === 1 ? "semana" : "semanas"}</h2>
+        <p className="mt-2 text-white/85">Una ruta de lunes a domingo mantiene la racha.</p>
       </section>
 
       <div className="grid gap-5 md:grid-cols-2">

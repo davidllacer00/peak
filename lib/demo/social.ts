@@ -37,9 +37,10 @@ export interface Mensaje {
   autor?: string;
   texto?: string;
   ruta?: string;
+  fecha?: string;
 }
 
-interface Conversacion {
+export interface Conversacion {
   id: string;
   nombre: string;
   grupo: boolean;
@@ -50,10 +51,10 @@ interface Conversacion {
 export const CONVERSACIONES: Conversacion[] = [
   { id: "marta", nombre: "Marta Ferrer", grupo: false, noLeidos: 1, mensajes: [
     { id: "m1", autor: "marta", texto: "¡Hola! ¿Has hecho alguna ruta por Penyagolosa?" },
-    { id: "m2", autor: "marta", ruta: RUTAS_DEMO[0]?.id },
+    { id: "m2", autor: "marta", fecha: "2026-12-12T09:24:00Z", ruta: RUTAS_DEMO[0]?.id },
   ] },
   { id: "jordi", nombre: "Jordi Pla", grupo: false, noLeidos: 0, mensajes: [
-    { id: "m1", autor: "jordi", texto: "Si vas al Garbí, guarda tiempo para el mirador." },
+    { id: "m1", autor: "jordi", fecha: "2026-12-12T08:15:00Z", texto: "Si vas al Garbí, guarda tiempo para el mirador." },
   ] },
   ...GRUPOS.map((grupo, indice) => ({
     id: grupo.id,
@@ -62,10 +63,14 @@ export const CONVERSACIONES: Conversacion[] = [
     noLeidos: indice === 1 ? 2 : 0,
     mensajes: [
       { id: "m1", autor: grupo.miembros[0], texto: `¡Ya tenemos fecha! ${grupo.salida}.` },
-      { id: "m2", autor: grupo.miembros[1], texto: "¡Me apunto! Dejo aquí la ruta.", ruta: grupo.ruta },
+      { id: "m2", autor: grupo.miembros[1], texto: "¡Me apunto! Dejo aquí la ruta.", fecha: `2026-12-11T1${indice + 6}:00:00Z`, ruta: grupo.ruta },
     ],
   })),
 ];
+
+export const CHAT_PERSONAS: Conversacion[] = PERSONAS.map(({ id, nombre }) =>
+  CONVERSACIONES.find((conversacion) => conversacion.id === id)
+  ?? { id, nombre, grupo: false, noLeidos: 0, mensajes: [] });
 
 const formatoFecha = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "UTC" });
 export const fechaCorta = (fecha: string) => formatoFecha.format(new Date(fecha));

@@ -223,6 +223,11 @@ h1 { font-weight: 800; letter-spacing: -.032em; }
 
 .app-atajos, .app-yo { display: none; }
 
+/* Bienvenida y entrar ocupan toda la pantalla, sin menú ni pie. */
+body:has(.pantalla-completa) { padding: 0; }
+body:has(.pantalla-completa) :is(.app-header, footer, .solo-dentro) { display: none; }
+body:has(.pantalla-completa) main { max-width: none; margin: 0; padding: 0; }
+
 @media (width < 48rem) {
   html { scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
   body { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
