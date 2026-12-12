@@ -5,11 +5,12 @@ import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap, useMa
 import "leaflet/dist/leaflet.css";
 import type { RouteDetail } from "@/lib/peak/types";
 
-function FitTrack({ track }: { track: [number, number][][] }) {
+function FitTrack({ track, ademas }: { track: [number, number][][]; ademas?: [number, number] }) {
   const map = useMap();
   useEffect(() => {
-    if (track.length) map.fitBounds(track.flat(), { padding: [30, 30], animate: false });
-  }, [map, track]);
+    const puntos = ademas ? [...track.flat(), ademas] : track.flat();
+    if (puntos.length) map.fitBounds(puntos, { padding: [30, 30], maxZoom: 15, animate: false });
+  }, [map, track, ademas]);
   return null;
 }
 
@@ -23,7 +24,7 @@ function Pulsar({ alPulsar }: { alPulsar: (p: [number, number]) => void }) {
   return null;
 }
 
-export default function RoutesMap({ route, posicion, etiquetaPosicion = "Tu posición", marcas, puntos, alElegir, alPulsar }: {
+export default function RoutesMap({ route, posicion, etiquetaPosicion = "Tu posición", marcas, puntos, alElegir, alPulsar, encuadrarPosicion }: {
   route: RouteDetail | null;
   posicion?: [number, number];
   etiquetaPosicion?: string;
@@ -33,6 +34,8 @@ export default function RoutesMap({ route, posicion, etiquetaPosicion = "Tu posi
   puntos?: { id: string; nombre: string; posicion: [number, number] }[];
   alElegir?: (id: string) => void;
   alPulsar?: (p: [number, number]) => void;
+  /** Encuadra también tu posición. No sirve para posiciones que se mueven. */
+  encuadrarPosicion?: boolean;
 }) {
   const start = route?.track[0]?.[0];
   return (
@@ -51,9 +54,9 @@ export default function RoutesMap({ route, posicion, etiquetaPosicion = "Tu posi
           <CircleMarker center={start} radius={8} pathOptions={{ color: "#1e3932", fillColor: "#cba258", fillOpacity: 1 }}>
             <Tooltip>Inicio</Tooltip>
           </CircleMarker>
-          <FitTrack track={route.track} />
         </>
       )}
+      {route && start && <FitTrack track={route.track} ademas={encuadrarPosicion ? posicion : undefined} />}
       {posicion && <CircleMarker center={posicion} radius={9} pathOptions={{ color: "#1e3932", fillColor: "#ffffff", fillOpacity: 1, weight: 4 }}>
         <Tooltip>{etiquetaPosicion}</Tooltip>
       </CircleMarker>}

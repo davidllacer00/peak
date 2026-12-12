@@ -47,3 +47,8 @@ test("interpretar descarta tipos que no casan y huecos en listas", () => {
   assert.deepEqual(interpretar('{"zonas":[null,"a",4]}', { zonas: [] as string[] }), { zonas: ["a"] });
   assert.deepEqual(interpretar("[null,{\"a\":1}]", [] as object[]), [{ a: 1 }]);
 });
+
+test("leerGpx toma el nombre del recorrido, no el de un punto suelto, y entiende los signos escapados", () => {
+  const puntos = '<trkseg><trkpt lat="39" lon="0"/><trkpt lat="39.01" lon="0"/></trkseg>';
+  assert.equal(leerGpx(`<gpx><wpt lat="39" lon="0"><name>Fuente</name></wpt><trk><name>L&apos;Ombria &amp; Cim</name>${puntos}</trk></gpx>`).nombre, "L'Ombria & Cim");
+});
