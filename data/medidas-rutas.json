@@ -1,0 +1,1038 @@
+[
+ {
+  "id": "osm-17870802",
+  "nombre": "PR-CV 79 · Llucena - Sant Joan de Penyagolosa",
+  "zona": "Penyagolosa",
+  "km": 41.3,
+  "desnivelM": 1520,
+  "duracionMin": 810,
+  "altitudMaxM": 1522,
+  "circular": false,
+  "inicio": {
+   "lat": 40.138000929056055,
+   "lon": -0.28035961876575366
+  }
+ },
+ {
+  "id": "osm-3244717",
+  "nombre": "PR-V 66 · Sant Joan - Sant Joan por Monte Bovalar",
+  "zona": "Penyagolosa",
+  "km": 10.3,
+  "desnivelM": 380,
+  "duracionMin": 202,
+  "altitudMaxM": 1610,
+  "circular": true,
+  "inicio": {
+   "lat": 40.26319797545298,
+   "lon": -0.3764093754059095
+  }
+ },
+ {
+  "id": "osm-12704107",
+  "nombre": "Camí Natural Ruta dels Molins d'Aigua",
+  "zona": "Penyagolosa",
+  "km": 22.3,
+  "desnivelM": 330,
+  "duracionMin": 375,
+  "altitudMaxM": 586,
+  "circular": false,
+  "inicio": {
+   "lat": 40.125435279536376,
+   "lon": -0.2535890148152362
+  }
+ },
+ {
+  "id": "osm-5502022",
+  "nombre": "PR-CV 320 · Soneja - La Dehesa",
+  "zona": "Serra d'Espadà",
+  "km": 29.2,
+  "desnivelM": 660,
+  "duracionMin": 520,
+  "altitudMaxM": 445,
+  "circular": false,
+  "inicio": {
+   "lat": 39.81629079050647,
+   "lon": -0.42052959159626935
+  }
+ },
+ {
+  "id": "osm-12820834",
+  "nombre": "SL-CV 29 · Cap al Massís Campana-Torques",
+  "zona": "Serra d'Espadà",
+  "km": 4.8,
+  "desnivelM": 200,
+  "duracionMin": 96,
+  "altitudMaxM": 660,
+  "circular": true,
+  "inicio": {
+   "lat": 39.90716267923744,
+   "lon": -0.34025973106848545
+  }
+ },
+ {
+  "id": "osm-12821933",
+  "nombre": "PR-CV 140 · Aín - Suera, per Benitandús",
+  "zona": "Serra d'Espadà",
+  "km": 19.4,
+  "desnivelM": 780,
+  "duracionMin": 389,
+  "altitudMaxM": 581,
+  "circular": false,
+  "inicio": {
+   "lat": 39.952500909658745,
+   "lon": -0.3336768766664575
+  }
+ },
+ {
+  "id": "osm-1231892",
+  "nombre": "PR-CV 369 · Estivella - Penya Roja",
+  "zona": "Serra Calderona",
+  "km": 20.9,
+  "desnivelM": 590,
+  "duracionMin": 388,
+  "altitudMaxM": 582,
+  "circular": true,
+  "inicio": {
+   "lat": 39.70493861800221,
+   "lon": -0.34960140153957275
+  }
+ },
+ {
+  "id": "osm-13526080",
+  "nombre": "SL-CV 24 · Senda Vella al Garbí",
+  "zona": "Serra Calderona",
+  "km": 6.1,
+  "desnivelM": 410,
+  "duracionMin": 148,
+  "altitudMaxM": 587,
+  "circular": false,
+  "inicio": {
+   "lat": 39.71005350073338,
+   "lon": -0.36145619884951286
+  }
+ },
+ {
+  "id": "osm-1231858",
+  "nombre": "SL-CV 108 · Sender de la Calderona",
+  "zona": "Serra Calderona",
+  "km": 16,
+  "desnivelM": 430,
+  "duracionMin": 294,
+  "altitudMaxM": 363,
+  "circular": false,
+  "inicio": {
+   "lat": 39.67386128390401,
+   "lon": -0.27622422435530947
+  }
+ },
+ {
+  "id": "osm-12935032",
+  "nombre": "C1 · Circular las Rozas",
+  "zona": "Alto Palancia",
+  "km": 15.9,
+  "desnivelM": 500,
+  "duracionMin": 302,
+  "altitudMaxM": 1139,
+  "circular": false,
+  "inicio": {
+   "lat": 40.05815542720354,
+   "lon": -0.6488858283958724
+  }
+ },
+ {
+  "id": "osm-20743657",
+  "nombre": "PR-CV 448 · Sendero dels Tossals de Castelló",
+  "zona": "Desert de les Palmes",
+  "km": 22.8,
+  "desnivelM": 780,
+  "duracionMin": 439,
+  "altitudMaxM": 448,
+  "circular": false,
+  "inicio": {
+   "lat": 40.003856903233164,
+   "lon": -0.07505675727098156
+  }
+ },
+ {
+  "id": "osm-1400221",
+  "nombre": "PR-CV 397.1 · Carrerassa del Reboll",
+  "zona": "Desert de les Palmes",
+  "km": 2.9,
+  "desnivelM": 120,
+  "duracionMin": 59,
+  "altitudMaxM": 216,
+  "circular": false,
+  "inicio": {
+   "lat": 40.06473769978807,
+   "lon": 0.051187532025113336
+  }
+ },
+ {
+  "id": "osm-7813110",
+  "nombre": "Ruta Regajo",
+  "zona": "Rincón de Ademuz",
+  "km": 3,
+  "desnivelM": 60,
+  "duracionMin": 54,
+  "altitudMaxM": 937,
+  "circular": true,
+  "inicio": {
+   "lat": 40.13089296921813,
+   "lon": -1.304067229965911
+  }
+ },
+ {
+  "id": "osm-14511641",
+  "nombre": "PR-CV 102 · Embalse de Buseo",
+  "zona": "Chulilla y Los Serranos",
+  "km": 42.7,
+  "desnivelM": 720,
+  "duracionMin": 730,
+  "altitudMaxM": 677,
+  "circular": false,
+  "inicio": {
+   "lat": 39.59854891047776,
+   "lon": -0.9495287774563459
+  }
+ },
+ {
+  "id": "osm-13840809",
+  "nombre": "PR-CV 223 · Sot de Chera - El Justal",
+  "zona": "Chulilla y Los Serranos",
+  "km": 3.3,
+  "desnivelM": 110,
+  "duracionMin": 63,
+  "altitudMaxM": 752,
+  "circular": false,
+  "inicio": {
+   "lat": 39.60616259196043,
+   "lon": -0.9247762387916028
+  }
+ },
+ {
+  "id": "osm-12141442",
+  "nombre": "PR-CV 45 · Callosa d'En Sarrià - Confrides pel riu",
+  "zona": "Puig Campana y Aitana",
+  "km": 45.7,
+  "desnivelM": 800,
+  "duracionMin": 786,
+  "altitudMaxM": 756,
+  "circular": false,
+  "inicio": {
+   "lat": 38.652566632220015,
+   "lon": -0.12807793045403965
+  }
+ },
+ {
+  "id": "osm-11364266",
+  "nombre": "PR-CV 289.1 · Pujada Puigcampana",
+  "zona": "Puig Campana y Aitana",
+  "km": 4.6,
+  "desnivelM": 450,
+  "duracionMin": 146,
+  "altitudMaxM": 1366,
+  "circular": false,
+  "inicio": {
+   "lat": 38.603983234696834,
+   "lon": -0.19117308072779932
+  }
+ },
+ {
+  "id": "osm-17595270",
+  "nombre": "PR-CV 13 · Finestrat - Polop",
+  "zona": "Puig Campana y Aitana",
+  "km": 27.5,
+  "desnivelM": 1340,
+  "duracionMin": 581,
+  "altitudMaxM": 982,
+  "circular": false,
+  "inicio": {
+   "lat": 38.625884025466725,
+   "lon": -0.13663258690470986
+  }
+ },
+ {
+  "id": "osm-10861285",
+  "nombre": "PR-V 81 · Vuelta al la hoya por el Menejador",
+  "zona": "Serra de Mariola",
+  "km": 37.1,
+  "desnivelM": 1170,
+  "duracionMin": 703,
+  "altitudMaxM": 1336,
+  "circular": false,
+  "inicio": {
+   "lat": 38.62338003478047,
+   "lon": -0.56538418880194
+  }
+ },
+ {
+  "id": "osm-10861633",
+  "nombre": "PR-CV 127.1 · Camí dels Geladors Enlace",
+  "zona": "Serra de Mariola",
+  "km": 6.2,
+  "desnivelM": 280,
+  "duracionMin": 128,
+  "altitudMaxM": 1078,
+  "circular": false,
+  "inicio": {
+   "lat": 38.65111008565519,
+   "lon": -0.580116739124557
+  }
+ },
+ {
+  "id": "osm-1833312",
+  "nombre": "Antic Camí Real",
+  "zona": "Penyagolosa",
+  "km": 11.5,
+  "desnivelM": 520,
+  "duracionMin": 238,
+  "altitudMaxM": 1210,
+  "circular": false,
+  "inicio": {
+   "lat": 40.29161912210582,
+   "lon": -0.2857522952478515
+  }
+ },
+ {
+  "id": "osm-11888599",
+  "nombre": "Cursa Vistabella",
+  "zona": "Penyagolosa",
+  "km": 28.6,
+  "desnivelM": 1130,
+  "duracionMin": 568,
+  "altitudMaxM": 1588,
+  "circular": true,
+  "inicio": {
+   "lat": 40.27628428396818,
+   "lon": -0.31534199222299286
+  }
+ },
+ {
+  "id": "osm-1343480",
+  "nombre": "PR-CV 138 · Eslida a Chóvar",
+  "zona": "Serra d'Espadà",
+  "km": 17.8,
+  "desnivelM": 880,
+  "duracionMin": 376,
+  "altitudMaxM": 823,
+  "circular": false,
+  "inicio": {
+   "lat": 39.87908956824214,
+   "lon": -0.30644247253474916
+  }
+ },
+ {
+  "id": "osm-4768244",
+  "nombre": "Ruta del Patrimonio",
+  "zona": "Serra d'Espadà",
+  "km": 4.7,
+  "desnivelM": 240,
+  "duracionMin": 100,
+  "altitudMaxM": 688,
+  "circular": true,
+  "inicio": {
+   "lat": 39.85140647244186,
+   "lon": -0.31880203320283607
+  }
+ },
+ {
+  "id": "osm-12105523",
+  "nombre": "Ruta sin nombre",
+  "zona": "Serra d'Espadà",
+  "km": 3.9,
+  "desnivelM": 260,
+  "duracionMin": 94,
+  "altitudMaxM": 455,
+  "circular": false,
+  "inicio": {
+   "lat": 39.92554318600465,
+   "lon": -0.26801119720718986
+  }
+ },
+ {
+  "id": "osm-12938296",
+  "nombre": "PR-CV 241 · Font del Nogueret - Font de Cabres",
+  "zona": "Serra d'Espadà",
+  "km": 15.5,
+  "desnivelM": 690,
+  "duracionMin": 319,
+  "altitudMaxM": 534,
+  "circular": true,
+  "inicio": {
+   "lat": 39.80485630808613,
+   "lon": -0.27799669024240564
+  }
+ },
+ {
+  "id": "osm-1232206",
+  "nombre": "PR-CV 63.9",
+  "zona": "Serra Calderona",
+  "km": 23,
+  "desnivelM": 690,
+  "duracionMin": 432,
+  "altitudMaxM": 775,
+  "circular": false,
+  "inicio": {
+   "lat": 39.770811486875665,
+   "lon": -0.5214695969801152
+  }
+ },
+ {
+  "id": "osm-1235976",
+  "nombre": "PR-CV 8",
+  "zona": "Serra Calderona",
+  "km": 2,
+  "desnivelM": 70,
+  "duracionMin": 39,
+  "altitudMaxM": 788,
+  "circular": false,
+  "inicio": {
+   "lat": 39.73545007701808,
+   "lon": -0.481030227666435
+  }
+ },
+ {
+  "id": "osm-13525855",
+  "nombre": "PR-CV 318 · Sendero Albalat dels Tarongers",
+  "zona": "Serra Calderona",
+  "km": 12.3,
+  "desnivelM": 390,
+  "duracionMin": 233,
+  "altitudMaxM": 369,
+  "circular": true,
+  "inicio": {
+   "lat": 39.69721132444607,
+   "lon": -0.34506068727293376
+  }
+ },
+ {
+  "id": "osm-1400222",
+  "nombre": "PR-CV 397 · Agulles de Santa Àgueda",
+  "zona": "Desert de les Palmes",
+  "km": 10.1,
+  "desnivelM": 390,
+  "duracionMin": 200,
+  "altitudMaxM": 392,
+  "circular": true,
+  "inicio": {
+   "lat": 40.05646737040407,
+   "lon": 0.06276834317339698
+  }
+ },
+ {
+  "id": "osm-11269012",
+  "nombre": "PR-CV 451 · Les Fonts del Desert",
+  "zona": "Desert de les Palmes",
+  "km": 13.4,
+  "desnivelM": 600,
+  "duracionMin": 275,
+  "altitudMaxM": 701,
+  "circular": true,
+  "inicio": {
+   "lat": 40.0792859108803,
+   "lon": 0.0328107860894087
+  }
+ },
+ {
+  "id": "osm-13473571",
+  "nombre": "PR-CV 459 · Camí de la Serra d'Orpesa",
+  "zona": "Desert de les Palmes",
+  "km": 18.4,
+  "desnivelM": 410,
+  "duracionMin": 326,
+  "altitudMaxM": 397,
+  "circular": true,
+  "inicio": {
+   "lat": 40.092192221841074,
+   "lon": 0.12357512509239056
+  }
+ },
+ {
+  "id": "osm-17440742",
+  "nombre": "PR-CV 378 · Ermita la Magdalena - Ermita Sant Vicent - Ermita la Magdalena",
+  "zona": "Desert de les Palmes",
+  "km": 15.3,
+  "desnivelM": 430,
+  "duracionMin": 282,
+  "altitudMaxM": 345,
+  "circular": true,
+  "inicio": {
+   "lat": 40.054303796767904,
+   "lon": -0.042596134479322645
+  }
+ },
+ {
+  "id": "osm-7653863",
+  "nombre": "PR-CV 131.2 · Ruta de Cavanilles",
+  "zona": "Rincón de Ademuz",
+  "km": 31.8,
+  "desnivelM": 760,
+  "duracionMin": 572,
+  "altitudMaxM": 1095,
+  "circular": false,
+  "inicio": {
+   "lat": 40.03448099780187,
+   "lon": -1.3538522223379286
+  }
+ },
+ {
+  "id": "osm-7658947",
+  "nombre": "PR-V 131.3 · Ruta del Ebrón",
+  "zona": "Rincón de Ademuz",
+  "km": 21.1,
+  "desnivelM": 310,
+  "duracionMin": 355,
+  "altitudMaxM": 905,
+  "circular": false,
+  "inicio": {
+   "lat": 40.14965611280611,
+   "lon": -1.323578188779345
+  }
+ },
+ {
+  "id": "osm-13854730",
+  "nombre": "Ruta Riberas del Ebrón",
+  "zona": "Rincón de Ademuz",
+  "km": 7.9,
+  "desnivelM": 110,
+  "duracionMin": 132,
+  "altitudMaxM": 825,
+  "circular": true,
+  "inicio": {
+   "lat": 40.10031102892435,
+   "lon": -1.2713743926733074
+  }
+ },
+ {
+  "id": "osm-13855417",
+  "nombre": "PR-CV 131.6 · Ruta del Bohilgues y del Val",
+  "zona": "Rincón de Ademuz",
+  "km": 27.4,
+  "desnivelM": 650,
+  "duracionMin": 491,
+  "altitudMaxM": 948,
+  "circular": false,
+  "inicio": {
+   "lat": 40.062726605147404,
+   "lon": -1.3354934427079064
+  }
+ },
+ {
+  "id": "osm-13855893",
+  "nombre": "PR-CV 131.4 · Entrada Ruta del Rodeno",
+  "zona": "Rincón de Ademuz",
+  "km": 2.8,
+  "desnivelM": 150,
+  "duracionMin": 60,
+  "altitudMaxM": 1070,
+  "circular": false,
+  "inicio": {
+   "lat": 40.14698572181095,
+   "lon": -1.31298229050857
+  }
+ },
+ {
+  "id": "osm-13855894",
+  "nombre": "PR-CV 131.4 · Derivación al Mas de los Mudos",
+  "zona": "Rincón de Ademuz",
+  "km": 10.2,
+  "desnivelM": 290,
+  "duracionMin": 189,
+  "altitudMaxM": 1032,
+  "circular": false,
+  "inicio": {
+   "lat": 40.13899568880477,
+   "lon": -1.2879992441419224
+  }
+ },
+ {
+  "id": "osm-13855895",
+  "nombre": "PR-CV 131.4 · Ruta del Rodeno",
+  "zona": "Rincón de Ademuz",
+  "km": 29,
+  "desnivelM": 480,
+  "duracionMin": 496,
+  "altitudMaxM": 1198,
+  "circular": true,
+  "inicio": {
+   "lat": 40.12645350823146,
+   "lon": -1.2499074421602312
+  }
+ },
+ {
+  "id": "osm-9608045",
+  "nombre": "PR-CV 223 · Sot de Chera - El Justal",
+  "zona": "Chulilla y Los Serranos",
+  "km": 8.4,
+  "desnivelM": 320,
+  "duracionMin": 166,
+  "altitudMaxM": 636,
+  "circular": true,
+  "inicio": {
+   "lat": 39.620384316440315,
+   "lon": -0.9080394572385869
+  }
+ },
+ {
+  "id": "osm-12552766",
+  "nombre": "PR-CV 92 · Chelva - Peña Cortada",
+  "zona": "Chulilla y Los Serranos",
+  "km": 24.5,
+  "desnivelM": 580,
+  "duracionMin": 440,
+  "altitudMaxM": 552,
+  "circular": false,
+  "inicio": {
+   "lat": 39.75542701265382,
+   "lon": -0.9936213255359548
+  }
+ },
+ {
+  "id": "osm-13729760",
+  "nombre": "PR-CV 468 · Cuevas y cimas de Bugarra",
+  "zona": "Chulilla y Los Serranos",
+  "km": 14.1,
+  "desnivelM": 570,
+  "duracionMin": 282,
+  "altitudMaxM": 491,
+  "circular": true,
+  "inicio": {
+   "lat": 39.60408037109435,
+   "lon": -0.7560395704315012
+  }
+ },
+ {
+  "id": "osm-13835620",
+  "nombre": "PR-CV 290 · Gestalgar - Balneario Chulilla - Gestalgar",
+  "zona": "Chulilla y Los Serranos",
+  "km": 16.6,
+  "desnivelM": 270,
+  "duracionMin": 283,
+  "altitudMaxM": 351,
+  "circular": true,
+  "inicio": {
+   "lat": 39.62775191495409,
+   "lon": -0.8747702608596919
+  }
+ },
+ {
+  "id": "osm-13849493",
+  "nombre": "PR-CV 291 · Gestalgar - El Salto - Pera - Gestalgar",
+  "zona": "Chulilla y Los Serranos",
+  "km": 17.8,
+  "desnivelM": 520,
+  "duracionMin": 334,
+  "altitudMaxM": 681,
+  "circular": true,
+  "inicio": {
+   "lat": 39.600029602521786,
+   "lon": -0.8275258837742212
+  }
+ },
+ {
+  "id": "osm-14511616",
+  "nombre": "PR-CV 101 · Los Tres Picos",
+  "zona": "Chulilla y Los Serranos",
+  "km": 21.7,
+  "desnivelM": 530,
+  "duracionMin": 394,
+  "altitudMaxM": 1123,
+  "circular": true,
+  "inicio": {
+   "lat": 39.61628308604647,
+   "lon": -0.9793261649251757
+  }
+ },
+ {
+  "id": "osm-14512563",
+  "nombre": "PN5 · La Cueva Negra",
+  "zona": "Chulilla y Los Serranos",
+  "km": 18.6,
+  "desnivelM": 820,
+  "duracionMin": 382,
+  "altitudMaxM": 1075,
+  "circular": false,
+  "inicio": {
+   "lat": 39.61088678982606,
+   "lon": -0.9868986034441897
+  }
+ },
+ {
+  "id": "osm-14512603",
+  "nombre": "PN6 · Camino de herradura Chera - Sot de Chera",
+  "zona": "Chulilla y Los Serranos",
+  "km": 18.3,
+  "desnivelM": 450,
+  "duracionMin": 330,
+  "altitudMaxM": 636,
+  "circular": false,
+  "inicio": {
+   "lat": 39.5943608973542,
+   "lon": -0.9728448201502533
+  }
+ },
+ {
+  "id": "osm-14512748",
+  "nombre": "SND8 · Ruta Circular Chera - Sot de Chera",
+  "zona": "Chulilla y Los Serranos",
+  "km": 19.7,
+  "desnivelM": 570,
+  "duracionMin": 369,
+  "altitudMaxM": 826,
+  "circular": true,
+  "inicio": {
+   "lat": 39.6009739147836,
+   "lon": -0.9736030880815785
+  }
+ },
+ {
+  "id": "osm-86531",
+  "nombre": "PR-CV 17 · Polop - Collado del Llamp i Pouet - Polop",
+  "zona": "Puig Campana y Aitana",
+  "km": 17.9,
+  "desnivelM": 740,
+  "duracionMin": 361,
+  "altitudMaxM": 976,
+  "circular": true,
+  "inicio": {
+   "lat": 38.595839072896496,
+   "lon": -0.15049332224408885
+  }
+ },
+ {
+  "id": "osm-1482237",
+  "nombre": "PR-CV 18 · Guadalest - Cumbre de Aixortà",
+  "zona": "Puig Campana y Aitana",
+  "km": 21.3,
+  "desnivelM": 830,
+  "duracionMin": 422,
+  "altitudMaxM": 1049,
+  "circular": false,
+  "inicio": {
+   "lat": 38.678443982824206,
+   "lon": -0.19250788740847252
+  }
+ },
+ {
+  "id": "osm-9575603",
+  "nombre": "Camino del Sureste - Ramal de Villajoyosa",
+  "zona": "Puig Campana y Aitana",
+  "km": 24.2,
+  "desnivelM": 320,
+  "duracionMin": 404,
+  "altitudMaxM": 228,
+  "circular": false,
+  "inicio": {
+   "lat": 38.504401411584446,
+   "lon": -0.23238697747944725
+  }
+ },
+ {
+  "id": "osm-11364267",
+  "nombre": "PR-CV 289 · Volta al Puigcampana",
+  "zona": "Puig Campana y Aitana",
+  "km": 23.3,
+  "desnivelM": 1130,
+  "duracionMin": 490,
+  "altitudMaxM": 953,
+  "circular": false,
+  "inicio": {
+   "lat": 38.582776366688215,
+   "lon": -0.2095194636069007
+  }
+ },
+ {
+  "id": "osm-12594427",
+  "nombre": "PR-CV 21 · Port de Tudons - Benifato",
+  "zona": "Puig Campana y Aitana",
+  "km": 29.4,
+  "desnivelM": 1180,
+  "duracionMin": 589,
+  "altitudMaxM": 1416,
+  "circular": false,
+  "inicio": {
+   "lat": 38.6741203673304,
+   "lon": -0.23020380184445152
+  }
+ },
+ {
+  "id": "osm-14044172",
+  "nombre": "PR-CV 20 · Port de Tudons - Cim d'Aitana",
+  "zona": "Puig Campana y Aitana",
+  "km": 20.2,
+  "desnivelM": 780,
+  "duracionMin": 401,
+  "altitudMaxM": 1523,
+  "circular": false,
+  "inicio": {
+   "lat": 38.65026092260126,
+   "lon": -0.32481337942110705
+  }
+ },
+ {
+  "id": "osm-17572996",
+  "nombre": "PR-CV 12 · Finestrat-Sella",
+  "zona": "Puig Campana y Aitana",
+  "km": 34.7,
+  "desnivelM": 760,
+  "duracionMin": 616,
+  "altitudMaxM": 728,
+  "circular": false,
+  "inicio": {
+   "lat": 38.576874595205695,
+   "lon": -0.20869768478498815
+  }
+ },
+ {
+  "id": "osm-17657636",
+  "nombre": "PR-CV 13",
+  "zona": "Puig Campana y Aitana",
+  "km": 2.9,
+  "desnivelM": 180,
+  "duracionMin": 67,
+  "altitudMaxM": 714,
+  "circular": false,
+  "inicio": {
+   "lat": 38.60860261118083,
+   "lon": -0.20585011516585772
+  }
+ },
+ {
+  "id": "osm-8167684",
+  "nombre": "PR-CV 37 · Montcabrer desde Cocentaina",
+  "zona": "Serra de Mariola",
+  "km": 16.8,
+  "desnivelM": 840,
+  "duracionMin": 356,
+  "altitudMaxM": 1302,
+  "circular": true,
+  "inicio": {
+   "lat": 38.73660227317276,
+   "lon": -0.49016348899160667
+  }
+ },
+ {
+  "id": "osm-9426295",
+  "nombre": "PR-CV 27 · Senda d'Agres - Cocentaina",
+  "zona": "Serra de Mariola",
+  "km": 16.7,
+  "desnivelM": 1130,
+  "duracionMin": 408,
+  "altitudMaxM": 1220,
+  "circular": false,
+  "inicio": {
+   "lat": 38.77603441003623,
+   "lon": -0.5139684846946603
+  }
+ },
+ {
+  "id": "osm-10277782",
+  "nombre": "SL-V 25.5",
+  "zona": "Serra de Mariola",
+  "km": 3.2,
+  "desnivelM": 210,
+  "duracionMin": 76,
+  "altitudMaxM": 755,
+  "circular": false,
+  "inicio": {
+   "lat": 38.69030500533286,
+   "lon": -0.5175629136410076
+  }
+ },
+ {
+  "id": "osm-10860115",
+  "nombre": "PR-V 26 · Ibi - Serra del Menejador",
+  "zona": "Serra de Mariola",
+  "km": 21.6,
+  "desnivelM": 1140,
+  "duracionMin": 467,
+  "altitudMaxM": 1339,
+  "circular": false,
+  "inicio": {
+   "lat": 38.65903191873347,
+   "lon": -0.5424021397306682
+  }
+ },
+ {
+  "id": "osm-10861145",
+  "nombre": "PR-V 127 · Camí dels Geladors",
+  "zona": "Serra de Mariola",
+  "km": 28.5,
+  "desnivelM": 1030,
+  "duracionMin": 556,
+  "altitudMaxM": 1241,
+  "circular": false,
+  "inicio": {
+   "lat": 38.62850919516534,
+   "lon": -0.5758290802734545
+  }
+ },
+ {
+  "id": "osm-17518725",
+  "nombre": "PR-CV 4 · Banyeres - MolÍ l'ombria - Banyeres",
+  "zona": "Serra de Mariola",
+  "km": 19.6,
+  "desnivelM": 260,
+  "duracionMin": 326,
+  "altitudMaxM": 880,
+  "circular": true,
+  "inicio": {
+   "lat": 38.71199710292849,
+   "lon": -0.6574476713688155
+  }
+ },
+ {
+  "id": "osm-17848626",
+  "nombre": "PR-CV 56 · Muro d'Alcoi - Racó Llobet",
+  "zona": "Serra de Mariola",
+  "km": 27,
+  "desnivelM": 1250,
+  "duracionMin": 561,
+  "altitudMaxM": 1077,
+  "circular": false,
+  "inicio": {
+   "lat": 38.776435485945456,
+   "lon": -0.4518792678760577
+  }
+ },
+ {
+  "id": "osm-18148157",
+  "nombre": "PR-CV 122 · Senda del Barranc dels Tarongers",
+  "zona": "Serra de Mariola",
+  "km": 8.3,
+  "desnivelM": 330,
+  "duracionMin": 165,
+  "altitudMaxM": 665,
+  "circular": true,
+  "inicio": {
+   "lat": 38.793497716254286,
+   "lon": -0.6077395747851184
+  }
+ },
+ {
+  "id": "osm-20583570",
+  "nombre": "La font roja",
+  "zona": "Serra de Mariola",
+  "km": 17.1,
+  "desnivelM": 800,
+  "duracionMin": 356,
+  "altitudMaxM": 1342,
+  "circular": false,
+  "inicio": {
+   "lat": 38.6593743073696,
+   "lon": -0.5420418254702078
+  }
+ },
+ {
+  "id": "osm-20583616",
+  "nombre": "Al naixement del vinalopó",
+  "zona": "Serra de Mariola",
+  "km": 5,
+  "desnivelM": 110,
+  "duracionMin": 88,
+  "altitudMaxM": 844,
+  "circular": false,
+  "inicio": {
+   "lat": 38.71580248601338,
+   "lon": -0.6481739135332076
+  }
+ },
+ {
+  "id": "osm-20602892",
+  "nombre": "El xicotet",
+  "zona": "Serra de Mariola",
+  "km": 1.4,
+  "desnivelM": 60,
+  "duracionMin": 29,
+  "altitudMaxM": 1100,
+  "circular": true,
+  "inicio": {
+   "lat": 38.66378579047777,
+   "lon": -0.5387136571740734
+  }
+ },
+ {
+  "id": "osm-20602893",
+  "nombre": "El barranc de l'infern",
+  "zona": "Serra de Mariola",
+  "km": 4.5,
+  "desnivelM": 250,
+  "duracionMin": 100,
+  "altitudMaxM": 1185,
+  "circular": true,
+  "inicio": {
+   "lat": 38.66499602313417,
+   "lon": -0.540101105130396
+  }
+ },
+ {
+  "id": "osm-20602894",
+  "nombre": "El Menejador",
+  "zona": "Serra de Mariola",
+  "km": 5.5,
+  "desnivelM": 260,
+  "duracionMin": 117,
+  "altitudMaxM": 1342,
+  "circular": true,
+  "inicio": {
+   "lat": 38.65845390183329,
+   "lon": -0.5396592238421376
+  }
+ },
+ {
+  "id": "osm-20605676",
+  "nombre": "A l'ombra de les caves",
+  "zona": "Serra de Mariola",
+  "km": 7.6,
+  "desnivelM": 460,
+  "duracionMin": 172,
+  "altitudMaxM": 1219,
+  "circular": true,
+  "inicio": {
+   "lat": 38.76809233442784,
+   "lon": -0.5032528409965121
+  }
+ },
+ {
+  "id": "osm-20605677",
+  "nombre": "Camí d'aigues",
+  "zona": "Serra de Mariola",
+  "km": 6.7,
+  "desnivelM": 60,
+  "duracionMin": 109,
+  "altitudMaxM": 780,
+  "circular": false,
+  "inicio": {
+   "lat": 38.71913856578058,
+   "lon": -0.6259504018878462
+  }
+ },
+ {
+  "id": "osm-20605678",
+  "nombre": "Una cita amb la història",
+  "zona": "Serra de Mariola",
+  "km": 9.2,
+  "desnivelM": 510,
+  "duracionMin": 201,
+  "altitudMaxM": 698,
+  "circular": false,
+  "inicio": {
+   "lat": 38.74715809391482,
+   "lon": -0.4414247644310031
+  }
+ },
+ {
+  "id": "osm-20605679",
+  "nombre": "Miradors de Solana",
+  "zona": "Serra de Mariola",
+  "km": 4.6,
+  "desnivelM": 250,
+  "duracionMin": 101,
+  "altitudMaxM": 889,
+  "circular": false,
+  "inicio": {
+   "lat": 38.70409830632204,
+   "lon": -0.49521588364408
+  }
+ }
+]

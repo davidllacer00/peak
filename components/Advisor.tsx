@@ -1,0 +1,307 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import type { Pieza, Veredicto } from "@/lib/asesor";
+import { entender, lugarEn, zonaMasCercana, type Clave, type Plan } from "@/lib/peak/entender";
+import { ASESOR_AGENT_ID } from "@/lib/peak/site";
+import type { RouteDetail } from "@/lib/peak/types";
+import type { WeatherSummary } from "@/lib/weather-summary";
+import { LogoMark } from "./Logo";
+
+const RoutesMap = dynamic(() => import("./RoutesMap"), { ssr: false });
+
+interface Propuesta {
+  ruta: RouteDetail;
+  medidas: { km: number; desnivelM: number; duracionMin: number; circular: boolean };
+  veredicto: Veredicto;
+  motivos: string[];
+  tiempo: WeatherSummary["resumen"];
+  fin: string;
+  equipo: Pieza[];
+}
+type Respuesta = { aviso: string; recomendada: Propuesta; alternativas: Propuesta[] };
+
+const PREGUNTAS: { clave: Clave; texto: string; ejemplo: string }[] = [
+  { clave: "zona", texto: "¡Buenas! Soy el Tío Pepe. Cuéntame qué te apetece: ¿por dónde quieres andar? Puedes decirme una sierra, un pueblo o que te da igual.", ejemplo: "Por la Calderona, cerca de Xàtiva, me da igual…" },
+  { clave: "fecha", texto: "¿Qué día quieres ir?", ejemplo: "Mañana, el sábado, el 20…" },
+  { clave: "hora", texto: "¿A qué hora quieres empezar a andar?", ejemplo: "A las 9, temprano, después de comer…" },
+  { clave: "nivel", texto: "¿Cómo vas de piernas?", ejemplo: "Tranquilo, normal, fuerte, unos 12 km…" },
+  { clave: "transporte", texto: "Y para llegar, ¿vas en coche o en transporte público?", ejemplo: "En coche, en bus…" },
+];
+
+/** Lo que suelta el Tío Pepe al oír cada respuesta. */
+const PULLA: Record<Clave, (valor: string) => string> = {
+  zona: (v) => (v ? "Buen sitio. Yo eso me lo subía en chanclas en el 92." : "¿Te da igual? Pues déjame a mí, que de esto sé más que el del mapa."),
+  fecha: () => "Ese día, apuntado. Como llueva, que conste que mi rodilla no ha dicho nada todavía.",
+  hora: (v) => (v < "09:00" ? "Madrugando, como Dios manda. No como tu primo." : v >= "12:00" ? "¿A esas horas? Luego no me llores que se hace de noche." : "Buena hora, con su almuerzo en medio, que es lo importante."),
+  nivel: (v) => (v === "fuerte" ? "Fuerte, dice. Eso dijo mi cuñado y bajó en mula." : v === "tranquilo" ? "Tranquilito. Así se llega, que las prisas son para el AVE." : "Normal. Que es lo que dice todo el mundo, hasta que ve la cuesta."),
+  transporte: (v) => (v === "coche" ? "En coche. Aparca a la sombra y no en mitad del camino, que te conozco." : "En transporte público: mira el horario de vuelta, que el último no espera a nadie."),
+};
+
+async function pedirRuta(plan: Plan): Promise<Respuesta> {
+  const res = await fetch(`/api/asesor?${new URLSearchParams(plan as Record<string, string>)}`);
+  const body = (await res.json()) as Respuesta & { error?: { mensaje?: string } };
+  if (!res.ok || !body.recomendada) throw new Error(body.error?.mensaje ?? "No he podido calcularlo. Inténtalo otra vez.");
+  return body;
+}
+
+/** Lo que el agente de voz recibe para contarlo. */
+function resumenHablado({ aviso, recomendada: p }: Respuesta): string {
+  const lluvia = p.tiempo.lluvia;
+  return [
+    aviso,
+    `Ruta: ${p.ruta.name}, en ${p.ruta.province}. ${p.medidas.km} km ${p.medidas.circular ? "circular" : "ida y vuelta"}, unos ${p.medidas.desnivelM} m de subida, ${horas(p.medidas.duracionMin)} andando, acabaría hacia las ${p.fin}.`,
+    `Veredicto: ${VEREDICTO[p.veredicto].titulo}. ${p.motivos.join(" ")}`,
+    `Tiempo: ${p.tiempo.cielo_dominante}, de ${num(p.tiempo.temperatura.min_c)} a ${num(p.tiempo.temperatura.max_c)} grados, viento ${num(p.tiempo.viento.max_kmh)} km/h con rachas de ${num(p.tiempo.viento.rachas_max_kmh)}, lluvia ${num(lluvia.prob_max_pct)} %.`,
+    `Imprescindible: ${p.equipo.filter((e) => e.prioridad === "imprescindible").map((e) => e.nombre).join(", ")}.`,
+  ].filter(Boolean).join(" ");
+}
+
+/** Traduce lo que manda el agente a un plan válido; null si falta algo. */
+async function planDeVoz(datos: Record<string, unknown>): Promise<Plan | null> {
+  const texto = (k: string) => String(datos[k] ?? "").trim();
+  let zona = entender(texto("zona"), "zona", hoy()).zona;
+  zona ??= (await zonaDesdePueblo(texto("zona")).catch(() => null))?.zona ?? "";
+  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(texto("dia")) ? texto("dia") : entender(texto("dia"), "fecha", hoy()).fecha;
+  const hora = entender(texto("hora"), "hora", hoy()).hora;
+  const nivel = entender(texto("ritmo"), "nivel", hoy()).nivel;
+  const transporte = entender(texto("transporte").replace("_", " "), "transporte", hoy()).transporte;
+  return fecha && hora && nivel && transporte ? { zona, fecha, hora, nivel, transporte } : null;
+}
+
+type Voz = { sendUserMessage: (t: string) => void; endSession: () => Promise<void> };
+
+const hoy = () => new Date().toLocaleDateString("en-CA");
+const enLetra = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+
+/** Busca un pueblo de la Comunitat Valenciana y devuelve la zona con rutas más cercana. */
+async function zonaDesdePueblo(texto: string): Promise<{ zona: string; pueblo: string } | null> {
+  const nombre = lugarEn(texto);
+  if (nombre.length < 3) return null;
+  const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nombre)}&count=10&language=es&countryCode=ES&format=json`);
+  if (!res.ok) return null;
+  const { results = [] } = (await res.json()) as { results?: { name: string; admin1_id?: number; latitude: number; longitude: number }[] };
+  const sitio = results.find((r) => r.admin1_id === 2593113);
+  return sitio ? { zona: zonaMasCercana(sitio.latitude, sitio.longitude), pueblo: sitio.name } : null;
+}
+
+const VEREDICTO: Record<Veredicto, { titulo: string; clase: string }> = {
+  ve: { titulo: "Ve: pinta buen día", clase: "bg-petrol text-on-dark" },
+  cuidado: { titulo: "Puedes ir, pero con cuidado", clase: "bg-mustard text-[#2b2118]" },
+  no_vayas: { titulo: "Yo ese día no iría", clase: "bg-tomato text-on-dark" },
+};
+
+const horas = (min: number) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min`;
+const num = (n: number) => Math.round(n).toLocaleString("es-ES");
+
+export function Advisor() {
+  const [plan, setPlan] = useState<Plan>({});
+  const [chat, setChat] = useState<{ yo: boolean; texto: string }[]>([{ yo: false, texto: PREGUNTAS[0]!.texto }]);
+  const [borrador, setBorrador] = useState("");
+  const [buscando, setBuscando] = useState(false);
+  const [resultado, setResultado] = useState<Respuesta | null>(null);
+  const [error, setError] = useState("");
+  const [elegida, setElegida] = useState(0);
+  const [llamada, setLlamada] = useState<"no" | "conectando" | "si">("no");
+  const log = useRef<HTMLDivElement>(null);
+  const voz = useRef<Voz | null>(null);
+  const turno = useRef(0);
+  const intentoVoz = useRef(0);
+
+  const pendiente = PREGUNTAS.find((q) => plan[q.clave] === undefined);
+
+  const decir = (yo: boolean, texto: string) => setChat((c) => [...c, { yo, texto }]);
+
+  /** Calcula y pinta la recomendación; solo cuenta la última petición. */
+  async function calcular(nuevo: Plan): Promise<Respuesta> {
+    const mio = ++turno.current;
+    setPlan(nuevo);
+    setResultado(null);
+    setError("");
+    setElegida(0);
+    try {
+      const body = await pedirRuta(nuevo);
+      if (mio === turno.current) setResultado(body);
+      return body;
+    } catch (e) {
+      if (mio === turno.current) setError(e instanceof Error ? e.message : "No he podido calcularlo.");
+      throw e;
+    }
+  }
+
+  async function colgar() {
+    intentoVoz.current++;
+    const activa = voz.current;
+    voz.current = null;
+    setLlamada("no");
+    await activa?.endSession().catch(() => undefined);
+  }
+
+  async function hablar() {
+    const mio = ++intentoVoz.current;
+    setLlamada("conectando");
+    try {
+      const micro = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micro.getTracks().forEach((t) => t.stop());
+      const { Conversation } = await import("@elevenlabs/client");
+      const creada = await Conversation.startSession({
+        agentId: ASESOR_AGENT_ID,
+        clientTools: {
+          recomendar_ruta: async (datos: Record<string, unknown>) => {
+            const nuevo = await planDeVoz(datos);
+            if (!nuevo) return "Falta alguna respuesta o no se entiende. Pregunta otra vez el día, la hora, el ritmo o el transporte.";
+            try {
+              return resumenHablado(await calcular(nuevo));
+            } catch (e) {
+              return e instanceof Error ? e.message : "No he podido calcularlo.";
+            }
+          },
+        },
+        onMessage: ({ message, source }) => {
+          // El agente intercala marcas de entonación, tipo [warmly]: no se enseñan.
+          if (mio === intentoVoz.current) decir(source !== "ai", message.replace(/\[[a-z ]{2,30}\]\s*/gi, ""));
+        },
+        onDisconnect: () => { if (mio === intentoVoz.current) { voz.current = null; setLlamada("no"); } },
+      });
+      if (mio !== intentoVoz.current) { await creada.endSession(); return; }
+      voz.current = creada;
+      setLlamada("si");
+    } catch {
+      if (mio !== intentoVoz.current) return;
+      setLlamada("no");
+      decir(false, "No he podido abrir la voz (revisa el permiso del micrófono). Escríbeme y seguimos igual.");
+    }
+  }
+
+  useEffect(() => () => { void voz.current?.endSession(); }, []);
+  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" }); }, [chat]);
+
+  async function enviar() {
+    const texto = borrador.trim();
+    if (!texto || buscando) return;
+    setBorrador("");
+    // Con la llamada abierta, lo escrito va al agente.
+    if (voz.current) { decir(true, texto); voz.current.sendUserMessage(texto); return; }
+    const clave = pendiente?.clave ?? null;
+    const nuevo: Plan = entender(texto, clave, hoy());
+    let nota = "";
+    // Si no reconozco la zona, pruebo a buscarlo como pueblo.
+    if (nuevo.zona === undefined && (clave === "zona" || /cerca de|alrededor de/i.test(texto))) {
+      setBuscando(true);
+      const hallado = await zonaDesdePueblo(texto.match(/(?:cerca de|alrededor de)\s+(.+)/i)?.[1] ?? texto).catch(() => null);
+      setBuscando(false);
+      if (hallado) {
+        nuevo.zona = hallado.zona;
+        nota = `Cerca de ${hallado.pueblo} lo que mejor tengo es ${hallado.zona}. `;
+      }
+    }
+    const siguientePlan = { ...plan, ...nuevo };
+    const contestada = (Object.keys(PULLA) as Clave[]).find((k) => (k === clave ? nuevo[k] !== undefined : false));
+    if (contestada) nota += `${PULLA[contestada](nuevo[contestada]!)} `;
+    const siguiente = PREGUNTAS.find((q) => siguientePlan[q.clave] === undefined);
+    const entendido = Object.keys(nuevo).length > 0;
+    const respuesta = !entendido
+      ? (pendiente ? `No te he pillado. ${pendiente.texto} Por ejemplo: ${pendiente.ejemplo}` : "No te he pillado. Dime qué cambiamos: la zona, el día, la hora, el ritmo o el transporte.")
+      : nota + (siguiente
+        ? siguiente.texto
+        : `Vale: ${siguientePlan.zona || "cualquier zona"}, ${enLetra(siguientePlan.fecha!)}, a las ${siguientePlan.hora}, ritmo ${siguientePlan.nivel}, ${siguientePlan.transporte === "coche" ? "en coche" : "en transporte público"}. Dame un momento, que miro las rutas y el tiempo…`);
+    setChat((c) => [...c, { yo: true, texto }, { yo: false, texto: respuesta }]);
+    if (!entendido) return;
+    if (siguiente) setPlan(siguientePlan);
+    else await calcular(siguientePlan).catch(() => undefined);
+  }
+
+  const empezar = () => { void colgar(); turno.current++; setPlan({}); setResultado(null); setError(""); setElegida(0); setChat([{ yo: false, texto: PREGUNTAS[0]!.texto }]); };
+  const opciones = resultado ? [resultado.recomendada, ...resultado.alternativas] : [];
+  const p = opciones[elegida];
+
+  return (
+    <section id="asesor" aria-labelledby="asesor-titulo" className="on-dark bg-pine text-on-dark">
+      <div className="mx-auto max-w-3xl px-4 py-16">
+        <p className="font-hand text-3xl text-mustard">Tu asesor</p>
+        <h1 id="asesor-titulo" className="mt-1 text-4xl sm:text-5xl">Te pregunto y te digo dónde ir</h1>
+
+        <div className="ticket mt-8 space-y-3 p-4 text-ink sm:p-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="mr-auto font-title text-xl">Tío Pepe <span role="status" className="text-sm font-normal text-ink-soft">{llamada === "si" ? "· te escucho" : llamada === "conectando" ? "· conectando…" : ""}</span></p>
+            {ASESOR_AGENT_ID && (llamada === "no"
+              ? <button type="button" className="btn bg-tomato text-on-dark" onClick={() => void hablar()}>Hablar con voz</button>
+              : <button type="button" className="btn bg-card" onClick={() => void colgar()}>Colgar</button>)}
+          </div>
+          <div ref={log} aria-live="polite" aria-label="Conversación" tabIndex={0} className="max-h-80 space-y-3 overflow-y-auto">
+            {chat.map((m, i) => (
+              <div key={i} className={m.yo ? "flex justify-end" : "flex items-start gap-2"}>
+                {!m.yo && <LogoMark className="size-9 shrink-0" />}
+                <p className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.yo ? "bg-petrol text-on-dark" : "bg-paper-2"}`}>{m.texto}</p>
+              </div>
+            ))}
+          </div>
+
+          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
+            <label htmlFor="respuesta" className="sr-only">Tu respuesta</label>
+            <input id="respuesta" value={borrador} onChange={(e) => setBorrador(e.target.value)} autoComplete="off"
+              placeholder={pendiente?.ejemplo ?? "Cambia lo que quieras: «mejor el domingo»"}
+              className="min-h-12 min-w-0 flex-1 rounded-full border-2 border-ink bg-paper px-4" />
+            <button type="submit" className="btn bg-mustard text-[#2b2118]" disabled={buscando || !borrador.trim()}>Enviar</button>
+          </form>
+
+          {error && (
+            <div role="alert" className="rounded-lg border-2 border-ink bg-paper-2 p-3">
+              <p>{error}</p>
+              <button type="button" className="btn mt-3 bg-card" onClick={() => void calcular(plan).catch(() => undefined)}>Reintentar</button>
+            </div>
+          )}
+
+          {p && (
+            <article className="space-y-4 border-t-2 border-ink/30 pt-4">
+              {resultado?.aviso && <p className="rounded-lg border-2 border-ink bg-paper-2 p-3 font-bold">{resultado.aviso}</p>}
+              <p className="font-bold">{elegida === 0 ? "Yo haría esta:" : "Otra opción:"}</p>
+              <h3 className="text-2xl">{p.ruta.name}</h3>
+              <p>
+                {p.ruta.province} · {p.medidas.km.toLocaleString("es-ES")} km{p.medidas.circular ? " (circular)" : " (ida y vuelta)"} · unos {num(p.medidas.desnivelM)} m de subida · {horas(p.medidas.duracionMin)} andando · acabarías hacia las {p.fin}
+              </p>
+              <p className={`rounded-lg border-2 border-ink px-4 py-3 text-xl font-bold ${VEREDICTO[p.veredicto].clase}`}>{VEREDICTO[p.veredicto].titulo}</p>
+              {p.motivos.length > 0 && <ul className="list-disc space-y-1 pl-5">{p.motivos.map((m) => <li key={m}>{m}</li>)}</ul>}
+              <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {[
+                  ["Cielo", p.tiempo.cielo_dominante],
+                  ["Temperatura", `${num(p.tiempo.temperatura.min_c)} a ${num(p.tiempo.temperatura.max_c)} °C`],
+                  ["Viento", `${num(p.tiempo.viento.max_kmh)} km/h, rachas ${num(p.tiempo.viento.rachas_max_kmh)}`],
+                  ["Lluvia", `${num(p.tiempo.lluvia.prob_max_pct)} %, ${p.tiempo.lluvia.mm_total.toLocaleString("es-ES")} mm`],
+                ].map(([k, v]) => (
+                  <div key={k} className="rounded-lg border-2 border-ink/30 p-2">
+                    <dt className="text-sm text-ink-soft">{k}</dt>
+                    <dd className="font-bold">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div>
+                <h4 className="text-xl">Qué llevar</h4>
+                <ul className="mt-2 space-y-2">
+                  {p.equipo.map((e) => (
+                    <li key={e.nombre}><strong>{e.nombre}</strong>{e.prioridad !== "imprescindible" && ` (${e.prioridad})`}: {e.frase}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="ticket isolate h-72 overflow-hidden"><RoutesMap route={p.ruta} /></div>
+              <p className="text-sm text-ink-soft">
+                Es una ruta de OpenStreetMap que el equipo aún no ha revisado; distancia, subida y tiempos son aproximados. Antes de salir mira los avisos de AEMET y si hay prohibiciones por riesgo de incendio.
+              </p>
+              {opciones.length > 1 && (
+                <div className="flex flex-wrap gap-2">
+                  {opciones.map((o, i) => i !== elegida && (
+                    <button key={o.ruta.id} type="button" className="btn bg-card" onClick={() => setElegida(i)}>Ver {o.ruta.name.split(" · ")[0]}</button>
+                  ))}
+                </div>
+              )}
+            </article>
+          )}
+
+          <p className="text-sm text-ink-soft">Si hablas con voz, lo que digas se envía a ElevenLabs, que lo procesa y puede guardar la conversación. No des datos personales. El micrófono solo se activa al pulsar «Hablar con voz».</p>
+          {chat.length > 1 && <button type="button" className="btn bg-card" onClick={empezar}>Empezar de cero</button>}
+        </div>
+      </div>
+    </section>
+  );
+}

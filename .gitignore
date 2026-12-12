@@ -1,0 +1,36 @@
+# dependencias
+node_modules/
+
+# next.js
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# secretos: nunca al repo
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+!.env.example
+
+# supabase local
+supabase/.branches/
+supabase/.temp/
+
+# vercel
+.vercel/
+
+# varios
+.DS_Store
+npm-debug.log*
+coverage/
+data/tmp/
+
+# skills de Claude: solo en local (ocupan ~47 MB y son de terceros)
+.claude/skills/
+
+# caché local de herramientas
+.impeccable/

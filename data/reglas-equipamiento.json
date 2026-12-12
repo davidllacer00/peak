@@ -1,0 +1,528 @@
+[
+ {
+  "equipo": "calzado_alto",
+  "nombre": "Bota de media caña",
+  "condiciones": {
+   "alguna": [
+    {
+     "campo": "ruta.tipo_terreno",
+     "op": "contiene_alguno",
+     "valor": [
+      "pedregoso",
+      "roca",
+      "trepada",
+      "barro"
+     ]
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Ponte la bota de caña: con tanta piedra suelta, un tobillo torcido a mitad de ruta te deja bajando a la pata coja.",
+  "peso": 70
+ },
+ {
+  "equipo": "calzado_alto",
+  "nombre": "Bota de media caña",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "ruta.desnivel_neg_m",
+     "op": ">=",
+     "valor": 800
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Para tanta bajada, mejor bota: sujeta el pie y no se te clavan los dedos en la puntera.",
+  "peso": 50
+ },
+ {
+  "equipo": "calzado_bajo",
+  "nombre": "Zapatilla de montaña / trail",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "ruta.tipo_terreno",
+     "op": "no_contiene_ninguno",
+     "valor": [
+      "pedregoso",
+      "roca",
+      "trepada",
+      "barro",
+      "via_ferrata"
+     ]
+    },
+    {
+     "campo": "ruta.distancia_km",
+     "op": "<",
+     "valor": 15
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Con zapatilla de montaña vas sobrado: es pista y senda buena, no cargues con botas.",
+  "peso": 50
+ },
+ {
+  "equipo": "chubasquero",
+  "nombre": "Chubasquero impermeable",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "clima.banderas.riesgo_lluvia",
+     "op": "=",
+     "valor": true
+    }
+   ]
+  },
+  "prioridad": "imprescindible",
+  "frase": "Llévate el chubasquero, que se pone feo: si te pilla bajando, llegas empapado al coche, te enfrías y te comes tres días de resfriado.",
+  "peso": 90
+ },
+ {
+  "equipo": "chubasquero",
+  "nombre": "Chubasquero impermeable",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "clima.lluvia.prob_max_pct",
+     "op": ">=",
+     "valor": 25
+    },
+    {
+     "campo": "clima.banderas.riesgo_lluvia",
+     "op": "=",
+     "valor": false
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Pinta bien, pero mete el chubasquero en el fondo de la mochila: pesa poco y en montaña el tiempo cambia rápido.",
+  "peso": 50
+ },
+ {
+  "equipo": "muda_en_coche",
+  "nombre": "Muda seca en el coche",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "viaje.transporte",
+     "op": "=",
+     "valor": "coche"
+    }
+   ],
+   "alguna": [
+    {
+     "campo": "clima.banderas.riesgo_lluvia",
+     "op": "=",
+     "valor": true
+    },
+    {
+     "campo": "ruta.tipo_terreno",
+     "op": "contiene_alguno",
+     "valor": [
+      "barro"
+     ]
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Deja una muda y unas zapatillas secas en el coche: volver a casa mojado es como se coge el catarro.",
+  "peso": 60
+ },
+ {
+  "equipo": "camiseta_recambio",
+  "nombre": "Camiseta técnica de recambio",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "viaje.transporte",
+     "op": "=",
+     "valor": "transporte_publico"
+    }
+   ],
+   "alguna": [
+    {
+     "campo": "clima.banderas.riesgo_lluvia",
+     "op": "=",
+     "valor": true
+    },
+    {
+     "campo": "clima.banderas.calor",
+     "op": "=",
+     "valor": true
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Como vas en bus, mete una camiseta seca en la mochila: no vas a tener coche donde cambiarte y el aire acondicionado del autobús con la ropa sudada no perdona.",
+  "peso": 60
+ },
+ {
+  "equipo": "cortavientos",
+  "nombre": "Cortavientos",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "clima.banderas.viento_fuerte",
+     "op": "=",
+     "valor": true
+    }
+   ]
+  },
+  "prioridad": "imprescindible",
+  "frase": "Cortavientos sí o sí: arriba sopla fuerte y con el sudor el viento te deja helado en cinco minutos.",
+  "peso": 80
+ },
+ {
+  "equipo": "capa_termica",
+  "nombre": "Forro polar o capa térmica",
+  "condiciones": {
+   "alguna": [
+    {
+     "campo": "clima.temperatura.sensacion_min_c",
+     "op": "<=",
+     "valor": 8
+    },
+    {
+     "campo": "clima.temperatura.cumbre_min_estimada_c",
+     "op": "<=",
+     "valor": 8
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Coge un forro: subiendo vas bien, pero en cuanto pares a comer arriba vas a tener frío.",
+  "peso": 60
+ },
+ {
+  "equipo": "capa_termica",
+  "nombre": "Forro polar o capa térmica",
+  "condiciones": {
+   "alguna": [
+    {
+     "campo": "clima.temperatura.sensacion_min_c",
+     "op": "<=",
+     "valor": 3
+    },
+    {
+     "campo": "clima.temperatura.cumbre_min_estimada_c",
+     "op": "<=",
+     "valor": 3
+    }
+   ]
+  },
+  "prioridad": "imprescindible",
+  "frase": "Hoy hace frío de verdad: forro polar imprescindible, que con 2 o 3 grados y algo de aire no se aguanta parado.",
+  "peso": 90
+ },
+ {
+  "equipo": "guantes",
+  "nombre": "Guantes finos",
+  "condiciones": {
+   "alguna": [
+    {
+     "campo": "clima.temperatura.sensacion_min_c",
+     "op": "<=",
+     "valor": 3
+    },
+    {
+     "campo": "clima.temperatura.cumbre_min_estimada_c",
+     "op": "<=",
+     "valor": 3
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Unos guantes finos: con las manos heladas no hay quien saque el bocadillo ni agarre una roca.",
+  "peso": 50
+ },
+ {
+  "equipo": "gorro",
+  "nombre": "Gorro o braga de cuello",
+  "condiciones": {
+   "alguna": [
+    {
+     "campo": "clima.temperatura.sensacion_min_c",
+     "op": "<=",
+     "valor": 3
+    },
+    {
+     "campo": "clima.banderas.viento_fuerte",
+     "op": "=",
+     "valor": true
+    }
+   ]
+  },
+  "prioridad": "opcional",
+  "frase": "Un gorro o una braga de cuello abulta nada y en la cima se agradece.",
+  "peso": 40
+ },
+ {
+  "equipo": "crema_solar",
+  "nombre": "Crema solar",
+  "condiciones": {
+   "alguna": [
+    {
+     "campo": "clima.banderas.uv_alto",
+     "op": "=",
+     "valor": true
+    },
+    {
+     "campo": "ruta.exposicion_sol",
+     "op": "=",
+     "valor": "alta"
+    }
+   ]
+  },
+  "prioridad": "imprescindible",
+  "frase": "Échate crema antes de salir y repite a mediodía: en esta ruta no hay sombra y el sol pica aunque no haga calor.",
+  "peso": 80
+ },
+ {
+  "equipo": "gorra",
+  "nombre": "Gorra o sombrero",
+  "condiciones": {
+   "alguna": [
+    {
+     "campo": "clima.uv.max",
+     "op": ">=",
+     "valor": 5
+    },
+    {
+     "campo": "clima.banderas.calor",
+     "op": "=",
+     "valor": true
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Gorra, que la cabeza al sol muchas horas acaba en dolor de cabeza.",
+  "peso": 50
+ },
+ {
+  "equipo": "gafas_sol",
+  "nombre": "Gafas de sol",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "clima.uv.max",
+     "op": ">=",
+     "valor": 6
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Y las gafas de sol, que con tanta luz acabas con los ojos cansados.",
+  "peso": 40
+ },
+ {
+  "equipo": "agua_extra",
+  "nombre": "Agua extra",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "clima.banderas.calor",
+     "op": "=",
+     "valor": true
+    }
+   ]
+  },
+  "prioridad": "imprescindible",
+  "frase": "Con este calor, cuenta con algo así como medio litro por hora de marcha, y bebe antes de tener sed.",
+  "peso": 90
+ },
+ {
+  "equipo": "agua_extra",
+  "nombre": "Agua extra",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "ruta.agua_disponible",
+     "op": "=",
+     "valor": false
+    },
+    {
+     "campo": "viaje.duracion_h",
+     "op": ">=",
+     "valor": 3
+    }
+   ]
+  },
+  "prioridad": "imprescindible",
+  "frase": "Ojo, que en esta ruta no hay dónde rellenar: sal con toda el agua que vayas a necesitar.",
+  "peso": 80
+ },
+ {
+  "equipo": "frontal",
+  "nombre": "Linterna frontal",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "clima.banderas.poca_luz",
+     "op": "=",
+     "valor": true
+    }
+   ]
+  },
+  "prioridad": "imprescindible",
+  "frase": "Te va a caer la noche encima o vas muy justo: frontal en la mochila, que bajar con la linterna del móvil es como se tuercen los tobillos.",
+  "peso": 90
+ },
+ {
+  "equipo": "frontal",
+  "nombre": "Linterna frontal",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "viaje.duracion_h",
+     "op": ">=",
+     "valor": 5
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Para una ruta tan larga, frontal: cualquier retraso y se te hace de noche.",
+  "peso": 50
+ },
+ {
+  "equipo": "comida",
+  "nombre": "Comida de ruta",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "viaje.duracion_h",
+     "op": ">=",
+     "valor": 3.5
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Lleva bocadillo y algo de picar: a mitad de subida sin gasolina se hace eterno.",
+  "peso": 50
+ },
+ {
+  "equipo": "bastones",
+  "nombre": "Bastones",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "ruta.desnivel_pos_m",
+     "op": ">=",
+     "valor": 700
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Con este desnivel, bastones: en la bajada tus rodillas te lo van a agradecer.",
+  "peso": 50
+ },
+ {
+  "equipo": "botiquin",
+  "nombre": "Botiquín básico",
+  "condiciones": {},
+  "prioridad": "imprescindible",
+  "frase": "Botiquín pequeño siempre: unas tiritas y algo para ampollas te salvan el día.",
+  "peso": 30
+ },
+ {
+  "equipo": "manta_termica",
+  "nombre": "Manta térmica",
+  "condiciones": {
+   "alguna": [
+    {
+     "campo": "ruta.cobertura_movil",
+     "op": "=",
+     "valor": "nula"
+    },
+    {
+     "campo": "ruta.riesgos",
+     "op": "contiene_alguno",
+     "valor": [
+      "desorientacion",
+      "hielo_nieve"
+     ]
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Mete una manta térmica: si alguien se lesiona donde no hay cobertura, la espera se hace larga y fría.",
+  "peso": 50
+ },
+ {
+  "equipo": "mapa_offline",
+  "nombre": "Mapa/track descargado sin conexión",
+  "condiciones": {
+   "alguna": [
+    {
+     "campo": "ruta.cobertura_movil",
+     "op": "en",
+     "valor": [
+      "nula",
+      "parcial"
+     ]
+    },
+    {
+     "campo": "ruta.riesgos",
+     "op": "contiene_alguno",
+     "valor": [
+      "desorientacion",
+      "niebla"
+     ]
+    }
+   ]
+  },
+  "prioridad": "imprescindible",
+  "frase": "Descárgate el track y el mapa antes de salir: ahí arriba el móvil se queda sin datos y es fácil liarse en los cruces.",
+  "peso": 70
+ },
+ {
+  "equipo": "bateria_externa",
+  "nombre": "Batería externa",
+  "condiciones": {
+   "alguna": [
+    {
+     "campo": "viaje.duracion_h",
+     "op": ">=",
+     "valor": 5
+    },
+    {
+     "campo": "viaje.transporte",
+     "op": "=",
+     "valor": "transporte_publico"
+    }
+   ]
+  },
+  "prioridad": "opcional",
+  "frase": "Una batería externa: si vas siguiendo el GPS todo el día, el móvil no llega.",
+  "peso": 40
+ },
+ {
+  "equipo": "mochila_20_30l",
+  "nombre": "Mochila de 20–30 litros",
+  "condiciones": {
+   "todas": [
+    {
+     "campo": "viaje.litros_mochila",
+     "op": "<",
+     "valor": 20
+    }
+   ],
+   "alguna": [
+    {
+     "campo": "viaje.duracion_h",
+     "op": ">=",
+     "valor": 5
+    },
+    {
+     "campo": "clima.banderas.frio",
+     "op": "=",
+     "valor": true
+    }
+   ]
+  },
+  "prioridad": "recomendado",
+  "frase": "Esa mochila se te queda corta: entre agua, abrigo y comida para un día así necesitas unos 20–30 litros.",
+  "peso": 50
+ }
+]

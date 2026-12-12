@@ -1,0 +1,140 @@
+[
+  {
+    "slug": "pr-cv-79-llucena-sant-joan-de-penyagolosa",
+    "osm_relation_id": 17870802,
+    "zona": "Penyagolosa",
+    "nombre_esperado": "PR-CV 79 · Llucena - Sant Joan de Penyagolosa"
+  },
+  {
+    "slug": "pr-v-66-sant-joan-sant-joan-por-monte-bovalar",
+    "osm_relation_id": 3244717,
+    "zona": "Penyagolosa",
+    "nombre_esperado": "PR-V 66 · Sant Joan - Sant Joan por Monte Bovalar"
+  },
+  {
+    "slug": "cami-natural-ruta-dels-molins-d-aigua",
+    "osm_relation_id": 12704107,
+    "zona": "Penyagolosa",
+    "nombre_esperado": "Camí Natural Ruta dels Molins d'Aigua"
+  },
+  {
+    "slug": "pr-cv-320-soneja-la-dehesa",
+    "osm_relation_id": 5502022,
+    "zona": "Serra d'Espadà",
+    "nombre_esperado": "PR-CV 320 · Soneja - La Dehesa"
+  },
+  {
+    "slug": "sl-cv-29-cap-al-massis-campana-torques",
+    "osm_relation_id": 12820834,
+    "zona": "Serra d'Espadà",
+    "nombre_esperado": "SL-CV 29 · Cap al Massís Campana-Torques"
+  },
+  {
+    "slug": "pr-cv-140-ain-suera-per-benitandus",
+    "osm_relation_id": 12821933,
+    "zona": "Serra d'Espadà",
+    "nombre_esperado": "PR-CV 140 · Aín - Suera, per Benitandús"
+  },
+  {
+    "slug": "pr-cv-369-estivella-penya-roja",
+    "osm_relation_id": 1231892,
+    "zona": "Serra Calderona",
+    "nombre_esperado": "PR-CV 369 · Estivella - Penya Roja"
+  },
+  {
+    "slug": "sl-cv-24-senda-vella-al-garbi",
+    "osm_relation_id": 13526080,
+    "zona": "Serra Calderona",
+    "nombre_esperado": "SL-CV 24 · Senda Vella al Garbí"
+  },
+  {
+    "slug": "sl-cv-108-sender-de-la-calderona",
+    "osm_relation_id": 1231858,
+    "zona": "Serra Calderona",
+    "nombre_esperado": "SL-CV 108 · Sender de la Calderona"
+  },
+  {
+    "slug": "pr-cv-424-baronia-de-andilla",
+    "osm_relation_id": 17188725,
+    "zona": "Alto Palancia",
+    "nombre_esperado": "PR-CV 424 · Baronía de Andilla"
+  },
+  {
+    "slug": "c1-circular-las-rozas",
+    "osm_relation_id": 12935032,
+    "zona": "Alto Palancia",
+    "nombre_esperado": "C1 · Circular las Rozas"
+  },
+  {
+    "slug": "pr-cv-448-sendero-dels-tossals-de-castello",
+    "osm_relation_id": 20743657,
+    "zona": "Desert de les Palmes",
+    "nombre_esperado": "PR-CV 448 · Sendero dels Tossals de Castelló"
+  },
+  {
+    "slug": "pr-cv-397-1-carrerassa-del-reboll",
+    "osm_relation_id": 1400221,
+    "zona": "Desert de les Palmes",
+    "nombre_esperado": "PR-CV 397.1 · Carrerassa del Reboll"
+  },
+  {
+    "slug": "131-1-cruz-de-los-tres-reinos",
+    "osm_relation_id": 7653976,
+    "zona": "Rincón de Ademuz",
+    "nombre_esperado": "131.1 · Cruz de los tres reinos"
+  },
+  {
+    "slug": "ruta-regajo",
+    "osm_relation_id": 7813110,
+    "zona": "Rincón de Ademuz",
+    "nombre_esperado": "Ruta Regajo"
+  },
+  {
+    "slug": "pr-cv-102-embalse-de-buseo",
+    "osm_relation_id": 14511641,
+    "zona": "Chulilla y Los Serranos",
+    "nombre_esperado": "PR-CV 102 · Embalse de Buseo"
+  },
+  {
+    "slug": "pr-cv-223-sot-de-chera-el-justal",
+    "osm_relation_id": 13840809,
+    "zona": "Chulilla y Los Serranos",
+    "nombre_esperado": "PR-CV 223 · Sot de Chera - El Justal"
+  },
+  {
+    "slug": "pr-cv-355-xabia-montgo",
+    "osm_relation_id": 1237477,
+    "zona": "Montgó",
+    "nombre_esperado": "PR-CV 355 · Xàbia - Montgo"
+  },
+  {
+    "slug": "pr-cv-45-callosa-d-en-sarria-confrides-pel-riu",
+    "osm_relation_id": 12141442,
+    "zona": "Puig Campana y Aitana",
+    "nombre_esperado": "PR-CV 45 · Callosa d'En Sarrià - Confrides pel riu"
+  },
+  {
+    "slug": "pr-cv-289-1-pujada-puigcampana",
+    "osm_relation_id": 11364266,
+    "zona": "Puig Campana y Aitana",
+    "nombre_esperado": "PR-CV 289.1 · Pujada Puigcampana"
+  },
+  {
+    "slug": "pr-cv-13-finestrat-polop",
+    "osm_relation_id": 17595270,
+    "zona": "Puig Campana y Aitana",
+    "nombre_esperado": "PR-CV 13 · Finestrat - Polop"
+  },
+  {
+    "slug": "pr-v-81-vuelta-al-la-hoya-por-el-menejador",
+    "osm_relation_id": 10861285,
+    "zona": "Serra de Mariola",
+    "nombre_esperado": "PR-V 81 · Vuelta al la hoya por el Menejador"
+  },
+  {
+    "slug": "pr-cv-127-1-cami-dels-geladors-enlace",
+    "osm_relation_id": 10861633,
+    "zona": "Serra de Mariola",
+    "nombre_esperado": "PR-CV 127.1 · Camí dels Geladors Enlace"
+  }
+]

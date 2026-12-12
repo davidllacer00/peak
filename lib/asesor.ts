@@ -1,0 +1,188 @@
+/**
+ * Cerebro del asesor: reglas puras (sin red) para elegir ruta, decidir si ir y qué llevar.
+ * Los umbrales son criterios de producto, ajustables.
+ */
+import medidas from "../data/medidas-rutas.json";
+import reglas from "../data/reglas-equipamiento.json";
+import { chainSegments, elevationGain, isCircular, mideDurationMin, movingAverage, totalDistance, type LatLon } from "./geo";
+import { ZONAS } from "./peak/entender";
+import type { WeatherSummary } from "./weather-summary";
+
+export const NIVELES = {
+  tranquilo: { minKm: 3, maxKm: 10, maxDesnivel: 400 },
+  normal: { minKm: 8, maxKm: 16, maxDesnivel: 800 },
+  fuerte: { minKm: 12, maxKm: 28, maxDesnivel: 1600 },
+} as const;
+export type Nivel = keyof typeof NIVELES;
+export type Transporte = "coche" | "transporte_publico";
+
+export interface Medidas {
+  km: number;
+  desnivelM: number;
+  duracionMin: number;
+  altitudMaxM: number;
+  /** false = se calcula ida y vuelta por el mismo camino. */
+  circular: boolean;
+  inicio: LatLon;
+}
+
+/**
+ * Une los tramos. Si quedan huecos grandes, se queda con el trozo seguido más largo
+ * cuando es casi toda la ruta (≥ 80 %); si no, null: las medidas no serían fiables.
+ */
+export function unirRecorrido(tramos: LatLon[][]): LatLon[] | null {
+  const { points } = chainSegments(tramos);
+  const trozos: LatLon[][] = [[]];
+  for (const p of points) {
+    const actual = trozos[trozos.length - 1]!;
+    const previo = actual[actual.length - 1];
+    if (previo && totalDistance([previo, p]) > 500) trozos.push([p]);
+    else actual.push(p);
+  }
+  const largo = [...trozos].sort((x, y) => totalDistance(y) - totalDistance(x))[0]!;
+  const total = trozos.reduce((suma, t) => suma + totalDistance(t), 0);
+  return largo.length > 1 && totalDistance(largo) >= total * 0.8 ? largo : null;
+}
+
+/** `n` puntos repartidos por igual a lo largo de la línea (para pedir su altitud). */
+export function muestrear(linea: readonly LatLon[], n = 100): LatLon[] {
+  const paso = totalDistance(linea) / (n - 1);
+  const out: LatLon[] = [linea[0]!];
+  let recorrido = 0;
+  for (let i = 1; i < linea.length && out.length < n - 1; i++) {
+    recorrido += totalDistance([linea[i - 1]!, linea[i]!]);
+    if (recorrido >= paso * out.length) out.push(linea[i]!);
+  }
+  out.push(linea[linea.length - 1]!);
+  return out;
+}
+
+export function medir(linea: readonly LatLon[], altitudes: number[]): Medidas {
+  const metros = totalDistance(linea);
+  const circular = isCircular([...linea], metros);
+  const { up, down } = elevationGain(movingAverage(altitudes, 3), 4);
+  const km = (metros / 1000) * (circular ? 1 : 2);
+  const sube = circular ? up : up + down;
+  const baja = circular ? down : up + down;
+  return {
+    km: Math.round(km * 10) / 10,
+    desnivelM: Math.round(sube / 10) * 10,
+    duracionMin: mideDurationMin(km, sube, baja),
+    altitudMaxM: Math.round(Math.max(...altitudes)),
+    circular,
+    inicio: linea[0]!,
+  };
+}
+
+/** Cuánto se aleja una ruta de lo pedido: 0 es ideal. */
+export function ajuste(m: Pick<Medidas, "km" | "desnivelM">, nivel: Nivel): number {
+  const n = NIVELES[nivel];
+  const ideal = (n.minKm + n.maxKm) / 2;
+  const fueraKm = Math.max(0, n.minKm - m.km, m.km - n.maxKm);
+  const fueraDesnivel = Math.max(0, m.desnivelM - n.maxDesnivel);
+  return Math.abs(m.km - ideal) / ideal + fueraKm + fueraDesnivel / 100;
+}
+
+export type RutaMedida = Medidas & { id: string; nombre: string; zona: string };
+
+const cabe = (m: Medidas, nivel: Nivel) => {
+  const n = NIVELES[nivel];
+  return m.km >= n.minKm && m.km <= n.maxKm && m.desnivelM <= n.maxDesnivel;
+};
+
+function zonasPorCercania(zona: string): string[] {
+  const origen = ZONAS.find((z) => z.zona === zona);
+  if (!origen) return [];
+  const d = (z: { lat: number; lon: number }) => (z.lat - origen.lat) ** 2 + ((z.lon - origen.lon) * 0.77) ** 2;
+  return ZONAS.filter((z) => z.zona !== zona).sort((a, b) => d(a) - d(b)).map((z) => z.zona);
+}
+
+/**
+ * Las tres rutas que mejor encajan. Nunca se queda sin respuesta: si en la zona no hay,
+ * salta a la más cercana, y si no hay de ese ritmo, da la que más se acerca y lo avisa.
+ */
+export function elegir(zona: string, nivel: Nivel, todas = medidas as RutaMedida[]): { rutas: RutaMedida[]; aviso: string } {
+  const avisos: string[] = [];
+  const deZona = (z: string) => todas.filter((r) => r.zona === z);
+  let usada = zona;
+  let pool = zona ? deZona(zona) : todas;
+  if (pool.length === 0) {
+    usada = zonasPorCercania(zona).find((z) => deZona(z).length > 0) ?? "";
+    pool = usada ? deZona(usada) : todas;
+    avisos.push(`En ${zona} todavía no tengo rutas. Lo más cerca que tengo es ${usada || "esto"}.`);
+  }
+  const encajan = pool.filter((r) => cabe(r, nivel));
+  if (encajan.length === 0 && usada) {
+    const otra = zonasPorCercania(usada).find((z) => deZona(z).some((r) => cabe(r, nivel)));
+    avisos.push(`En ${usada} no tengo ninguna de ritmo ${nivel}; esta es la que más se le acerca.${otra ? ` Si no te importa moverte, en ${otra} sí tengo.` : ""}`);
+  }
+  const rutas = [...(encajan.length > 0 ? encajan : pool)].sort((a, b) => ajuste(a, nivel) - ajuste(b, nivel)).slice(0, 3);
+  return { rutas, aviso: avisos.join(" ") };
+}
+
+export type Veredicto = "ve" | "cuidado" | "no_vayas";
+
+export function decidir(r: WeatherSummary["resumen"], cielos: string[]): { veredicto: Veredicto; motivos: string[] } {
+  const graves: string[] = [];
+  if (cielos.some((c) => c.includes("tormenta"))) graves.push("Hay tormenta prevista en las horas de la ruta.");
+  if (cielos.some((c) => c === "nieve fuerte" || c === "chubascos de nieve fuertes")) graves.push("Se espera nevada fuerte.");
+  if (r.lluvia.mm_total >= 5) graves.push(`Se esperan unos ${r.lluvia.mm_total} mm de lluvia: piedra resbaladiza y barrancos peligrosos.`);
+  if (r.viento.rachas_max_kmh >= 70) graves.push(`Rachas de viento de ${Math.round(r.viento.rachas_max_kmh)} km/h.`);
+  if (r.temperatura.sensacion_max_c >= 36) graves.push(`Sensación de ${Math.round(r.temperatura.sensacion_max_c)} °C: riesgo de golpe de calor.`);
+  if (graves.length > 0) return { veredicto: "no_vayas", motivos: [...graves, ...r.avisos] };
+  const b = r.banderas;
+  const dudas = b.riesgo_lluvia || b.viento_fuerte || b.calor || b.frio || b.poca_luz || cielos.some((c) => c.includes("nieve") || c.includes("helada"));
+  return { veredicto: dudas ? "cuidado" : "ve", motivos: r.avisos };
+}
+
+type Cond = { campo: string; op: string; valor: unknown };
+type Regla = { equipo: string; nombre: string; condiciones: { todas?: Cond[]; alguna?: Cond[] }; prioridad: string; frase: string; peso: number };
+export type Pieza = { nombre: string; frase: string; prioridad: string };
+
+/** Un dato que no conocemos (terreno, fuentes, cobertura…) nunca activa una regla. */
+function cumple(c: Cond, ctx: unknown): boolean {
+  const v = c.campo.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], ctx);
+  if (v === undefined || v === null) return false;
+  const lista = Array.isArray(c.valor) ? c.valor : [c.valor];
+  if (c.op === "=") return v === c.valor;
+  if (c.op === "!=") return v !== c.valor;
+  if (c.op === "en") return lista.includes(v);
+  if (c.op === "contiene_alguno") return Array.isArray(v) && v.some((x) => lista.includes(x));
+  if (c.op === "no_contiene_ninguno") return Array.isArray(v) && !v.some((x) => lista.includes(x));
+  const a = Number(v), b = Number(c.valor);
+  return c.op === ">" ? a > b : c.op === ">=" ? a >= b : c.op === "<" ? a < b : c.op === "<=" ? a <= b : false;
+}
+
+const ORDEN = ["imprescindible", "recomendado", "opcional"];
+
+export function equipamiento(clima: WeatherSummary["resumen"], m: Medidas, transporte: Transporte): Pieza[] {
+  const ctx = {
+    clima,
+    ruta: { distancia_km: m.km, desnivel_pos_m: m.desnivelM, desnivel_neg_m: m.desnivelM },
+    viaje: { transporte, duracion_h: m.duracionMin / 60 },
+  };
+  const elegidas = new Map<string, Regla>();
+  for (const r of reglas as Regla[]) {
+    const { todas = [], alguna = [] } = r.condiciones;
+    if (!todas.every((c) => cumple(c, ctx)) || (alguna.length > 0 && !alguna.some((c) => cumple(c, ctx)))) continue;
+    const previa = elegidas.get(r.equipo);
+    if (!previa || r.peso > previa.peso) elegidas.set(r.equipo, r);
+  }
+  const litros = Math.max(1, Math.ceil((m.duracionMin / 60) * (clima.banderas.calor ? 0.75 : 0.5) * 2) / 2);
+  const basicas: Pieza[] = [
+    { nombre: "Calzado de montaña con buena suela", frase: "Si hay piedra suelta, mejor bota de caña.", prioridad: "imprescindible" },
+    { nombre: `Agua: ${litros.toLocaleString("es-ES")} litros o más`, frase: "No sé si hay fuentes por el camino, así que sal con toda.", prioridad: "imprescindible" },
+  ];
+  const resto = [...elegidas.values()]
+    .filter((r) => r.equipo !== "agua_extra")
+    .sort((a, b) => ORDEN.indexOf(a.prioridad) - ORDEN.indexOf(b.prioridad) || b.peso - a.peso)
+    .map((r) => ({
+      nombre: r.nombre,
+      // La regla habla de anochecer; si la poca luz es por madrugar, se dice así.
+      frase: r.equipo === "frontal" && clima.luz.empieza_antes_de_amanecer && clima.luz.margen_atardecer_min >= 60
+        ? "Sales antes de que amanezca: lleva el frontal para los primeros minutos."
+        : r.frase,
+      prioridad: r.prioridad,
+    }));
+  return [...basicas, ...resto];
+}

@@ -1,0 +1,44 @@
+/**
+ * Mide una sola vez las rutas de un día (distancia, subida, duración) y lo guarda en
+ * data/medidas-rutas.json, para que el asesor no tenga que pedir altitudes en cada consulta.
+ * Altitudes: EU-DEM 25 m (Copernicus) vía api.opentopodata.org, máximo 1 petición por segundo.
+ * Uso: npx tsx scripts/medir-rutas.ts
+ */
+import { writeFileSync } from "node:fs";
+import { medir, muestrear, unirRecorrido } from "../lib/asesor";
+import { vivoRoute, vivoRoutes } from "../lib/peak/vivo";
+
+async function altitudes(puntos: { lat: number; lon: number }[]): Promise<number[]> {
+  const res = await fetch("https://api.opentopodata.org/v1/eudem25m", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ locations: puntos.map((p) => `${p.lat.toFixed(5)},${p.lon.toFixed(5)}`).join("|") }),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!res.ok) throw new Error(`altitudes: HTTP ${res.status}`);
+  const { results } = (await res.json()) as { results: { elevation: number | null }[] };
+  // Junto al mar puede no haber dato: es altitud 0.
+  return results.map((r) => r.elevation ?? 0);
+}
+
+async function main() {
+  const rutas = (await vivoRoutes()).filter((r) => !r.multiDay);
+  const salida: unknown[] = [];
+  const fuera: string[] = [];
+  for (const r of rutas) {
+    try {
+      const detalle = await vivoRoute(r.id);
+      const linea = detalle && unirRecorrido(detalle.track.map((t) => t.map(([lat, lon]) => ({ lat, lon }))));
+      if (!linea) { fuera.push(`${r.province}: ${r.name} (recorrido con huecos)`); continue; }
+      await new Promise((ok) => setTimeout(ok, 1100));
+      salida.push({ id: r.id, nombre: r.name, zona: r.province, ...medir(linea, await altitudes(muestrear(linea))) });
+    } catch (e) {
+      fuera.push(`${r.province}: ${r.name} (${e instanceof Error ? e.message : e})`);
+    }
+  }
+  writeFileSync("data/medidas-rutas.json", JSON.stringify(salida, null, 1));
+  console.log(`${salida.length} medidas, ${fuera.length} fuera`);
+  console.log(fuera.join("\n"));
+}
+
+void main();

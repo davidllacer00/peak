@@ -1,0 +1,51 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { ajuste, decidir, elegir, equipamiento, medir } from "./asesor";
+import { ZONAS } from "./peak/entender";
+import type { WeatherSummary } from "./weather-summary";
+
+const clima = (cambios: Record<string, unknown> = {}) =>
+  ({
+    cielo_dominante: "despejado",
+    lluvia: { prob_max_pct: 0, mm_total: 0, ventanas: [] },
+    viento: { max_kmh: 10, rachas_max_kmh: 20, hora_rachas_max: null, direccion_dominante: null },
+    temperatura: { min_c: 12, max_c: 18, sensacion_min_c: 12, sensacion_max_c: 18, cumbre_min_estimada_c: null },
+    uv: { max: 2, hora_max: null, nivel: "bajo" },
+    luz: {},
+    banderas: { riesgo_lluvia: false, viento_fuerte: false, calor: false, frio: false, poca_luz: false, uv_alto: false },
+    avisos: [],
+    ...cambios,
+  }) as unknown as WeatherSummary["resumen"];
+
+const linea = [{ lat: 40, lon: -0.3 }, { lat: 40.045, lon: -0.3 }];
+
+test("una ruta lineal se calcula ida y vuelta", () => {
+  const m = medir(linea, [100, 300]);
+  assert.equal(m.circular, false);
+  assert.ok(m.km > 9.9 && m.km < 10.1);
+  assert.ok(ajuste(m, "tranquilo") < ajuste(m, "fuerte"));
+});
+
+test("veredicto: buen día, día dudoso y tormenta", () => {
+  assert.equal(decidir(clima(), ["despejado"]).veredicto, "ve");
+  const viento = clima({ banderas: { viento_fuerte: true } });
+  assert.equal(decidir(viento, ["cubierto"]).veredicto, "cuidado");
+  assert.equal(decidir(clima(), ["tormenta"]).veredicto, "no_vayas");
+});
+
+test("el equipo sigue las reglas y no inventa datos del terreno", () => {
+  const lluvia = clima({ banderas: { riesgo_lluvia: true } });
+  const nombres = equipamiento(lluvia, medir(linea, [100, 300]), "coche").map((p) => p.nombre);
+  assert.ok(nombres.includes("Chubasquero impermeable"));
+  assert.ok(!nombres.includes("Zapatilla de montaña / trail"));
+});
+
+test("todas las zonas y ritmos dan alguna ruta, y se avisa si no es lo pedido", () => {
+  for (const zona of ["", ...ZONAS.map((z) => z.zona)]) {
+    for (const nivel of ["tranquilo", "normal", "fuerte"] as const) {
+      const { rutas, aviso } = elegir(zona, nivel);
+      assert.ok(rutas.length > 0, `${zona} ${nivel}`);
+      if (zona && rutas.some((r) => r.zona !== zona)) assert.ok(aviso.includes(zona), aviso);
+    }
+  }
+});
