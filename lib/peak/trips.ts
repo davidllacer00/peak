@@ -90,5 +90,5 @@ export async function createTripFromAgent(params: Record<string, unknown>): Prom
     if (e instanceof OutsideRegionError) return e.message;
     throw e;
   }
-  return `Viaje a ${destination} guardado en Mi PEAK.`;
+  return `Viaje a ${destination} guardado en Mis viajes.`;
 }
