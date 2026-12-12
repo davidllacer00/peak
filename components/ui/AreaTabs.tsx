@@ -19,9 +19,8 @@ function Lista({ area, actual }: { area: Area; actual?: string }) {
     const barra = nav.current, activa = barra?.querySelector("[aria-current]");
     if (barra && activa) barra.scrollLeft += activa.getBoundingClientRect().right - barra.getBoundingClientRect().right + 8;
   }, [actual]);
-  return <nav ref={nav} aria-label="Secciones" className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1">
-    {AREAS[area].map(([href, texto]) => <Link key={href} href={href} prefetch={false} aria-current={href === actual ? "page" : undefined}
-      className="chip shrink-0 aria-[current=page]:!border-accent aria-[current=page]:!bg-accent aria-[current=page]:!text-white">{texto}</Link>)}
+  return <nav ref={nav} aria-label="Secciones" className="segmentos">
+    {AREAS[area].map(([href, texto]) => <Link key={href} href={href} prefetch={false} aria-current={href === actual ? "page" : undefined}>{texto}</Link>)}
   </nav>;
 }
 
