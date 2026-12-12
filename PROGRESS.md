@@ -13,9 +13,12 @@ Todos los módulos M01–M17 están implementados y navegables. El detalle por f
 - Auditoría, línea base de rendimiento, rama `producto/mvp`.
 - Base común, cinco áreas, lo real (M01–M05, M08–M10, M16, M17) y las demos (M06, M07, M11–M15).
 - Revisión visual y de interacciones en navegador; 10 anchuras.
-- Documentos: FUNCTIONALITIES, DEMO, ROADMAP, DESIGN.
+- Documentos: FUNCTIONALITIES, DEMO, ROADMAP, DESIGN, informe.
+- Revisión independiente (14 fallos corregidos) y rendimiento comparado.
 
 ## Pendiente
-- Correcciones de la revisión independiente, rendimiento final y comparativa.
-- Sin probar: correo de recuperación real, GPS andando, voz con micrófono, registro real, móvil físico.
+- Revisión en http://localhost:3000. Con OK: fusionar `producto/mvp` en `main`.
+- Sin probar: correo de recuperación real, registro real, voz con micrófono, GPS andando, móvil físico, lector de pantalla.
 - No se ha subido, fusionado ni publicado nada.
+
+Informe: `docs/informe-mvp.md`.
