@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { fotosDeZona, type FotoZona } from "@/lib/peak/fotos";
 import { Topo } from "./art";
 
@@ -19,13 +19,14 @@ export function useFotos(coordenada?: [number, number]) {
   return { fotos, error };
 }
 
-export function FotoConCredito({ foto, portada = false }: { foto: FotoZona; portada?: boolean }) {
+export function FotoConCredito({ foto, portada = false, children }: { foto: FotoZona; portada?: boolean; children?: ReactNode }) {
   const [fallo, setFallo] = useState(false);
   return <figure className="min-w-0">
-    <div className={`relative overflow-hidden bg-house text-mint ${portada ? "h-52 sm:h-80" : "aspect-4/3 rounded-field"}`}>
+    <div className={`relative overflow-hidden bg-house text-mint ${portada ? "h-[27rem] sm:h-[34rem]" : "aspect-4/3 rounded-field"}`}>
       {fallo ? <Topo className="size-full opacity-70" /> :
         <Image src={foto.url} alt="Paisaje de la zona" fill unoptimized referrerPolicy="no-referrer"
           loading={portada ? "eager" : "lazy"} className="object-cover" onError={() => setFallo(true)} />}
+      {children}
     </div>
     {!fallo && <figcaption className="bg-card px-3 py-2 text-sm [overflow-wrap:anywhere]">
       Foto de la zona, puede no ser del propio sendero. {foto.autor} · {foto.licencia} ·{" "}

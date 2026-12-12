@@ -102,13 +102,13 @@ export function RoutesSection() {
   const select = "field mt-1 block w-full";
 
   return (
-    <section id="rutas" ref={sectionRef} aria-labelledby="rutas-titulo" className="bg-paper">
+    <section id="rutas" ref={sectionRef} aria-labelledby="rutas-titulo">
       <div className="mx-auto max-w-6xl px-4 py-16">
         <p className="eyebrow">Rutas</p>
         <h2 id="rutas-titulo" className="mt-1 text-4xl sm:text-5xl">Elige por dónde tirar</h2>
 
         {list.status === "ok" && list.live && (
-          <p className="mt-4 inline-block rounded-field border-2 border-outline bg-gold-wash px-4 py-2 font-bold">
+          <p className="mt-4 inline-block rounded-field border border-gold/40 bg-gold-wash px-4 py-2 font-semibold">
             Recorridos en directo de OpenStreetMap, sin revisar por el equipo: aún no tienen dificultad, desnivel ni consejos.
           </p>
         )}

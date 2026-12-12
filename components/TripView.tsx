@@ -38,7 +38,7 @@ function Weather({ trip }: { trip: Trip }) {
       <ul className="mt-4 space-y-4">
         {days.map((d) => (
           <li key={d.date} className="ticket p-4">
-            <p className="font-title text-xl capitalize">{new Date(`${d.date}T12:00`).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })}</p>
+            <p className="text-xl font-bold first-letter:uppercase">{new Date(`${d.date}T12:00`).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })}</p>
             <p className="text-sm font-bold">De {d.min}° a {d.max}°</p>
             <p className="mt-2">{advise(d)}</p>
           </li>
@@ -101,14 +101,14 @@ function Detail({ id }: { id: string }) {
 
   return (
     <>
-      <Link className="underline" href="/cuenta">← Mis viajes</Link>
-      <h2 className="mt-3 font-poster text-6xl uppercase text-brand">{trip.destination}</h2>
+      <Link className="inline-flex min-h-11 items-center underline" href="/cuenta">← Mis viajes</Link>
+      <h2 className="mt-3 text-4xl font-extrabold text-brand [overflow-wrap:anywhere] sm:text-5xl">{trip.destination}</h2>
       <p>{formatDates(trip)} · {trip.transport === "coche" ? "En coche" : "En transporte público"} · {trip.backpack_liters} L</p>
 
       <div role="group" aria-label="Secciones del viaje" className="mt-6 flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button key={t.id} type="button" aria-pressed={t.id === tab} onClick={() => { setTab(t.id); setDraft(""); }}
-            className={`min-h-11 cursor-pointer rounded-pill border-2 border-outline px-5 font-bold ${t.id === tab ? "bg-accent text-on-dark" : "bg-card"}`}>
+            className={"chip px-5"}>
             {t.label}
           </button>
         ))}

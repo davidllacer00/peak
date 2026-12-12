@@ -15,8 +15,8 @@ export function PerfilSubida({ perfil, kmActual }: { perfil?: Perfil; kmActual?:
     <svg viewBox="0 0 400 160" className="w-full max-w-3xl text-ink" role="img"
       aria-label={`Perfil de ${km.toLocaleString("es-ES")} km, desde ${min} hasta ${max} metros de altitud${actual === undefined ? "" : `, vas por el km ${actual.toLocaleString("es-ES", { maximumFractionDigits: 2 })}`}`}>
       <path d="M50 24v102h322" fill="none" stroke="currentColor" />
-      <polygon points={`50,126 ${linea} 372,126`} fill="#d4e9e2" />
-      <polyline points={linea} fill="none" stroke="#00754a" strokeWidth="2.5" />
+      <polygon points={`50,126 ${linea} 372,126`} fill="var(--mint)" />
+      <polyline points={linea} fill="none" stroke="var(--accent)" strokeWidth="2.5" />
       <g fill="currentColor" fontSize="13">
         <text x="46" y={max === min ? 79 : 28} textAnchor="end">{max} m</text>
         {max !== min && <text x="46" y="130" textAnchor="end">{min} m</text>}

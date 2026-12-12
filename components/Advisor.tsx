@@ -177,7 +177,7 @@ export function Advisor() {
   }
 
   useEffect(() => () => { void voz.current?.endSession(); }, []);
-  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" }); }, [chat]);
+  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [chat]);
 
   async function enviar() {
     const texto = borrador.trim();
@@ -219,18 +219,20 @@ export function Advisor() {
   const p = opciones[elegida];
 
   return (
-    <section id="asesor" aria-labelledby="asesor-titulo" className="on-dark bg-house text-on-dark">
-      <div className="mx-auto max-w-3xl px-4 py-section">
+    <section id="asesor" aria-labelledby="asesor-titulo">
+      <div className="mx-auto max-w-6xl px-4 py-8 xl:grid xl:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] xl:items-start xl:gap-12 xl:py-section">
+        <div className="xl:sticky xl:top-6">
         <p className="eyebrow">¡Buenas!</p>
-        <h1 id="asesor-titulo" className="mt-1 text-4xl sm:text-5xl">Tío Pepe te busca la ruta</h1>
-        <p className="mt-2 text-lg">Tu asesor. Te pregunto y te digo dónde ir</p>
+        <h1 id="asesor-titulo" className="mt-2 text-4xl sm:text-5xl lg:text-6xl">Tío Pepe te busca la ruta</h1>
+        <p className="mt-3 text-lg text-ink-soft">Tu asesor. Te pregunto y te digo dónde ir</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {["Dificultad", "Distancia", "Subida"].map((texto) => <Link key={texto} className="chip" href="/rutas">{texto}</Link>)}
         </div>
+        </div>
 
-        <div className="ticket mt-8 space-y-4 p-4 text-ink sm:p-6">
+        <div className="ticket mt-6 space-y-4 p-4 sm:p-6 xl:mt-0">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="mr-auto font-title text-xl">Tío Pepe <span role="status" className="text-sm font-normal text-ink-soft">{llamada === "si" ? "· te escucho" : llamada === "conectando" ? "· conectando…" : ""}</span></p>
+            <p className="mr-auto text-xl font-bold">Tío Pepe <span role="status" className="text-sm font-normal text-ink-soft">{llamada === "si" ? "· te escucho" : llamada === "conectando" ? "· conectando…" : ""}</span></p>
 
           </div>
           <div ref={log} aria-live="polite" aria-label="Conversación" tabIndex={0} className="max-h-80 space-y-3 overflow-y-auto">
@@ -252,7 +254,7 @@ export function Advisor() {
             </div>
             <button type="submit" className="btn btn-primary px-2.5 sm:px-5" disabled={buscando || !borrador.trim()}>Enviar</button>
             {ASESOR_AGENT_ID && (llamada === "no"
-              ? <button type="button" className="icon-btn" aria-label="Hablar con voz" title="Hablar con voz" onClick={() => void hablar()}><Icono nombre="micro" /></button>
+              ? <button type="button" className="icon-btn orbe" aria-label="Hablar con voz" title="Hablar con voz" onClick={() => void hablar()}><Icono nombre="micro" /></button>
               : <button type="button" className="btn btn-outline px-2.5 sm:px-5" onClick={() => void colgar()}>Colgar</button>)}
           </form>
 
@@ -264,7 +266,7 @@ export function Advisor() {
           )}
 
           {p && (
-            <article className="space-y-4 border-t-2 border-outline/30 pt-4">
+            <article className="space-y-4 border-t border-line pt-4">
               {resultado?.aviso && <p className="rounded-field bg-gold-wash p-3 font-bold">{resultado.aviso}</p>}
               <p className="font-bold">{elegida === 0 ? "Yo haría esta:" : "Otra opción:"}</p>
               <h3 className="text-2xl">{p.ruta.name}</h3>
@@ -272,7 +274,7 @@ export function Advisor() {
               <p>
                 {p.ruta.province} · {p.medidas.km.toLocaleString("es-ES")} km{p.medidas.circular ? " (circular)" : " (ida y vuelta)"} · unos {num(p.medidas.desnivelM)} m de subida · {horas(p.medidas.duracionMin)} andando · acabarías hacia las {p.fin}
               </p>
-              <p className={`rounded-field border-2 border-outline px-4 py-3 text-xl font-bold ${VEREDICTO[p.veredicto].clase}`}>{VEREDICTO[p.veredicto].titulo}</p>
+              <p className={`rounded-field border border-ink/20 px-4 py-3 text-xl font-bold ${VEREDICTO[p.veredicto].clase}`}>{VEREDICTO[p.veredicto].titulo}</p>
               {p.motivos.length > 0 && <ul className="list-disc space-y-1 pl-5">{p.motivos.map((m) => <li key={m}>{m}</li>)}</ul>}
               <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {[
@@ -281,7 +283,7 @@ export function Advisor() {
                   ["Viento", `${num(p.tiempo.viento.max_kmh)} km/h, rachas ${num(p.tiempo.viento.rachas_max_kmh)}`],
                   ["Lluvia", `${num(p.tiempo.lluvia.prob_max_pct)} %, ${p.tiempo.lluvia.mm_total.toLocaleString("es-ES")} mm`],
                 ].map(([k, v]) => (
-                  <div key={k} className="rounded-field border-2 border-outline/30 p-2">
+                  <div key={k} className="rounded-field bg-paper p-3">
                     <dt className="text-sm text-ink-soft">{k}</dt>
                     <dd className="font-bold">{v}</dd>
                   </div>
@@ -295,7 +297,7 @@ export function Advisor() {
                   ))}
                 </ul>
               </div>
-              <div className="ticket isolate h-72 overflow-hidden"><RoutesMap route={p.ruta} /></div>
+              <div className="isolate h-72 overflow-hidden rounded-field border border-line"><RoutesMap route={p.ruta} /></div>
               <p className="text-sm text-ink-soft">
                 Es una ruta de OpenStreetMap que el equipo aún no ha revisado; distancia, subida y tiempos son aproximados. Antes de salir mira los avisos de AEMET y si hay prohibiciones por riesgo de incendio.
               </p>

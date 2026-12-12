@@ -40,17 +40,17 @@ export function RouteCard({ ruta, activa, seleccionar }: { ruta: RouteSummary; a
   const elegida = [...ruta.id].reduce((suma, c) => suma + c.charCodeAt(0), 0);
   const foto = rota || !fotos?.length ? undefined : fotos[elegida % fotos.length];
 
-  return <article ref={ref} className="ticket flex h-full min-w-0 flex-col">
-    <div className="relative grid h-36 place-items-center overflow-hidden rounded-t-[calc(var(--radius-card)-2px)] bg-house text-mint">
+  return <article ref={ref} className="lift flex h-full min-w-0 flex-col overflow-hidden rounded-card bg-card/55 shadow-card">
+    <div className="relative grid h-64 shrink-0 place-items-center overflow-hidden rounded-card bg-house text-mint">
       {foto ? <Image src={foto.url} alt="Paisaje de la zona" fill unoptimized referrerPolicy="no-referrer" className="object-cover" onError={() => setRota(true)} />
         : <Topo className="absolute inset-0 size-full opacity-60" />}
-      {foto && <a href={foto.archivo} className="absolute inset-x-0 bottom-0 truncate bg-black/70 px-3 py-1 text-xs text-white underline">Foto de la zona: {foto.autor} · {foto.licencia}</a>}
+      {foto && <a href={foto.archivo} className="absolute inset-x-0 bottom-12 flex min-h-11 items-center bg-black/70 px-3 py-1 text-xs leading-snug text-white underline [overflow-wrap:anywhere]">Foto de la zona: {foto.autor} · {foto.licencia}</a>}
       <div className="absolute inset-x-3 top-3 flex justify-between gap-2">
         <Favorita id={ruta.id} nombre={ruta.name} />
         <Link href={`/rutas/${ruta.id}`} aria-label={`Ver ficha de ${ruta.name}`} className="icon-btn"><Icono nombre="flecha" /></Link>
       </div>
     </div>
-    <div className="flex flex-1 items-start gap-2 p-3">
+    <div className="velo relative mx-2 -mt-12 mb-2 flex flex-1 items-start gap-2 p-3">
       <div className="min-w-0 flex-1">
         <h3 className="text-lg [overflow-wrap:anywhere]"><Link href={`/rutas/${ruta.id}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{ruta.name}</Link></h3>
         {ruta.province && <p className="text-sm text-ink-soft">{ruta.province}</p>}

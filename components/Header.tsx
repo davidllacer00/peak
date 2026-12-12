@@ -18,7 +18,7 @@ function Menu({ actual }: { actual?: string }) {
   return <nav aria-label="Principal" className="app-nav">
     {PAGINAS.map((p) => <Link key={p.href} href={p.href} aria-label={p.texto}
       aria-current={p.href === actual ? "page" : undefined} className="app-nav-link">
-      <span className="md:hidden"><Icono nombre={p.icono} /></span>
+      <span className="md:hidden lg:inline-flex"><Icono nombre={p.icono} /></span>
       <span className="md:hidden">{p.corto}</span><span className="hidden md:inline">{p.texto}</span>
     </Link>)}
   </nav>;
@@ -31,7 +31,7 @@ function MenuActual() {
 }
 
 export function Header() {
-  return <header className="sticky top-0 z-[1100] border-b-2 border-outline bg-paper">
+  return <header className="app-header sticky top-0 z-[1100]">
     <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2">
       <Link href="/" className="inline-flex min-h-11 items-center" aria-label="PEAK, ir al inicio"><Logo /></Link>
       <Suspense fallback={<Menu />}><MenuActual /></Suspense>

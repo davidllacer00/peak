@@ -125,7 +125,7 @@ export function AgentPanel({ clientTools }: { clientTools?: ClientTools }) {
       <div className="flex flex-wrap items-center gap-3">
         <LogoMark className="size-12" />
         <div className="mr-auto">
-          <p className="font-title text-xl">Tío Pepe</p>
+          <p className="text-xl font-bold">Tío Pepe</p>
           <p role="status" className="text-sm text-ink-soft">{statusText}</p>
         </div>
         {status === "idle" ? (
@@ -157,7 +157,7 @@ export function AgentPanel({ clientTools }: { clientTools?: ClientTools }) {
         {CHIPS.map((chip) => (
           <li key={chip}>
             <button type="button" disabled={!ready || status === "connecting"} onClick={() => send(chip)}
-              className="min-h-11 cursor-pointer rounded-pill border border-accent bg-card px-3 py-1 text-left text-sm hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60">
+              className="chip py-1 text-left text-sm !font-medium disabled:cursor-not-allowed disabled:opacity-60">
               {chip}
             </button>
           </li>

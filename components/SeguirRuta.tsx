@@ -130,7 +130,7 @@ function SeguimientoRuta({ ruta, medida, cargandoMedida }: { ruta: RouteDetail; 
     <div className="ticket isolate h-[min(60dvh,34rem)] min-h-64 overflow-hidden">
       <MapaRuta route={ruta} posicion={posicion && [posicion.lat, posicion.lon]} />
     </div>
-    <div className="ticket space-y-4 p-4">
+    <div className="ticket space-y-4 p-4 sm:p-6">
       <h2 className="text-2xl">{resumen ? "Resumen de tu ruta" : "Seguimiento en directo"}</h2>
       <DatosRuta datos={[
         { titulo: "Tiempo", valor: tiempo(segundos), icono: "tiempo" },

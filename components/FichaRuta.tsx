@@ -42,7 +42,7 @@ export function FichaRuta({ id }: { id: string }) {
     }
   }
 
-  if (!ruta) return <div className="mx-auto max-w-6xl space-y-3 px-4 py-10" aria-live="polite">
+  if (!ruta) return <div className="mx-auto min-h-dvh max-w-6xl space-y-3 px-4 py-10" aria-live="polite">
     <Link href="/rutas" className="chip">Volver a rutas</Link>
     <p>{error ? "No hemos podido abrir esta ruta. Comprueba el enlace o la conexión." : "Buscando la ruta…"}</p>
     {error && <button className="btn btn-outline" onClick={reintentar}>Reintentar</button>}
@@ -53,10 +53,16 @@ export function FichaRuta({ id }: { id: string }) {
   const altura = medida?.altitudMaxM ?? ruta.maxElevation;
   const tieneTrack = ruta.track.some((tramo) => tramo.length > 1);
 
+  const titulo = <div className="velo absolute inset-x-3 bottom-3 p-4 text-ink sm:right-auto sm:max-w-xl sm:p-5">
+    {ruta.province && <p className="eyebrow">{ruta.province}</p>}
+    <h1 className="text-2xl [overflow-wrap:anywhere] sm:text-4xl">{ruta.name}</h1>
+    {medida && <p className="mt-1">{medida.circular ? "Ruta circular" : "Ida y vuelta por el mismo camino"}</p>}
+  </div>;
+
   return <article className="mx-auto max-w-6xl space-y-8 px-4 py-6 sm:py-10">
     <header className="ticket relative overflow-hidden">
-      {portada ? <FotoConCredito key={portada.url} foto={portada} portada /> :
-        <div className="h-52 bg-house text-mint sm:h-80"><Topo className="size-full opacity-70" /></div>}
+      {portada ? <FotoConCredito key={portada.url} foto={portada} portada>{titulo}</FotoConCredito> :
+        <div className="relative h-[27rem] bg-house text-mint sm:h-[34rem]"><Topo className="size-full opacity-70" />{titulo}</div>}
       <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
         <Link href="/rutas" className="icon-btn" aria-label="Volver a rutas"><Icono nombre="volver" /></Link>
         <div className="flex gap-2">
@@ -64,12 +70,7 @@ export function FichaRuta({ id }: { id: string }) {
           <Favorita id={id} nombre={ruta.name} />
         </div>
       </div>
-      <div className="p-4 sm:p-6">
-        {ruta.province && <p className="eyebrow">{ruta.province}</p>}
-        <h1 className="text-3xl [overflow-wrap:anywhere] sm:text-5xl">{ruta.name}</h1>
-        {medida && <p className="mt-2">{medida.circular ? "Ruta circular" : "Ida y vuelta por el mismo camino"}</p>}
-        <p role="status">{mensaje}</p>
-      </div>
+      <p role="status" className="px-5 text-sm">{mensaje}</p>
     </header>
 
     <section aria-label="Mapa y datos de la ruta" className="ticket space-y-4 p-3 sm:p-5">

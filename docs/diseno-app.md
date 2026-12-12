@@ -1,5 +1,7 @@
 # Plan: PEAK con formato de app (rama design/app)
 
+> Histórico: el aspecto visual vigente está en `DESIGN.md`.
+
 Referencia: un concepto de app de senderismo de 3 pantallas (inicio, ficha de ruta, seguimiento en vivo).
 Se copia su ESTRUCTURA y funciones, con los colores y el branding de PEAK que ya existen
 (`app/globals.css`: ticket, btn, btn-primary, btn-outline, field, eyebrow, badge, font-title, font-poster, font-hand,

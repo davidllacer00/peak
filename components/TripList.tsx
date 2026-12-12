@@ -65,7 +65,7 @@ function Trips() {
           {trips?.map((t) => (
             <li key={t.id}>
               <Link href={`/cuenta/viaje?id=${t.id}`} className="ticket block p-4 hover:bg-mint">
-                <span className="block font-poster text-3xl uppercase text-brand">{t.destination}</span>
+                <span className="block text-2xl font-extrabold tracking-tight text-brand [overflow-wrap:anywhere]">{t.destination}</span>
                 <span className="text-sm">{formatDates(t)} · {t.transport === "coche" ? "En coche" : "En transporte público"} · {t.backpack_liters} L</span>
               </Link>
             </li>

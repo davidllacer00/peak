@@ -1,12 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Atkinson_Hyperlegible, Caveat, Young_Serif } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { SITE } from "@/lib/peak/site";
 import "./globals.css";
 
-const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
-const young = Young_Serif({ weight: "400", subsets: ["latin"], variable: "--font-young" });
-const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", preload: false });
-const atkinson = Atkinson_Hyperlegible({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-atkinson" });
+// Una sola familia variable: un archivo para todos los pesos.
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -17,11 +15,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#f6f7f5", viewportFit: "cover" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" data-scroll-behavior="smooth" className={`${anton.variable} ${young.variable} ${atkinson.variable} ${caveat.variable}`}>
+    <html lang="es" data-scroll-behavior="smooth" className={jakarta.variable}>
       <body className="antialiased">{children}</body>
     </html>
   );

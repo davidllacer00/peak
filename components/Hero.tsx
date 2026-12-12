@@ -19,15 +19,15 @@ export function Hero() {
             <Link href="/rutas" className="btn btn-outline">Ver rutas</Link>
           </div>
           <figure className="mt-10 max-w-md">
-            <blockquote className="ticket rounded-bl-none p-4">
+            <blockquote className="ticket rounded-bl-md p-4">
               «Ojo, que hacia las 2 se pone feo por esa zona. Echa el chubasquero, que luego bajas mojado, te enfrías en el coche y te comes tres días de resfriado.»
             </blockquote>
-            <figcaption className="mt-3 font-hand text-2xl text-accent">— Tío Pepe, el que se las sabe todas (ejemplo)</figcaption>
+            <figcaption className="mt-3 font-semibold text-accent">— Tío Pepe, el que se las sabe todas (ejemplo)</figcaption>
           </figure>
         </div>
-        <div className="ticket mx-auto w-full max-w-sm rotate-2 overflow-hidden p-3">
+        <div className="ticket mx-auto w-full max-w-sm overflow-hidden p-3 [&_svg]:rounded-field">
           <PosterScene />
-          <p className="pt-2 text-center font-hand text-2xl">Llega a tu PEAK</p>
+          <p className="pt-3 pb-1 text-center text-lg font-bold tracking-tight">Llega a tu PEAK</p>
         </div>
       </div>
     </section>

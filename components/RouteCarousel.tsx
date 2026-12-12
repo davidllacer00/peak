@@ -3,7 +3,7 @@ import type { RouteSummary } from "@/lib/peak/types";
 import { RouteCard } from "./RouteCard";
 
 export function RouteCarousel({ catalogo }: { catalogo: RouteSummary[] }) {
-  return <section aria-labelledby="abrir-boca" className="bg-paper">
+  return <section aria-labelledby="abrir-boca">
     <div className="mx-auto max-w-6xl px-4 py-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 id="abrir-boca" className="text-3xl">Para ir abriendo boca</h2>

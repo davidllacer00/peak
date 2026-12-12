@@ -2,7 +2,7 @@ import { AgentPanel } from "./AgentPanel";
 
 export function DemoSection() {
   return (
-    <section id="demo" aria-labelledby="demo-titulo" className="on-dark bg-house text-on-dark">
+    <section id="demo" aria-labelledby="demo-titulo" className="on-dark mx-3 rounded-panel bg-house text-on-dark">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-section lg:grid-cols-[.8fr_1.2fr]">
         <div>
           <p className="eyebrow">Demo en vivo</p>
