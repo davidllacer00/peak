@@ -13,7 +13,7 @@ const AREAS: { href: string; texto: string; icono: NombreIcono; rutas: string[] 
   { href: "/rutas", texto: "Explorar", icono: "brujula", rutas: ["/rutas", "/planificar", "/comparar"] },
   { href: "/actividad", texto: "Actividad", icono: "actividad", rutas: ["/actividad"] },
   { href: "/comunidad", texto: "Comunidad", icono: "comunidad", rutas: ["/comunidad"] },
-  { href: "/cuenta", texto: "Mi PEAK", icono: "cuenta", rutas: ["/cuenta", "/perfil", "/logros", "/ajustes", "/demo", "/bienvenida", "/que-es"] },
+  { href: "/perfil", texto: "Mi perfil", icono: "cuenta", rutas: ["/cuenta", "/perfil", "/logros", "/ajustes", "/demo", "/bienvenida", "/que-es"] },
 ];
 /** Accesos directos que solo caben en la barra lateral de escritorio. */
 const ATAJOS: { href: string; texto: string; icono: NombreIcono }[] = [
@@ -27,7 +27,7 @@ const dentro = (ruta: string, base: string) => base === "/" ? ruta === "/" : rut
 function Menu({ ruta }: { ruta?: string }) {
   return <>
     <nav aria-label="Principal" className="app-nav">
-      {AREAS.map((a) => <Link key={a.href} href={a.href} prefetch={false} aria-current={ruta && ruta !== "/actividad/descargas" && a.rutas.some((base) => dentro(ruta, base)) ? "page" : undefined} className={`app-nav-link${a.href === "/cuenta" ? " app-nav-yo" : ""}`}>
+      {AREAS.map((a) => <Link key={a.href} href={a.href} prefetch={false} aria-current={ruta && ruta !== "/actividad/descargas" && a.rutas.some((base) => dentro(ruta, base)) ? "page" : undefined} className={`app-nav-link${a.href === "/perfil" ? " app-nav-yo" : ""}`}>
         <span className="md:hidden lg:inline-flex"><Icono nombre={a.icono} /></span>
         <span className="max-md:sr-only">{a.texto}</span>
       </Link>)}

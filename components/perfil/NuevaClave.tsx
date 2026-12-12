@@ -38,7 +38,7 @@ export function NuevaClave() {
         <button type="submit" className="btn btn-primary mt-4 w-full">Guardar</button>
       </form>}
       <p role="status">{mensaje}</p>
-      <Link href="/cuenta" className="chip">Ir a Mi PEAK</Link>
+      <Link href="/cuenta" className="chip">Ir a mis viajes</Link>
     </div>
   </div>;
 }

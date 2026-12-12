@@ -165,9 +165,9 @@ export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
         ...(nota.trim() ? [{ trip_id: id, kind: "nota", title: nota.trim().slice(0, 200) }] : []),
       ]);
       if (error) throw error;
-      setAviso("Viaje guardado en tu cuenta. Lo tienes en Mi PEAK.");
+      setAviso("Viaje guardado en tu cuenta. Lo tienes en Mis viajes.");
     } catch {
-      setAviso(creado ? "El viaje se ha creado, pero no he podido añadirle la ruta o la nota. Míralo en Mi PEAK antes de volver a guardar." : "No he podido guardar el viaje en tu cuenta. Revisa la conexión.");
+      setAviso(creado ? "El viaje se ha creado, pero no he podido añadirle la ruta o la nota. Míralo en Mis viajes antes de volver a guardar." : "No he podido guardar el viaje en tu cuenta. Revisa la conexión.");
     } finally {
       setGuardandoViaje(false);
     }
