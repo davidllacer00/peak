@@ -10,9 +10,7 @@ export default function Home() {
   // Para abrir boca: rutas de una mañana, de sierras distintas y que no estén ya en las recomendaciones generales.
   const yaVistas = new Set(recomendar(CATALOGO, { nivel: "", zonas: [], tipos: [] }).lista.map(({ ruta }) => ruta.id));
   const candidatas = medidas.filter((m) => asequible(m) && m.km >= 6 && !yaVistas.has(m.id)).sort((a, b) => Number(b.circular) - Number(a.circular));
-  const catalogo = candidatas.filter((m, i) => candidatas.findIndex((o) => o.zona === m.zona) === i).slice(0, 6).map((m) => ({
-    id: m.id, name: m.nombre, province: m.zona, km: m.km, elevationGain: m.desnivelM, difficulty: null,
-  }));
+  const catalogo = candidatas.filter((m, i) => candidatas.findIndex((o) => o.zona === m.zona) === i).slice(0, 6).map((m) => CATALOGO.find((r) => r.id === m.id)!);
   return (
     <Pagina>
       <Advisor />
