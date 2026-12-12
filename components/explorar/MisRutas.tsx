@@ -6,6 +6,7 @@
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { INICIOS } from "@/lib/catalogo";
 import { GRABACIONES_INICIALES } from "@/lib/demo/actividad";
 import { ACTIVIDADES } from "@/lib/demo/datos";
 import { CLAVE_DEMOS_ACTIVAS, useDemo } from "@/lib/demo/estado";
@@ -74,7 +75,7 @@ export function MisRutas({ catalogo }: { catalogo: RutaCatalogo[] }) {
       <ul className="space-y-2">{filas.map((r) => {
         const n = veces(r.id);
         return <li key={r.id}>
-          <Fila className={fila} media={<Foto zona={r.zona} mini className="size-14 shrink-0 rounded-field" />}
+          <Fila className={fila} media={<Foto zona={r.zona} coordenada={INICIOS[r.id]} mini className="size-14 shrink-0 rounded-field" />}
             titulo={<Link prefetch={false} className={enlace} href={`/rutas/${r.id}`}>{r.nombre}</Link>}
             detalle={<>{r.detalle}{n > 0 && <span className="mt-0.5 block font-bold text-brand">✓ Completada · {n} {n === 1 ? "vez" : "veces"}</span>}</>}
             fin={<span className="relative z-10"><Favorita id={r.id} nombre={r.nombre} /></span>} />
