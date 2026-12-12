@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { isCircular, totalDistance, unirRecorrido } from "@/lib/geo";
 import { getRoute } from "@/lib/peak/api";
 import { DIFFICULTY_LABEL, type RouteDetail, type RouteSummary } from "@/lib/peak/types";
 import { Topo } from "./art";
@@ -10,6 +11,13 @@ import { Favorita } from "./Favorita";
 import { useFotos } from "./FotosZona";
 import { Icono } from "./iconos";
 import { TrackShape } from "./TrackShape";
+
+/** True si el recorrido acaba lejos de donde empieza: los km son de un solo sentido. */
+function soloIda({ track, circular }: RouteDetail) {
+  if (circular !== undefined) return !circular;
+  const linea = unirRecorrido(track.map((tramo) => tramo.map(([lat, lon]) => ({ lat, lon }))));
+  return linea !== null && !isCircular(linea, totalDistance(linea));
+}
 
 export function RouteCard({ ruta, activa, seleccionar }: { ruta: RouteSummary; activa?: boolean; seleccionar?: () => void }) {
   const ref = useRef<HTMLElement>(null);
@@ -47,7 +55,7 @@ export function RouteCard({ ruta, activa, seleccionar }: { ruta: RouteSummary; a
         <h3 className="text-lg [overflow-wrap:anywhere]"><Link href={`/rutas/${ruta.id}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{ruta.name}</Link></h3>
         {ruta.province && <p className="text-sm text-ink-soft">{ruta.province}</p>}
         <ul className="mt-2 flex flex-wrap gap-1 text-xs font-bold">
-          {[Number.isFinite(datos.km) && `${datos.km.toLocaleString("es-ES")} km`, datos.elevationGain !== null && `+${datos.elevationGain} m`,
+          {[Number.isFinite(datos.km) && `${datos.km.toLocaleString("es-ES")} km${detalle?.id === ruta.id && soloIda(detalle) ? " (solo ida)" : ""}`, datos.elevationGain !== null && `+${datos.elevationGain} m`,
             datos.difficulty && DIFFICULTY_LABEL[datos.difficulty], ruta.multiDay && "varios días"].filter(Boolean).map((dato) =>
             <li key={String(dato)} className="rounded-pill bg-mint px-2 py-1">{dato}</li>)}
         </ul>
