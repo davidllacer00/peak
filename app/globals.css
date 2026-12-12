@@ -265,11 +265,12 @@ body:has(.pantalla-completa) main { max-width: none; margin: 0; padding: 0; }
     border: 1px solid var(--glass-edge);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
-    background: var(--iris);
-    -webkit-backdrop-filter: blur(var(--blur)) saturate(1.6);
-    backdrop-filter: blur(var(--blur)) saturate(1.6);
   }
-  .app-header::before { display: none; }
+  .app-header::before { background: var(--iris); border-radius: inherit; -webkit-backdrop-filter: blur(var(--blur)) saturate(1.6); backdrop-filter: blur(var(--blur)) saturate(1.6); }
+  /* Publicar y mensajes, arriba a la derecha de la pantalla. */
+  .app-acciones { position: fixed; top: 1rem; right: 1rem; }
+  /* Que no tapen el contenido; la grabación ocupa toda la altura y no lo necesita. */
+  main:not(:has([aria-label="Grabar una salida"])) { padding-top: 3rem; }
   .app-header > div { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 1.75rem; padding: 1.25rem .75rem; }
   .app-marca { flex: none; }
   .app-marca > a { padding-left: .25rem; }

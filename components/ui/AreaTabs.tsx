@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
 
 export const AREAS = {
-  explorar: [["/rutas", "Rutas"], ["/rutas?favoritas=1", "Favoritas"], ["/planificar", "Planificar"], ["/comparar", "Comparar"]],
+  explorar: [["/rutas", "Rutas"], ["/planificar", "Planificar"], ["/comparar", "Comparar"]],
   // Actividad no tiene pestañas: abre directamente la grabación.
   actividad: [],
   comunidad: [["/comunidad", "Novedades"], ["/comunidad/senderistas", "Senderistas"], ["/comunidad/grupos", "Grupos"]],
@@ -30,7 +30,9 @@ function Lista({ area, actual }: { area: Area; actual?: string }) {
 function Actual({ area }: { area: Area }) {
   const ruta = usePathname();
   const favoritas = useSearchParams().get("favoritas") === "1";
-  return <Lista area={area} actual={ruta === "/rutas" && favoritas ? "/rutas?favoritas=1" : ruta} />;
+  // Favoritas tiene su sitio propio: allí no hay pestañas de Explorar.
+  if (ruta === "/rutas" && favoritas) return null;
+  return <Lista area={area} actual={ruta} />;
 }
 
 export function AreaTabs({ area }: { area: Area }) {
