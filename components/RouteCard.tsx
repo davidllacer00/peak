@@ -47,7 +47,7 @@ export function RouteCard({ ruta, activa, seleccionar, aKm, medida }: { /** Cifr
   return <article ref={ref} className="lift flex h-full min-w-0 flex-col overflow-hidden rounded-card bg-card/55 shadow-card">
     <div className="relative grid h-64 shrink-0 place-items-center overflow-hidden rounded-card bg-house text-mint">
       {foto ? <Image src={foto.url} alt="Paisaje de la zona" fill unoptimized referrerPolicy="no-referrer" className="object-cover" onError={() => setRota(true)} />
-        : <Foto zona={ruta.province ?? undefined} mini credito className="!absolute inset-0 size-full" />}
+        : <Foto zona={ruta.province ?? undefined} className="!absolute inset-0 size-full" />}
       {foto && <a href={foto.archivo} className="absolute inset-x-0 bottom-12 flex min-h-11 items-center bg-black/70 px-3 py-1 text-xs leading-snug text-white underline [overflow-wrap:anywhere]">Foto de la zona: {foto.autor} · {foto.licencia}</a>}
       <div className="absolute inset-x-3 top-3 flex justify-between gap-2">
         <Favorita id={ruta.id} nombre={ruta.name} />
