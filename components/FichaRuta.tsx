@@ -97,8 +97,8 @@ export function FichaRuta({ id }: { id: string }) {
 
     {tieneTrack && <div className="flex flex-wrap gap-3">
       <Link href={`/rutas/${id}/seguir`} className="btn btn-primary">Empezar ruta</Link>
-      <Link href={`/planificar?ruta=${id}`} className="btn btn-outline">Planificar</Link>
-      <Link href={`/actividad/navegar?ruta=${id}`} className="btn btn-outline">Navegación (demo)</Link>
+      <Link prefetch={false} href={`/planificar?ruta=${id}`} className="btn btn-outline">Planificar</Link>
+      <Link prefetch={false} href={`/actividad/navegar?ruta=${id}`} className="btn btn-outline">Navegación (demo)</Link>
       <button className="btn btn-outline" onClick={() => {
         const url = URL.createObjectURL(new Blob([generarGpx(ruta)], { type: "application/gpx+xml" }));
         const a = document.createElement("a");

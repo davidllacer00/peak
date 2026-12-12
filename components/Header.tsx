@@ -24,13 +24,13 @@ const dentro = (ruta: string, base: string) => base === "/" ? ruta === "/" : rut
 function Menu({ ruta }: { ruta?: string }) {
   return <>
     <nav aria-label="Principal" className="app-nav">
-      {AREAS.map((a) => <Link key={a.href} href={a.href} aria-current={ruta && a.rutas.some((base) => dentro(ruta, base)) ? "page" : undefined} className="app-nav-link">
+      {AREAS.map((a) => <Link key={a.href} href={a.href} prefetch={false} aria-current={ruta && a.rutas.some((base) => dentro(ruta, base)) ? "page" : undefined} className="app-nav-link">
         <span className="md:hidden lg:inline-flex"><Icono nombre={a.icono} /></span>
         <span>{a.texto}</span>
       </Link>)}
     </nav>
     <nav aria-label="Atajos" className="app-atajos">
-      {ATAJOS.map((a) => <Link key={a.href} href={a.href} className="app-nav-link"><Icono nombre={a.icono} /><span>{a.texto}</span></Link>)}
+      {ATAJOS.map((a) => <Link key={a.href} href={a.href} prefetch={false} className="app-nav-link"><Icono nombre={a.icono} /><span>{a.texto}</span></Link>)}
     </nav>
   </>;
 }
