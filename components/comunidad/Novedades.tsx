@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { Icono } from "@/components/iconos";
 import { Avatar } from "@/components/ui/Avatar";
 import { Foto } from "@/components/ui/Foto";
@@ -153,13 +153,27 @@ function RutasDeEjemplo() {
 }
 
 export function Novedades() {
-  const [publicaciones, fijarPublicaciones] = useDemo("comunidad:publicaciones", SIN_PUBLICACIONES);
+  const [publicaciones] = useDemo("comunidad:publicaciones", SIN_PUBLICACIONES);
   const [meGusta, fijarMeGusta] = useDemo("comunidad:me-gusta", SIN_ME_GUSTA);
+  return (
+    <div className="min-w-0 space-y-5">
+      <RutasDeEjemplo />
+      <div className="mx-auto max-w-2xl space-y-5">
+        {[...publicaciones, ...PUBLICACIONES].map((publicacion) => (
+          <Entrada key={publicacion.id} publicacion={publicacion} gustado={meGusta.includes(publicacion.id)}
+            cambiarMeGusta={() => fijarMeGusta((actual) => alternar(actual, publicacion.id))} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** El formulario de publicar. Vive en /publicar, donde lleva el «+» de la cabecera. */
+export function Publicar() {
+  const [, fijarPublicaciones] = useDemo("comunidad:publicaciones", SIN_PUBLICACIONES);
   const [borrador, fijarBorrador] = useState("");
   const [aviso, fijarAviso] = useState("");
   const [rutaElegida, fijarRutaElegida] = useState("");
-  // Desde el «+» de la cabecera se llega escribiendo.
-  useEffect(() => { if (window.location.hash === "#publicar") document.getElementById("publicacion")?.focus(); }, []);
 
   function publicar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -173,31 +187,23 @@ export function Novedades() {
   }
 
   return (
-    <div className="min-w-0 space-y-5">
-      <RutasDeEjemplo />
-      <div className="mx-auto max-w-2xl space-y-5">
-        <form id="publicar" className="ticket scroll-mt-20 space-y-3 p-4 sm:p-6" onSubmit={publicar}>
-          <h2 className="text-xl"><label htmlFor="publicacion">¿Qué tal la ruta?</label></h2>
-          <textarea id="publicacion" className="field w-full resize-y rounded-field py-3" rows={3}
-            placeholder="Cuenta algo de tu salida" maxLength={320} value={borrador}
-            onChange={(evento) => { fijarBorrador(evento.target.value); fijarAviso(""); }} />
-          <label className="block text-sm font-bold">¿Qué ruta?
-            <select className="field mt-1 w-full" value={rutaElegida} onChange={(evento) => fijarRutaElegida(evento.target.value)}>
-              <option value="">Ninguna en concreto</option>
-              {RUTAS_DEMO.map((ruta) => <option key={ruta.id} value={ruta.id}>{ruta.nombre}</option>)}
-            </select>
-          </label>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-ink-soft">Solo en este navegador · {borrador.length}/320</p>
-            <button type="submit" className="btn btn-primary" disabled={!borrador.trim()}>Publicar</button>
-          </div>
-          <p role="status" className={aviso ? "text-sm text-accent" : "sr-only"}>{aviso}</p>
-        </form>
-        {[...publicaciones, ...PUBLICACIONES].map((publicacion) => (
-          <Entrada key={publicacion.id} publicacion={publicacion} gustado={meGusta.includes(publicacion.id)}
-            cambiarMeGusta={() => fijarMeGusta((actual) => alternar(actual, publicacion.id))} />
-        ))}
+    <form className="ticket space-y-3 p-4 sm:p-6" onSubmit={publicar}>
+      <h2 className="text-xl"><label htmlFor="publicacion">¿Qué tal la ruta?</label></h2>
+      <textarea id="publicacion" className="field w-full resize-y rounded-field py-3" rows={3}
+        placeholder="Cuenta algo de tu salida" maxLength={320} value={borrador}
+        onChange={(evento) => { fijarBorrador(evento.target.value); fijarAviso(""); }} />
+      <label className="block text-sm font-bold">¿Qué ruta?
+        <select className="field mt-1 w-full" value={rutaElegida} onChange={(evento) => fijarRutaElegida(evento.target.value)}>
+          <option value="">Ninguna en concreto</option>
+          {RUTAS_DEMO.map((ruta) => <option key={ruta.id} value={ruta.id}>{ruta.nombre}</option>)}
+        </select>
+      </label>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-ink-soft">Solo en este navegador · {borrador.length}/320</p>
+        <button type="submit" className="btn btn-primary" disabled={!borrador.trim()}>Publicar</button>
       </div>
-    </div>
+      <p role="status" className={aviso ? "text-sm text-accent" : "sr-only"}>{aviso}</p>
+      {aviso && <Link href="/comunidad" prefetch={false} className="chip">Verla en Comunidad</Link>}
+    </form>
   );
 }
