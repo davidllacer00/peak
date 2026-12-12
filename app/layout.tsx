@@ -18,10 +18,13 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#f6f7f5", viewportFit: "cover" };
 
+// Quien abre la web por primera vez ve antes la bienvenida. Va en línea para que la portada no asome.
+const PRIMERA_VEZ = 'try{if(location.pathname==="/"&&!location.hash&&!JSON.parse(localStorage.getItem("peak:preferencias")||"{}").completado)location.replace("/bienvenida")}catch{}';
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es" data-scroll-behavior="smooth" className={jakarta.variable}>
-      <body className="antialiased"><Apariencia />{children}</body>
+      <body className="antialiased"><script dangerouslySetInnerHTML={{ __html: PRIMERA_VEZ }} /><Apariencia />{children}</body>
     </html>
   );
 }

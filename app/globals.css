@@ -223,6 +223,9 @@ h1 { font-weight: 800; letter-spacing: -.032em; }
 
 .app-atajos, .app-yo { display: none; }
 
+/* Campos de «Entrar»: blancos, sin borde y redondeados, como en las capturas. */
+.entrar .campo { width: 100%; min-height: 3.5rem; border-radius: 1.25rem; background: rgb(255 255 255 / .75); box-shadow: 0 10px 26px -20px rgb(46 56 120 / .55); padding-inline: 1.25rem; font-weight: 500; }
+
 /* Bienvenida y entrar ocupan toda la pantalla, sin menú ni pie. */
 body:has(.pantalla-completa) { padding: 0; }
 body:has(.pantalla-completa) :is(.app-header, footer, .solo-dentro) { display: none; }
@@ -242,6 +245,7 @@ body:has(.pantalla-completa) main { max-width: none; margin: 0; padding: 0; }
     backdrop-filter: blur(var(--blur)) saturate(1.4);
   }
   .app-nav-link { @apply min-h-13 flex-col gap-0.5 px-0.5 text-xs; }
+  .app-nav-link svg { width: 1.5rem; height: 1.5rem; }
 }
 
 @media (width >= 64rem) {
@@ -265,6 +269,8 @@ body:has(.pantalla-completa) main { max-width: none; margin: 0; padding: 0; }
   .app-nav { flex-direction: column; align-items: stretch; gap: .375rem; }
   .app-nav-link { justify-content: flex-start; min-height: 3rem; padding-inline: 1rem; }
   .app-yo { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-top: auto; font-weight: 700; font-size: .875rem; }
+  .app-nav-yo { display: none; }
+  .app-yo[aria-current="page"] { background: var(--accent); color: #fff; border-radius: var(--radius-pill); padding-inline: .5rem; }
   .app-atajos { display: flex; flex-direction: column; gap: .25rem; border-top: 1px solid var(--line); padding-top: 1rem; font-size: .875rem; font-weight: 600; }
 }
 
