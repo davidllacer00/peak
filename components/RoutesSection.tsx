@@ -23,6 +23,9 @@ const DISTANCES = [
 
 type ListState = { status: "loading" } | { status: "error" } | { status: "ok"; routes: RouteSummary[]; live: boolean };
 
+/** Tarjetas por tanda: con un centenar de golpe, en el móvil no había forma de llegar al mapa. */
+const TANDA = 12;
+
 const kmEntre = (a: [number, number], b: [number, number]) => haversine({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] }) / 1000;
 
 export function RoutesSection({ inicios = {} }: { inicios?: Record<string, [number, number]> }) {
@@ -42,6 +45,7 @@ export function RoutesSection({ inicios = {} }: { inicios?: Record<string, [numb
   const [avisoCerca, setAvisoCerca] = useState("");
   const [kind, setKind] = useState<"" | "dia" | "varios">("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tanda, setTanda] = useState({ filtros: "", n: TANDA });
   const [detail, setDetail] = useState<{ id: string; route: RouteDetail | null } | null>(null);
 
   // El mapa y los datos solo se cargan cuando la sección se acerca a la pantalla.
@@ -79,8 +83,11 @@ export function RoutesSection({ inicios = {} }: { inicios?: Record<string, [numb
   const candidatas = soloFavoritas
     ? [...rutas.filter((r) => favoritas.includes(r.id)), ...(guardadas?.rutas ?? []).filter((r) => favoritas.includes(r.id) && !rutas.some((base) => base.id === r.id))]
     : rutas;
-  const cargando = soloFavoritas ? favoritas.length > 0 && guardadas?.ids !== favoritas : list.status === "loading";
-  const fallo = soloFavoritas ? guardadas?.ids === favoritas && guardadas.rutas.length < favoritas.length : list.status === "error";
+  // Al quitar un corazón no se vuelve a "Buscando": solo si hay alguna favorita sin pedir todavía.
+  const cargando = soloFavoritas ? favoritas.some((id) => !guardadas?.ids.includes(id)) : list.status === "loading";
+  const fallo = soloFavoritas
+    ? !cargando && favoritas.some((id) => !candidatas.some((r) => r.id === id))
+    : list.status === "error";
   const range = DISTANCES[distance] ?? DISTANCES[0]!;
   const plain = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
   const consulta = plain(query.trim());
@@ -93,13 +100,21 @@ export function RoutesSection({ inicios = {} }: { inicios?: Record<string, [numb
   const lejos = (id: string) => aqui && inicios[id] ? kmEntre(aqui, inicios[id]) : Infinity;
   if (aqui) visible.sort((a, b) => lejos(a.id) - lejos(b.id));
   const salidas = visible.flatMap((r) => inicios[r.id] ? [{ id: r.id, nombre: r.name, posicion: inicios[r.id]! }] : []);
+  const filtros = JSON.stringify([difficulty, distance, kind, consulta, soloFavoritas, Boolean(aqui)]);
+  const cuantas = tanda.filtros === filtros ? tanda.n : TANDA;
+  const hayFiltros = Boolean(difficulty || distance || kind || query);
 
   function cerca() {
     if (aqui) { setAqui(undefined); setAvisoCerca(""); return; }
     if (!navigator.geolocation) { setAvisoCerca("Este navegador no sabe dónde estás."); return; }
+    if (avisoCerca.startsWith("Buscando")) return;
     setAvisoCerca("Buscando dónde estás…");
     navigator.geolocation.getCurrentPosition(
-      (p) => { setAqui([p.coords.latitude, p.coords.longitude]); setAvisoCerca("Ordenadas por distancia a la salida, en línea recta. Tu posición no se guarda ni se envía."); },
+      (p) => {
+        setAqui([p.coords.latitude, p.coords.longitude]);
+        setSelectedId(null);
+        setAvisoCerca("Primero las salidas más cercanas, en línea recta; las rutas sin medir van al final. Tu posición no se guarda (para pintar el mapa se piden a OpenStreetMap las imágenes de esa zona).");
+      },
       () => setAvisoCerca("No he podido saber dónde estás. Revisa el permiso de ubicación."),
       { timeout: 10_000, maximumAge: 60_000 },
     );
@@ -166,21 +181,25 @@ export function RoutesSection({ inicios = {} }: { inicios?: Record<string, [numb
                 <button type="button" className="btn btn-outline mt-4" onClick={() => { if (soloFavoritas) setGuardadas(undefined); else setList({ status: "loading" }); setAttempt((a) => a + 1); }}>Reintentar</button>
               </div>
             )}
-            {!cargando && !fallo && visible.length === 0 && <p className="ticket p-5">{soloFavoritas && favoritas.length === 0 ? "Aún no has guardado ninguna ruta." : !soloFavoritas && rutas.length === 0 ? "Todavía no hay rutas cargadas." : "No hay rutas con esos filtros. Afloja un poco y vuelve a mirar."}</p>}
-            {((!cargando && !fallo) || visible.length > 0) && <p className="mb-3 font-bold">{visible.length} rutas</p>}
+            {!cargando && !fallo && visible.length === 0 && <p className="ticket p-5">{soloFavoritas && favoritas.length === 0 ? "Aún no has guardado ninguna ruta. Toca el corazón de la que te guste y la tendrás aquí." : !soloFavoritas && rutas.length === 0 ? "Todavía no hay rutas cargadas." : "No hay rutas con esos filtros. Afloja un poco y vuelve a mirar."}</p>}
+            {!cargando && visible.length === 0 && hayFiltros && <button type="button" className="chip mt-3" onClick={() => { setDifficulty(""); setDistance(0); setKind(""); setQuery(""); }}>Quitar filtros</button>}
+            {visible.length > 0 && <p className="mb-3 font-bold">{visible.length} {visible.length === 1 ? "ruta" : "rutas"}</p>}
             <ul className="grid gap-4 p-2 sm:grid-cols-2 lg:max-h-[48rem] lg:overflow-y-auto">
-              {visible.map((r) => (
+              {visible.slice(0, cuantas).map((r) => (
                 <li key={r.id} className="min-w-0">
-                  <RouteCard ruta={r} activa={r.id === activeId} seleccionar={() => {
+                  <RouteCard ruta={r} activa={r.id === activeId} aKm={aqui && inicios[r.id] ? lejos(r.id) : undefined} seleccionar={() => {
                     setSelectedId(r.id);
                     if (window.matchMedia("(width < 64rem)").matches) mapaRef.current?.focus();
                   }} />
                 </li>
               ))}
+              {visible.length > cuantas && <li className="sm:col-span-2">
+                <button type="button" className="btn btn-outline w-full" onClick={() => setTanda({ filtros, n: cuantas + TANDA })}>Ver más rutas ({visible.length - cuantas} más)</button>
+              </li>}
             </ul>
           </div>
           <div>
-            <div ref={mapaRef} tabIndex={-1} aria-label="Mapa de la ruta seleccionada" role="region" className="ticket isolate h-80 scroll-mt-24 overflow-hidden sm:h-96">{near && <RoutesMap route={current} posicion={aqui} puntos={salidas} alElegir={setSelectedId} />}</div>
+            <div ref={mapaRef} tabIndex={-1} aria-label="Mapa de la ruta seleccionada" role="region" className="ticket isolate h-80 scroll-mt-24 overflow-hidden sm:h-96">{near && <RoutesMap route={current} posicion={aqui} puntos={salidas} alElegir={setSelectedId} encuadrarPosicion />}</div>
             <div aria-live="polite" className="mt-6 min-h-40">
               {detailFailed && <p>No he podido cargar el detalle de esta ruta.</p>}
               {current && (

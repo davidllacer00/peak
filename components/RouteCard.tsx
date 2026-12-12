@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { isCircular, totalDistance, unirRecorrido } from "@/lib/geo";
 import { getRoute } from "@/lib/peak/api";
 import { DIFFICULTY_LABEL, type RouteDetail, type RouteSummary } from "@/lib/peak/types";
+import { usePreferencias } from "@/lib/preferencias";
+import { distancia } from "@/lib/unidades";
 import { Topo } from "./art";
 import { Favorita } from "./Favorita";
 import { useFotos } from "./FotosZona";
@@ -19,7 +21,8 @@ function soloIda({ track, circular }: RouteDetail) {
   return linea !== null && !isCircular(linea, totalDistance(linea));
 }
 
-export function RouteCard({ ruta, activa, seleccionar }: { ruta: RouteSummary; activa?: boolean; seleccionar?: () => void }) {
+export function RouteCard({ ruta, activa, seleccionar, aKm }: { ruta: RouteSummary; activa?: boolean; seleccionar?: () => void; /** Distancia en línea recta hasta la salida. */ aKm?: number }) {
+  const { preferencias: { unidades } } = usePreferencias();
   const ref = useRef<HTMLElement>(null);
   const [detalle, setDetalle] = useState<RouteDetail>();
   useEffect(() => {
@@ -55,7 +58,7 @@ export function RouteCard({ ruta, activa, seleccionar }: { ruta: RouteSummary; a
         <h3 className="text-lg [overflow-wrap:anywhere]"><Link href={`/rutas/${ruta.id}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{ruta.name}</Link></h3>
         {ruta.province && <p className="text-sm text-ink-soft">{ruta.province}</p>}
         <ul className="mt-2 flex flex-wrap gap-1 text-xs font-bold">
-          {[Number.isFinite(datos.km) && `${datos.km.toLocaleString("es-ES")} km${detalle?.id === ruta.id && soloIda(detalle) ? " (solo ida)" : ""}`, datos.elevationGain !== null && `+${datos.elevationGain} m`,
+          {[aKm !== undefined && `A ${distancia(aKm, unidades)} de ti`, Number.isFinite(datos.km) && `${distancia(datos.km, unidades)}${detalle?.id === ruta.id && soloIda(detalle) ? " (solo ida)" : ""}`, datos.elevationGain !== null && `+${datos.elevationGain} m`,
             datos.difficulty && DIFFICULTY_LABEL[datos.difficulty], ruta.multiDay && "varios días"].filter(Boolean).map((dato) =>
             <li key={String(dato)} className="rounded-pill bg-mint px-2 py-1">{dato}</li>)}
         </ul>

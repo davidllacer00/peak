@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { leerGpx, type GpxImportado } from "@/lib/gpx-importar";
+import { esIdRuta } from "@/lib/peak/api";
 import { generarGpx } from "@/lib/peak/gpx";
 import { supabase } from "@/lib/peak/supabase";
 import { createTrip, db } from "@/lib/peak/trips";
@@ -63,10 +64,11 @@ export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
   const { preferencias } = usePreferencias();
   const inicial = params.get("ruta") ?? "";
   const [editando, setEditando] = useState<string>();
-  const [rutaId, setRutaId] = useState(catalogo.some((r) => r.id === inicial) || inicial.startsWith("osm-") ? inicial : "");
+  const [rutaId, setRutaId] = useState(esIdRuta(inicial) ? inicial : "");
   const [nombre, setNombre] = useState("");
   const [fecha, setFecha] = useState(params.get("fecha") ?? "");
-  const [hora, setHora] = useState(params.get("hora") ?? "09:00");
+  // Tío Pepe enlaza con "hora=" vacía cuando no se la has dicho.
+  const [hora, setHora] = useState(params.get("hora") || "09:00");
   const [transporte, setTransporte] = useState<Plan["transporte"] | "">("");
   const [nota, setNota] = useState("");
   const [puntos, setPuntos] = useState<[number, number][]>([]);
@@ -74,6 +76,9 @@ export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
   const [aviso, setAviso] = useState("");
   const [conSesion, setConSesion] = useState(false);
   const [guardandoViaje, setGuardandoViaje] = useState(false);
+  const [borrado, setBorrado] = useState<{ plan: Plan; sitio: number; abierto: boolean }>();
+  const formulario = useRef<HTMLFormElement>(null);
+  const vista = useRef<HTMLDivElement>(null);
   const pedido = params.get("plan");
   const [cargado, setCargado] = useState<string>();
   // Al venir de "Seguir con…" se abre el plan guardado, no un borrador nuevo.
@@ -86,6 +91,11 @@ export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
   const modo = transporte || preferencias.transporte || "coche";
   const titulo = nombre.trim() || elegida?.nombre.split(" · ")[0] || "Mi salida";
   const borrador = { nombre: titulo, rutaId, fecha, hora, transporte: modo, nota, puntos };
+
+  // En el móvil el recorrido queda debajo del formulario y de la lista: hay que ir a verlo.
+  useEffect(() => {
+    if (importada) vista.current?.scrollIntoView({ block: "start" });
+  }, [importada]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -103,6 +113,26 @@ export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
   function abrir(p: Plan) {
     setEditando(p.id); setRutaId(p.rutaId); setNombre(p.nombre); setFecha(p.fecha); setHora(p.hora);
     setTransporte(p.transporte); setNota(p.nota); setPuntos(p.puntos); setImportada(undefined); setAviso("");
+    formulario.current?.scrollIntoView({ block: "start" });
+  }
+
+  function nueva() {
+    setEditando(undefined); setRutaId(""); setNombre(""); setFecha(""); setHora("09:00");
+    setTransporte(""); setNota(""); setPuntos([]); setImportada(undefined); setAviso("");
+  }
+
+  function borrar(p: Plan) {
+    setBorrado({ plan: p, sitio: planes.indexOf(p), abierto: editando === p.id });
+    fijarPlanes((t) => t.filter((x) => x.id !== p.id));
+    if (editando === p.id) setEditando(undefined);
+  }
+
+  function deshacer() {
+    if (!borrado) return;
+    fijarPlanes((t) => [...t.slice(0, borrado.sitio), borrado.plan, ...t.slice(borrado.sitio)]);
+    // Si era el que tenías abierto, se sigue editando ese: si no, al guardar saldría duplicado.
+    if (borrado.abierto && !editando) setEditando(borrado.plan.id);
+    setBorrado(undefined);
   }
 
   async function comoViaje() {
@@ -141,13 +171,13 @@ export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
 
   return <div className="grid gap-6 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
     <div className="space-y-4">
-      <form className="ticket space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); guardar(); }}>
+      <form ref={formulario} className="ticket scroll-mt-24 space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); guardar(); }}>
         <label className="block font-bold">Ruta de partida
           <select className={field} value={rutaId} onChange={(e) => { setRutaId(e.target.value); setImportada(undefined); setPuntos([]); }}>
             <option value="">Elige una ruta…</option>
             {rutaId && !elegida && <option value={rutaId}>Ruta elegida</option>}
             {[...new Set(catalogo.map((r) => r.zona))].map((z) => <optgroup key={z} label={z}>
-              {catalogo.filter((r) => r.zona === z).map((r) => <option key={r.id} value={r.id}>{r.nombre} ({r.km.toLocaleString("es-ES")} km)</option>)}
+              {catalogo.filter((r) => r.zona === z).map((r) => <option key={r.id} value={r.id}>{r.nombre} ({distancia(r.km, preferencias.unidades)})</option>)}
             </optgroup>)}
           </select>
         </label>
@@ -176,6 +206,7 @@ export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
         </div>}
         <div className="flex flex-wrap gap-2">
           <button type="submit" className="btn btn-primary" disabled={!rutaId}>{editando ? "Guardar cambios" : "Guardar planificación"}</button>
+          {editando && <button type="button" className="chip" onClick={nueva}>Nueva planificación</button>}
           {conSesion && <button type="button" className="btn btn-outline" disabled={!elegida || guardandoViaje} onClick={() => void comoViaje()}>Guardar como viaje en mi cuenta</button>}
         </div>
         <p role="status">{aviso}</p>
@@ -187,14 +218,19 @@ export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
         <ul className="space-y-2">{planes.map((p) => <li key={p.id} className="flex flex-wrap items-center gap-2 rounded-field border border-line p-3">
           <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><strong>{p.nombre}</strong><span className="block text-sm text-ink-soft">{p.fecha ? new Date(`${p.fecha}T12:00`).toLocaleDateString("es-ES", { day: "numeric", month: "long" }) : "Sin fecha"} · {p.hora}</span></span>
           <button type="button" className="chip text-sm" onClick={() => abrir(p)}>Abrir</button>
-          <button type="button" className="chip text-sm" onClick={() => { fijarPlanes((t) => t.filter((x) => x.id !== p.id)); if (editando === p.id) setEditando(undefined); }}>Borrar</button>
+          <button type="button" className="chip text-sm" onClick={() => borrar(p)}>Borrar</button>
         </li>)}</ul>
+        <p role="status" className="flex flex-wrap items-center gap-2 empty:hidden">{borrado && <>
+          <span className="min-w-0 [overflow-wrap:anywhere]">Borrada «{borrado.plan.nombre}».</span>
+          <button type="button" className="chip text-sm" onClick={deshacer}>Deshacer</button>
+        </>}</p>
       </section>
     </div>
 
-    <div className="min-w-0">
+    <div ref={vista} className="min-w-0 scroll-mt-24">
       {importada ? <div className="ticket space-y-4 p-3 sm:p-4">
         <h2 className="text-2xl [overflow-wrap:anywhere]">{importada.nombre}</h2>
+        <button type="button" className="chip" onClick={() => setImportada(undefined)}>Cerrar el GPX</button>
         <div className="isolate h-96 overflow-hidden rounded-field"><MapaRuta route={{ id: "gpx", name: importada.nombre, km: importada.km, elevationGain: importada.subidaM ?? null, difficulty: null, province: null, track: importada.track, tips: [] }} /></div>
         <DatosRuta datos={[
           { titulo: "Distancia (aprox.)", valor: distancia(importada.km, preferencias.unidades), icono: "distancia" },

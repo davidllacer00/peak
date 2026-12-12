@@ -10,8 +10,14 @@ const numero = (atributos: string, nombre: "lat" | "lon") => {
   return v === undefined ? NaN : Number(v);
 };
 
+const ENTIDADES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+const NOMBRE = /<name>\s*(?:<!\[CDATA\[)?([^<\]]{1,120})/;
+
 export function leerGpx(texto: string): GpxImportado {
-  const nombre = texto.match(/<name>\s*(?:<!\[CDATA\[)?([^<\]]{1,120})/)?.[1]?.trim() || "Ruta importada";
+  // Primero el nombre del recorrido: el de un punto suelto (una fuente, un bar) suele ir antes.
+  const recorrido = texto.search(/<(?:trk|rte)\b/);
+  const hallado = (recorrido < 0 ? null : texto.slice(recorrido).match(NOMBRE)) ?? texto.match(NOMBRE);
+  const nombre = hallado?.[1]?.replace(/&(amp|lt|gt|quot|apos);/g, (_, e: string) => ENTIDADES[e]!).trim() || "Ruta importada";
   const tramos: { puntos: [number, number][]; alturas: number[] }[] = [];
   let total = 0, conAltura = 0;
   for (const resto of texto.split(/<(?=trkseg\b|rte\b)/).slice(1)) {
