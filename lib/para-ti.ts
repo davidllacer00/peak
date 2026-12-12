@@ -34,26 +34,12 @@ function valorar(ruta: RutaCatalogo, gustos: Gustos) {
   return { ruta, motivos: todos.length ? todos : ["De otra sierra, por variar"], puntos, lejos: Math.abs(ruta.km - ideal) };
 }
 
-/** Filtros de la portada; "" = sin filtrar. */
-export interface Filtros { ritmo: "" | Nivel; distancia: "" | "corta" | "media" | "larga"; desnivel: "" | "poco" | "medio" | "mucho"; tipo: "" | "circular" | "ida"; }
-export const SIN_FILTROS: Filtros = { ritmo: "", distancia: "", desnivel: "", tipo: "" };
-
-export function filtrar(rutas: RutaCatalogo[], f: Filtros): RutaCatalogo[] {
-  const n = f.ritmo ? NIVELES[f.ritmo] : null;
-  return rutas.filter((r) =>
-    (!n || (r.km >= n.minKm && r.km <= n.maxKm && r.desnivelM <= n.maxDesnivel))
-    && (!f.distancia || (f.distancia === "corta" ? r.km <= 8 : f.distancia === "media" ? r.km > 8 && r.km <= 15 : r.km > 15))
-    && (!f.desnivel || (f.desnivel === "poco" ? r.desnivelM <= 300 : f.desnivel === "medio" ? r.desnivelM > 300 && r.desnivelM <= 800 : r.desnivelM > 800))
-    && (!f.tipo || r.circular === (f.tipo === "circular")));
-}
-
-/** `filtradas`: la persona ya ha acotado, así que sin preferencias no se descarta nada más por dura o larga. */
-export function recomendar(rutas: RutaCatalogo[], gustos: Gustos, cuantas = 4, filtradas = false): { personal: boolean; lista: Recomendacion[] } {
+export function recomendar(rutas: RutaCatalogo[], gustos: Gustos, cuantas = 4): { personal: boolean; lista: Recomendacion[] } {
   const personal = Boolean(gustos.nivel || gustos.zonas.length || gustos.tipos.includes("Circulares") || gustos.tipos.includes("Ida y vuelta"));
   if (!personal) {
     // Sin preferencias: una ruta asequible por sierra, para enseñar variedad.
     const porZona = new Map<string, Recomendacion>();
-    for (const ruta of rutas) if ((filtradas || asequible(ruta)) && !porZona.has(ruta.zona)) porZona.set(ruta.zona, { ruta, motivos: [ruta.circular ? "Circular" : "Ida y vuelta"] });
+    for (const ruta of rutas) if (asequible(ruta) && !porZona.has(ruta.zona)) porZona.set(ruta.zona, { ruta, motivos: [ruta.circular ? "Circular" : "Ida y vuelta"] });
     return { personal, lista: [...porZona.values()].slice(0, cuantas) };
   }
   const valoradas = rutas.map((ruta) => valorar(ruta, gustos)).sort((a, b) => b.puntos - a.puntos || a.lejos - b.lejos);

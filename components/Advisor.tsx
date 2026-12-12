@@ -10,7 +10,8 @@ import { ASESOR_AGENT_ID } from "@/lib/peak/site";
 import type { RouteDetail } from "@/lib/peak/types";
 import type { WeatherSummary } from "@/lib/weather-summary";
 import { LogoMark } from "./Logo";
-import { usePreferencias } from "@/lib/preferencias";
+import { AVATARES, usePreferencias } from "@/lib/preferencias";
+import { Avatar } from "./ui/Avatar";
 
 const RoutesMap = dynamic(() => import("./RoutesMap"), { ssr: false });
 
@@ -28,7 +29,7 @@ type Respuesta = { aviso: string; recomendada: Propuesta; alternativas: Propuest
 
 const SALUDO = "¡Buenas! Soy el Tío Pepe. Cuéntame qué te apetece: ¿por dónde quieres andar? Puedes decirme una sierra, un pueblo o que te da igual.";
 
-const SUGERENCIAS = ["Algo tranquilo mañana", "Una caminata fuerte por el Penyagolosa", "Por la Calderona, en transporte público"];
+const SUGERENCIAS = ["Algo tranquilo mañana", "Algo fuerte por el Penyagolosa", "La Calderona en bus"];
 
 const PREGUNTAS: { clave: Clave; texto: string; ejemplo: string }[] = [
   { clave: "zona", texto: "¿Por dónde quieres andar? Una sierra, un pueblo o que te da igual.", ejemplo: "Por la Calderona, cerca de Xàtiva, me da igual…" },
@@ -261,14 +262,25 @@ export function Advisor() {
 
   return (
     <section id="asesor" aria-labelledby="asesor-titulo" className="scroll-mt-20">
-      <div className="mx-auto max-w-6xl space-y-3 px-4 pt-4 pb-3 sm:pt-8">
+      <div className="mx-auto max-w-6xl space-y-3 px-4 pt-2 pb-3 sm:pt-8">
+        {/* En móvil, fila con tu avatar como en la captura; en escritorio ya está en la barra lateral. */}
+        <div className="flex items-center gap-3 md:hidden">
+          <Link prefetch={false} href="/perfil" aria-label="Tu perfil"><Avatar nombre={nombre || "PEAK"} color={AVATARES[preferencias.avatar] ?? AVATARES[0]} className="size-11 text-sm" /></Link>
+          <p className="mr-auto text-sm leading-tight"><span className="block text-ink-soft">Rutas en</span><strong>Comunitat Valenciana</strong></p>
+          <Link prefetch={false} href="/rutas" className="icon-btn" aria-label="Ver el mapa de rutas"><Icono nombre="mapa" /></Link>
+        </div>
         <header>
-          <h1 id="asesor-titulo" className="text-3xl [overflow-wrap:anywhere] sm:text-4xl">{nombre ? `Hola, ${nombre}` : "¡Buenas!"} <span aria-hidden="true">👋</span></h1>
-          <p className="text-ink-soft">Tío Pepe te busca la ruta</p>
+          <h1 id="asesor-titulo" className="text-4xl [overflow-wrap:anywhere] sm:text-5xl">{nombre ? `Hola, ${nombre}` : "Hola"} <span aria-hidden="true">👋</span></h1>
+          <p className="mt-1 text-ink-soft sm:text-lg">Hazle caso al Tío Pepe, los montañeros no tienen ni idea</p>
         </header>
 
-        <div className={`ticket ${abierto ? "space-y-4 p-4 sm:p-6" : "p-2"}`}>
-          {abierto && (
+        <div className={`ticket ${abierto ? "space-y-4 p-4 sm:p-6" : "space-y-3 p-3 ring-2 ring-accent/40 sm:p-5"}`}>
+          {!abierto ? (
+            <div className="hidden items-center gap-2 sm:flex">
+              <LogoMark className="size-9 shrink-0" />
+              <p className="min-w-0"><strong className="text-lg">Tío Pepe</strong> <span className="text-sm text-ink-soft">pregúntame o háblame</span></p>
+            </div>
+          ) : (
             <div className="relative text-center">
               <button type="button" className="chip absolute top-0 right-0 text-sm" onClick={() => { void colgar(); setAbierto(false); }}>Cerrar</button>
               <span className="mx-auto grid size-16 place-items-center rounded-full bg-accent text-on-dark shadow-card" aria-hidden="true"><Icono nombre="destello" /></span>
@@ -286,18 +298,20 @@ export function Advisor() {
           </div>}
 
           <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
-            {!abierto && <LogoMark className="size-10 shrink-0" />}
             <label htmlFor="respuesta" className="sr-only">Cuéntale a Tío Pepe qué buscas</label>
-            <input ref={campo} id="respuesta" value={borrador} onChange={(e) => setBorrador(e.target.value)} onFocus={() => setAbierto(true)} autoComplete="off" enterKeyHint="send"
-              placeholder={sinEmpezar ? "Cuéntame qué buscas" : pendiente?.ejemplo ?? "Cambia lo que quieras: «mejor el domingo»"}
-              className="field min-w-0 flex-1" />
-            {(abierto || borrador.trim()) && <button type="submit" className="btn btn-primary shrink-0 px-4" disabled={buscando || !borrador.trim()}>Enviar</button>}
-            {!abierto && !borrador.trim() && <button type="button" className="icon-btn orbe shrink-0" aria-label="Abrir Tío Pepe" title="Abrir Tío Pepe" onClick={() => setAbierto(true)}><Icono nombre="micro" /></button>}
+            <div className="relative min-w-0 flex-1">
+              <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-brand"><Icono nombre="destello" /></span>
+              <input ref={campo} id="respuesta" value={borrador} onChange={(e) => setBorrador(e.target.value)} onFocus={() => setAbierto(true)} autoComplete="off" enterKeyHint="send"
+                placeholder={!abierto && sinEmpezar ? "Pregunta al Tío Pepe" : sinEmpezar ? "Cuéntame qué buscas" : pendiente?.ejemplo ?? "Cambia lo que quieras: «mejor el domingo»"}
+                className="field !min-h-14 w-full !pl-12 sm:text-lg" />
+            </div>
+            {(abierto || borrador.trim()) && <button type="submit" className="btn btn-primary !min-h-14 shrink-0 px-4" disabled={buscando || !borrador.trim()}>Enviar</button>}
+            {!abierto && !borrador.trim() && <button type="button" className="orbe grid size-14 shrink-0 cursor-pointer place-items-center rounded-full bg-accent text-on-dark" aria-label="Hablar con Tío Pepe" title="Hablar con Tío Pepe" onClick={() => setAbierto(true)}><Icono nombre="micro" /></button>}
           </form>
 
-          {abierto && sinEmpezar && (
-            <ul aria-label="Sugerencias" className="flex flex-col items-center gap-2">
-              {SUGERENCIAS.map((texto) => <li key={texto}><button type="button" className="chip py-1 text-sm" onClick={() => void enviar(texto)}>{texto}</button></li>)}
+          {sinEmpezar && (
+            <ul aria-label="Sugerencias" className={abierto ? "flex flex-col items-center gap-2" : "-mx-3 flex gap-2 overflow-x-auto px-3 [scrollbar-width:none] sm:-mx-5 sm:px-5"}>
+              {SUGERENCIAS.map((texto) => <li key={texto} className="shrink-0"><button type="button" className="chip py-1 text-sm whitespace-nowrap" onClick={() => void enviar(texto)}>{texto}</button></li>)}
             </ul>
           )}
 
