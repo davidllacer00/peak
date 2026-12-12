@@ -26,4 +26,9 @@ export interface RouteDetail extends RouteSummary {
   /** Tramos del recorrido; cada uno, puntos [latitud, longitud] en orden. */
   track: [number, number][][];
   tips: string[];
+  durationMin?: number;
+  maxElevation?: number;
+  circular?: boolean;
+  verified?: boolean;
+  attribution?: string;
 }

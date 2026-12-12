@@ -1,0 +1,60 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { getRoute } from "@/lib/peak/api";
+import { DIFFICULTY_LABEL, type RouteDetail, type RouteSummary } from "@/lib/peak/types";
+import { Topo } from "./art";
+import { Favorita } from "./Favorita";
+import { useFotos } from "./FotosZona";
+import { Icono } from "./iconos";
+import { TrackShape } from "./TrackShape";
+
+export function RouteCard({ ruta, activa, seleccionar }: { ruta: RouteSummary; activa?: boolean; seleccionar?: () => void }) {
+  const ref = useRef<HTMLElement>(null);
+  const [detalle, setDetalle] = useState<RouteDetail>();
+  useEffect(() => {
+    if (!ref.current) return;
+    const controller = new AbortController();
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      void getRoute(ruta.id, controller.signal).then(setDetalle).catch(() => undefined);
+    }, { rootMargin: "200px" });
+    observer.observe(ref.current);
+    return () => { observer.disconnect(); controller.abort(); };
+  }, [ruta.id]);
+  const datos = detalle?.id === ruta.id ? detalle : ruta;
+  const { fotos } = useFotos(detalle?.id === ruta.id ? detalle.track[0]?.[0] : undefined);
+  const [rota, setRota] = useState(false);
+  // Rutas vecinas comparten fotos: cada una toma una distinta según su identificador.
+  const elegida = [...ruta.id].reduce((suma, c) => suma + c.charCodeAt(0), 0);
+  const foto = rota || !fotos?.length ? undefined : fotos[elegida % fotos.length];
+
+  return <article ref={ref} className="ticket flex h-full min-w-0 flex-col">
+    <div className="relative grid h-36 place-items-center overflow-hidden rounded-t-[calc(var(--radius-card)-2px)] bg-house text-mint">
+      {foto ? <Image src={foto.url} alt="Paisaje de la zona" fill unoptimized referrerPolicy="no-referrer" className="object-cover" onError={() => setRota(true)} />
+        : <Topo className="absolute inset-0 size-full opacity-60" />}
+      {foto && <a href={foto.archivo} className="absolute inset-x-0 bottom-0 truncate bg-black/70 px-3 py-1 text-xs text-white underline">Foto de la zona: {foto.autor} · {foto.licencia}</a>}
+      <div className="absolute inset-x-3 top-3 flex justify-between gap-2">
+        <Favorita id={ruta.id} nombre={ruta.name} />
+        <Link href={`/rutas/${ruta.id}`} aria-label={`Ver ficha de ${ruta.name}`} className="icon-btn"><Icono nombre="flecha" /></Link>
+      </div>
+    </div>
+    <div className="flex flex-1 items-start gap-2 p-3">
+      <div className="min-w-0 flex-1">
+        <h3 className="text-lg [overflow-wrap:anywhere]"><Link href={`/rutas/${ruta.id}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{ruta.name}</Link></h3>
+        {ruta.province && <p className="text-sm text-ink-soft">{ruta.province}</p>}
+        <ul className="mt-2 flex flex-wrap gap-1 text-xs font-bold">
+          {[Number.isFinite(datos.km) && `${datos.km.toLocaleString("es-ES")} km`, datos.elevationGain !== null && `+${datos.elevationGain} m`,
+            datos.difficulty && DIFFICULTY_LABEL[datos.difficulty], ruta.multiDay && "varios días"].filter(Boolean).map((dato) =>
+            <li key={String(dato)} className="rounded-pill bg-mint px-2 py-1">{dato}</li>)}
+        </ul>
+        {seleccionar && <button type="button" className="chip mt-3 text-sm" aria-pressed={activa} onClick={seleccionar}>Ver en el mapa</button>}
+      </div>
+      {detalle?.id === ruta.id && detalle.track.some((tramo) => tramo.length > 1) &&
+        <div className="size-12 shrink-0 rounded-field bg-mint"><TrackShape track={detalle.track} /></div>}
+    </div>
+  </article>;
+}

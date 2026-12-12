@@ -4,8 +4,9 @@
  * Altitudes: EU-DEM 25 m (Copernicus) vía api.opentopodata.org, máximo 1 petición por segundo.
  * Uso: npx tsx scripts/medir-rutas.ts
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { medir, muestrear, unirRecorrido } from "../lib/asesor";
+import { isCircular, totalDistance } from "../lib/geo";
 import { vivoRoute, vivoRoutes } from "../lib/peak/vivo";
 
 async function altitudes(puntos: { lat: number; lon: number }[]): Promise<number[]> {
@@ -17,8 +18,11 @@ async function altitudes(puntos: { lat: number; lon: number }[]): Promise<number
   });
   if (!res.ok) throw new Error(`altitudes: HTTP ${res.status}`);
   const { results } = (await res.json()) as { results: { elevation: number | null }[] };
-  // Junto al mar puede no haber dato: es altitud 0.
-  return results.map((r) => r.elevation ?? 0);
+  if (results.length !== puntos.length) throw new Error("Faltan muestras de altitud");
+  return results.map(({ elevation }) => {
+    if (elevation === null || !Number.isFinite(elevation)) throw new Error("Falta altitud en el recorrido");
+    return elevation;
+  });
 }
 
 async function main() {
@@ -31,11 +35,16 @@ async function main() {
       const linea = detalle && unirRecorrido(detalle.track.map((t) => t.map(([lat, lon]) => ({ lat, lon }))));
       if (!linea) { fuera.push(`${r.province}: ${r.name} (recorrido con huecos)`); continue; }
       await new Promise((ok) => setTimeout(ok, 1100));
-      salida.push({ id: r.id, nombre: r.name, zona: r.province, ...medir(linea, await altitudes(muestrear(linea))) });
+      const circular = isCircular(linea, totalDistance(linea));
+      const muestras = muestrear(linea, circular ? 100 : 50);
+      salida.push({ id: r.id, nombre: r.name, zona: r.province, ...medir(linea, await altitudes(muestras)) });
     } catch (e) {
       fuera.push(`${r.province}: ${r.name} (${e instanceof Error ? e.message : e})`);
     }
   }
+  // Si un servicio falla a medias, no se pisan los datos buenos.
+  const previas = (JSON.parse(readFileSync("data/medidas-rutas.json", "utf8")) as unknown[]).length;
+  if (salida.length < previas * 0.95) throw new Error(`Solo ${salida.length} de ${previas}: no se guarda. ${fuera.slice(0, 3).join("; ")}`);
   writeFileSync("data/medidas-rutas.json", JSON.stringify(salida, null, 1));
   console.log(`${salida.length} medidas, ${fuera.length} fuera`);
   console.log(fuera.join("\n"));

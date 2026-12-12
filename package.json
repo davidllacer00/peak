@@ -14,7 +14,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "check": "npm run lint && npm run typecheck && npm run test",
-    "test": "tsx --test lib/*.test.ts",
+    "test": "node --import tsx --test lib/*.test.ts",
     "routes:discover": "tsx scripts/discover-osm-routes.ts",
     "routes:fetch": "tsx scripts/fetch-osm-routes.ts",
     "routes:ingest": "tsx scripts/ingest-routes.ts"

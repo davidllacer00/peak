@@ -1,0 +1,10 @@
+import { Icono, type NombreIcono } from "./iconos";
+
+export function DatosRuta({ datos }: { datos: { titulo: string; valor?: string; icono: NombreIcono }[] }) {
+  return <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+    {datos.map(({ titulo, valor, icono }) => valor !== undefined && <div key={titulo} className="rounded-field border border-line-strong bg-card p-3">
+      <dt className="flex flex-wrap items-center gap-1.5 text-sm text-ink-soft"><Icono nombre={icono} />{titulo}</dt>
+      <dd className="mt-1 text-lg font-bold tabular-nums">{valor}</dd>
+    </div>)}
+  </dl>;
+}

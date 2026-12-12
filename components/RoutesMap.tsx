@@ -13,7 +13,10 @@ function FitTrack({ track }: { track: [number, number][][] }) {
   return null;
 }
 
-export default function RoutesMap({ route }: { route: RouteDetail | null }) {
+export default function RoutesMap({ route, posicion }: {
+  route: RouteDetail | null;
+  posicion?: [number, number];
+}) {
   const start = route?.track[0]?.[0];
   return (
     <MapContainer center={[39.5, -0.5]} zoom={8} scrollWheelZoom={false} className="h-full w-full">
@@ -27,6 +30,9 @@ export default function RoutesMap({ route }: { route: RouteDetail | null }) {
           <FitTrack track={route.track} />
         </>
       )}
+      {posicion && <CircleMarker center={posicion} radius={9} pathOptions={{ color: "#1e3932", fillColor: "#ffffff", fillOpacity: 1, weight: 4 }}>
+        <Tooltip>Tu posición</Tooltip>
+      </CircleMarker>}
     </MapContainer>
   );
 }

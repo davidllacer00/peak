@@ -49,3 +49,16 @@ test("todas las zonas y ritmos dan alguna ruta, y se avisa si no es lo pedido", 
     }
   }
 });
+
+test("el perfil de ida y vuelta respeta el límite, las alturas y la distancia medida", () => {
+  const linea = [{ lat: 39, lon: -0.5 }, { lat: 39.05, lon: -0.5 }];
+  const altitudes = Array.from({ length: 50 }, (_, i) => 500 + i * 2.4);
+  const medida = medir(linea, altitudes);
+  const perfil = medida.perfil!;
+  assert.equal(perfil.length, 99);
+  assert.deepEqual(perfil[0], [0, 500]);
+  assert.deepEqual(perfil.at(-1), [medida.km, 500]);
+  assert.equal(perfil[49]![1], medida.altitudMaxM);
+  assert.ok(Math.abs(perfil[49]![0] - medida.km / 2) < 0.011);
+  assert.ok(perfil.every(([, altura], i) => Number.isInteger(altura) && (i === 0 || perfil[i]![0] >= perfil[i - 1]![0])));
+});

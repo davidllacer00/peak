@@ -1,33 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { Logo } from "./Logo";
+import { Icono, type NombreIcono } from "./iconos";
 
-const PAGINAS = [
-  { href: "/", texto: "Ruta para ti" },
-  { href: "/que-es", texto: "¿Qué es PEAK?" },
-  { href: "/rutas", texto: "Ver todas las rutas" },
-  { href: "/cuenta", texto: "Mi PEAK" },
+const PAGINAS: { href: string; texto: string; corto: string; icono: NombreIcono }[] = [
+  { href: "/", texto: "Ruta para ti", corto: "Para ti", icono: "inicio" },
+  { href: "/rutas", texto: "Ver todas las rutas", corto: "Rutas", icono: "rutas" },
+  { href: "/rutas?favoritas=1", texto: "Favoritas", corto: "Favoritas", icono: "corazon" },
+  { href: "/que-es", texto: "¿Qué es PEAK?", corto: "Qué es", icono: "info" },
+  { href: "/cuenta", texto: "Mi PEAK", corto: "Mi PEAK", icono: "cuenta" },
 ];
 
+function Menu({ actual }: { actual?: string }) {
+  return <nav aria-label="Principal" className="app-nav">
+    {PAGINAS.map((p) => <Link key={p.href} href={p.href} aria-label={p.texto}
+      aria-current={p.href === actual ? "page" : undefined} className="app-nav-link">
+      <span className="md:hidden"><Icono nombre={p.icono} /></span>
+      <span className="md:hidden">{p.corto}</span><span className="hidden md:inline">{p.texto}</span>
+    </Link>)}
+  </nav>;
+}
+
+function MenuActual() {
+  const ruta = usePathname();
+  const favoritas = useSearchParams().get("favoritas") === "1";
+  return <Menu actual={ruta === "/rutas" && favoritas ? "/rutas?favoritas=1" : ruta} />;
+}
+
 export function Header() {
-  const actual = usePathname();
-  return (
-    <header className="sticky top-0 z-[1100] border-b-2 border-outline bg-paper">
-      <nav aria-label="Principal" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
-        <Link href="/" aria-label="PEAK, ir al inicio"><Logo /></Link>
-        <ul className="flex flex-wrap gap-2 text-sm font-bold">
-          {PAGINAS.map((p) => (
-            <li key={p.href}>
-              <Link href={p.href} aria-current={p.href === actual ? "page" : undefined}
-                className={`flex min-h-11 items-center rounded-pill border-2 border-outline px-4 ${p.href === actual ? "bg-accent text-on-dark" : "bg-card hover:bg-mint"}`}>
-                {p.texto}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
-  );
+  return <header className="sticky top-0 z-[1100] border-b-2 border-outline bg-paper">
+    <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2">
+      <Link href="/" className="inline-flex min-h-11 items-center" aria-label="PEAK, ir al inicio"><Logo /></Link>
+      <Suspense fallback={<Menu />}><MenuActual /></Suspense>
+    </div>
+  </header>;
 }

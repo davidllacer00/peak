@@ -41,3 +41,9 @@ Copia local, sin subir a GitHub ni publicar.
 - Letras libres: Nunito Sans (títulos) y Atkinson Hyperlegible (texto).
 - Para deshacerlo: volver a la rama `main`.
 - Ajuste posterior (rama `design/aventurero`): se quedan los colores y vuelven las formas de antes (letras Young Serif, Anton y Caveat, bordes gruesos, sellos y grano de papel).
+
+## Formato de app (rama `design/app`, 12-12-2026)
+- Plan en `docs/diseno-app.md`. Barra inferior en móvil, ficha `/rutas/[id]`, seguimiento `/rutas/[id]/seguir`, favoritas (solo en el navegador) y descarga GPX.
+- Fotos de la zona: Wikimedia Commons en directo, con autor y licencia.
+- Perfiles de subida: `scripts/anadir-perfiles.ts` (Open-Meteo, Copernicus 90 m). No cambia distancia, desnivel ni tiempo ya medidos.
+- Seguimiento probado con GPS simulado; falta probarlo andando con un móvil.

@@ -30,7 +30,11 @@ export function toRoutes(data: unknown): RouteSummary[] {
     const name = text(r.nombre);
     const km = num(r.distancia_km);
     if (id === null || name === null || km === null) return [];
-    return [{ id, name, km, elevationGain: num(r.desnivel_pos_m), difficulty: difficulty(r.dificultad), province: text(r.provincia) }];
+    const multiDay = km > 30 || /^GR[ -]?\d/i.test(name);
+    return [{
+      id, name, km, elevationGain: num(r.desnivel_pos_m), difficulty: difficulty(r.dificultad), province: text(r.provincia),
+      ...(multiDay ? { multiDay } : {}),
+    }];
   });
 }
 
@@ -50,6 +54,12 @@ export function toRoute(data: unknown): RouteDetail {
     difficulty: difficulty(record(r.dificultad).nivel),
     province: text(record(r.ubicacion).provincia),
     track: toTrack(body.track),
+    durationMin: num(metrics.duracion_estimada_min) ?? undefined,
+    maxElevation: num(metrics.altitud_max_m) ?? undefined,
+    circular: typeof metrics.circular === "boolean" ? metrics.circular : undefined,
+    verified: typeof record(r.calidad).verificada === "boolean" ? record(r.calidad).verificada === true : undefined,
+    attribution: text(record(body.fuente).atribucion) ?? undefined,
+    multiDay: km > 30 || /^GR[ -]?\d/i.test(name),
     tips: list(body.consejos).flatMap((c) => text(record(c).texto) ?? []),
   };
 }
@@ -72,7 +82,10 @@ export async function getRoutes(signal?: AbortSignal): Promise<{ routes: RouteSu
   return { routes: body.rutas, live: true };
 }
 
+export const esIdRuta = (id: string) => /^(?:osm-[1-9]\d*|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i.test(id);
+
 export async function getRoute(id: string, signal?: AbortSignal): Promise<RouteDetail> {
+  if (!esIdRuta(id)) throw new Error("Identificador de ruta inválido");
   const encoded = encodeURIComponent(id);
   if (id.startsWith("osm-")) return ((await getJson(`/api/vivo?id=${encoded}`, signal)) as { ruta: RouteDetail }).ruta;
   return toRoute(await getJson(`/api/route?id=${encoded}&incluir=track`, signal));

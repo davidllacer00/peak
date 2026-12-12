@@ -1,5 +1,8 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
+import { useFavoritas } from "@/lib/peak/favoritas";
+import { RouteCard } from "./RouteCard";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { getRoute, getRoutes } from "@/lib/peak/api";
@@ -20,6 +23,11 @@ const DISTANCES = [
 type ListState = { status: "loading" } | { status: "error" } | { status: "ok"; routes: RouteSummary[]; live: boolean };
 
 export function RoutesSection() {
+  const params = useSearchParams();
+  const soloFavoritas = params.get("favoritas") === "1";
+  const favoritas = useFavoritas();
+  const [guardadas, setGuardadas] = useState<{ ids: readonly string[]; rutas: RouteDetail[] }>();
+  const mapaRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -51,24 +59,46 @@ export function RoutesSection() {
     return () => controller.abort();
   }, [near, attempt]);
 
+  useEffect(() => {
+    if (!soloFavoritas || favoritas.length === 0) return;
+    const controller = new AbortController();
+    void Promise.allSettled(favoritas.map((id) => getRoute(id, controller.signal))).then((resultados) => {
+      if (!controller.signal.aborted) {
+        setGuardadas({ ids: favoritas, rutas: resultados.flatMap((r) => r.status === "fulfilled" ? [r.value] : []) });
+      }
+    });
+    return () => controller.abort();
+  }, [soloFavoritas, favoritas, attempt]);
+
+  const rutas = list.status === "ok" ? list.routes : [];
+  const candidatas = soloFavoritas
+    ? [...rutas.filter((r) => favoritas.includes(r.id)), ...(guardadas?.rutas ?? []).filter((r) => favoritas.includes(r.id) && !rutas.some((base) => base.id === r.id))]
+    : rutas;
+  const cargando = soloFavoritas ? favoritas.length > 0 && guardadas?.ids !== favoritas : list.status === "loading";
+  const fallo = soloFavoritas ? guardadas?.ids === favoritas && guardadas.rutas.length < favoritas.length : list.status === "error";
   const range = DISTANCES[distance] ?? DISTANCES[0]!;
   const plain = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-  const visible = list.status === "ok"
-    ? list.routes.filter((r) => (!difficulty || r.difficulty === difficulty) && r.km >= range.min && r.km <= range.max && (!kind || (kind === "varios") === Boolean(r.multiDay)) && plain(`${r.name} ${r.province ?? ""}`).includes(plain(query.trim())))
-    : [];
+  const consulta = plain(query.trim());
+  const visible = candidatas.filter((r) =>
+    (!difficulty || r.difficulty === difficulty)
+    && (distance < 2 ? r.km >= range.min : r.km > range.min) && r.km <= range.max
+    && (!kind || (kind === "varios") === Boolean(r.multiDay))
+    && plain(`${r.name} ${r.province ?? ""}`).includes(consulta)
+  );
   const activeId = visible.some((r) => r.id === selectedId) ? selectedId : (visible[0]?.id ?? null);
 
   useEffect(() => {
     if (!activeId) return;
+    if (soloFavoritas && guardadas?.rutas.some((r) => r.id === activeId)) return;
     const controller = new AbortController();
     getRoute(activeId, controller.signal)
       .then((route) => setDetail({ id: activeId, route }))
       .catch(() => { if (!controller.signal.aborted) setDetail({ id: activeId, route: null }); });
     return () => controller.abort();
-  }, [activeId]);
+  }, [activeId, guardadas, soloFavoritas]);
 
-  const current = detail && detail.id === activeId ? detail.route : null;
-  const detailFailed = detail !== null && detail.id === activeId && detail.route === null;
+  const current = (soloFavoritas && guardadas?.rutas.find((r) => r.id === activeId)) || (detail?.id === activeId ? detail.route : null);
+  const detailFailed = !current && detail !== null && detail.id === activeId && detail.route === null;
   const select = "field mt-1 block w-full";
 
   return (
@@ -83,55 +113,52 @@ export function RoutesSection() {
           </p>
         )}
 
-        <div className="mt-6 grid gap-3 sm:max-w-xl sm:grid-cols-2">
-          <label className="font-bold sm:col-span-2">Buscar por nombre o zona
+        <div className="mt-6 grid gap-4">
+          <label className="max-w-xl font-bold">Buscar por nombre o zona
             <input type="search" className={select} value={query} placeholder="Calderona, Penyagolosa, PR-CV 79…" onChange={(e) => setQuery(e.target.value)} />
           </label>
-          {!(list.status === "ok" && list.live) && <label className="font-bold">Dificultad
-            <select className={select} value={difficulty} onChange={(e) => setDifficulty(DIFFICULTIES.find((d) => d === e.target.value) ?? "")}>
-              <option value="">Todas</option>
-              {DIFFICULTIES.map((d) => <option key={d} value={d}>{DIFFICULTY_LABEL[d]}</option>)}
-            </select>
-          </label>}
-          <label className="font-bold">Tipo de ruta
-            <select className={select} value={kind} onChange={(e) => setKind(e.target.value === "dia" || e.target.value === "varios" ? e.target.value : "")}>
-              <option value="">Todas</option>
-              <option value="dia">De un día</option>
-              <option value="varios">Senderos de varios días</option>
-            </select>
-          </label>
-          <label className="font-bold">Distancia
-            <select className={select} value={distance} onChange={(e) => setDistance(Number(e.target.value))}>
-              {DISTANCES.map((d, i) => <option key={d.label} value={i}>{d.label}</option>)}
-            </select>
-          </label>
+          {candidatas.some((r) => r.difficulty) &&
+            <Chips titulo="Dificultad" activo={difficulty} elegir={setDifficulty}
+              opciones={[{ valor: "", label: "Todas" }, ...DIFFICULTIES.map((d) => ({ valor: d, label: DIFFICULTY_LABEL[d] }))]} />}
+          <Chips titulo="Tipo de ruta" activo={kind} elegir={setKind} opciones={[
+            { valor: "", label: "Todas" }, { valor: "dia", label: "De un día" }, { valor: "varios", label: "Senderos de varios días" },
+          ]} />
+          <Chips titulo="Distancia" activo={distance} elegir={setDistance}
+            opciones={DISTANCES.map((d, valor) => ({ valor, label: d.label }))} />
+          <div role="group" aria-label="Favoritas">
+            <button type="button" className="chip" aria-pressed={soloFavoritas} onClick={() => {
+              const nuevas = new URLSearchParams(params.toString());
+              if (soloFavoritas) nuevas.delete("favoritas");
+              else nuevas.set("favoritas", "1");
+              window.history.pushState(null, "", nuevas.size ? `?${nuevas}` : "/rutas");
+            }}>Solo favoritas</button>
+          </div>
         </div>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div aria-live="polite" className="min-h-[24rem]">
-            {list.status === "loading" && <p>Buscando rutas…</p>}
-            {list.status === "error" && (
+            {cargando && <p>Buscando rutas…</p>}
+            {fallo && (
               <div className="ticket p-5">
-                <p>No he podido traer las rutas. Puede ser la cobertura o el servidor.</p>
-                <button type="button" className="btn btn-outline mt-4" onClick={() => { setList({ status: "loading" }); setAttempt((a) => a + 1); }}>Reintentar</button>
+                <p>{soloFavoritas ? "No he podido traer todas tus favoritas. Puede ser la cobertura o el servidor." : "No he podido traer las rutas. Puede ser la cobertura o el servidor."}</p>
+                <button type="button" className="btn btn-outline mt-4" onClick={() => { if (soloFavoritas) setGuardadas(undefined); else setList({ status: "loading" }); setAttempt((a) => a + 1); }}>Reintentar</button>
               </div>
             )}
-            {list.status === "ok" && visible.length === 0 && <p className="ticket p-5">{list.routes.length === 0 ? "Todavía no hay rutas cargadas." : "No hay rutas con esos filtros. Afloja un poco y vuelve a mirar."}</p>}
-            {list.status === "ok" && <p className="mb-3 font-bold">{visible.length} rutas</p>}
-            <ul className="max-h-[36rem] space-y-3 overflow-y-auto p-1 pr-2">
+            {!cargando && !fallo && visible.length === 0 && <p className="ticket p-5">{soloFavoritas && favoritas.length === 0 ? "Aún no has guardado ninguna ruta." : !soloFavoritas && rutas.length === 0 ? "Todavía no hay rutas cargadas." : "No hay rutas con esos filtros. Afloja un poco y vuelve a mirar."}</p>}
+            {((!cargando && !fallo) || visible.length > 0) && <p className="mb-3 font-bold">{visible.length} rutas</p>}
+            <ul className="grid gap-4 p-2 sm:grid-cols-2 lg:max-h-[48rem] lg:overflow-y-auto">
               {visible.map((r) => (
-                <li key={r.id}>
-                  <button type="button" aria-pressed={r.id === activeId} onClick={() => setSelectedId(r.id)}
-                    className={`ticket w-full cursor-pointer p-4 text-left ${r.id === activeId ? "!bg-mint" : ""}`}>
-                    <span className="block font-title text-xl">{r.name}</span>
-                    <span className="mt-1 block text-sm">{r.km.toLocaleString("es-ES")} km · {[r.elevationGain === null ? null : `+${r.elevationGain} m`, r.difficulty ? DIFFICULTY_LABEL[r.difficulty] : "Sin clasificar", r.province, r.multiDay ? "varios días" : null].filter(Boolean).join(" · ")}</span>
-                  </button>
+                <li key={r.id} className="min-w-0">
+                  <RouteCard ruta={r} activa={r.id === activeId} seleccionar={() => {
+                    setSelectedId(r.id);
+                    if (window.matchMedia("(width < 64rem)").matches) mapaRef.current?.focus();
+                  }} />
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <div className="ticket isolate h-80 overflow-hidden sm:h-96">{near && <RoutesMap route={current} />}</div>
+            <div ref={mapaRef} tabIndex={-1} aria-label="Mapa de la ruta seleccionada" role="region" className="ticket isolate h-80 scroll-mt-24 overflow-hidden sm:h-96">{near && <RoutesMap route={current} />}</div>
             <div aria-live="polite" className="mt-6 min-h-40">
               {detailFailed && <p>No he podido cargar el detalle de esta ruta.</p>}
               {current && (
@@ -148,4 +175,20 @@ export function RoutesSection() {
       </div>
     </section>
   );
+}
+
+
+function Chips<T extends string | number>({ titulo, opciones, activo, elegir }: {
+  titulo: string;
+  opciones: { valor: T; label: string }[];
+  activo: T;
+  elegir: (valor: T) => void;
+}) {
+  return <fieldset>
+    <legend className="mb-1 font-bold">{titulo}</legend>
+    <div className="flex flex-wrap gap-2">
+      {opciones.map(({ valor, label }) => <button key={valor} type="button" className="chip"
+        aria-pressed={activo === valor} onClick={() => elegir(valor)}>{label}</button>)}
+    </div>
+  </fieldset>;
 }

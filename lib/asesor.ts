@@ -4,7 +4,7 @@
  */
 import medidas from "../data/medidas-rutas.json";
 import reglas from "../data/reglas-equipamiento.json";
-import { chainSegments, elevationGain, isCircular, mideDurationMin, movingAverage, totalDistance, type LatLon } from "./geo";
+import { cumulativeDistances, elevationGain, isCircular, mideDurationMin, movingAverage, totalDistance, type LatLon } from "./geo";
 import { ZONAS } from "./peak/entender";
 import type { WeatherSummary } from "./weather-summary";
 
@@ -24,37 +24,26 @@ export interface Medidas {
   /** false = se calcula ida y vuelta por el mismo camino. */
   circular: boolean;
   inicio: LatLon;
+  perfil?: [km: number, altura: number][];
 }
 
-/**
- * Une los tramos. Si quedan huecos grandes, se queda con el trozo seguido más largo
- * cuando es casi toda la ruta (≥ 80 %); si no, null: las medidas no serían fiables.
- */
-export function unirRecorrido(tramos: LatLon[][]): LatLon[] | null {
-  const { points } = chainSegments(tramos);
-  const trozos: LatLon[][] = [[]];
-  for (const p of points) {
-    const actual = trozos[trozos.length - 1]!;
-    const previo = actual[actual.length - 1];
-    if (previo && totalDistance([previo, p]) > 500) trozos.push([p]);
-    else actual.push(p);
-  }
-  const largo = [...trozos].sort((x, y) => totalDistance(y) - totalDistance(x))[0]!;
-  const total = trozos.reduce((suma, t) => suma + totalDistance(t), 0);
-  return largo.length > 1 && totalDistance(largo) >= total * 0.8 ? largo : null;
-}
+export { unirRecorrido } from "./geo";
 
 /** `n` puntos repartidos por igual a lo largo de la línea (para pedir su altitud). */
 export function muestrear(linea: readonly LatLon[], n = 100): LatLon[] {
-  const paso = totalDistance(linea) / (n - 1);
-  const out: LatLon[] = [linea[0]!];
-  let recorrido = 0;
-  for (let i = 1; i < linea.length && out.length < n - 1; i++) {
-    recorrido += totalDistance([linea[i - 1]!, linea[i]!]);
-    if (recorrido >= paso * out.length) out.push(linea[i]!);
-  }
-  out.push(linea[linea.length - 1]!);
-  return out;
+  if (linea.length < 2) return [...linea];
+  const distancias = cumulativeDistances(linea);
+  const total = distancias.at(-1)!;
+  let tramo = 0;
+  const puntos = Math.max(2, n);
+  return Array.from({ length: puntos }, (_, i) => {
+    const objetivo = total * i / (puntos - 1);
+    while (tramo < linea.length - 2 && distancias[tramo + 1]! < objetivo) tramo++;
+    const a = linea[tramo]!, b = linea[tramo + 1]!;
+    const longitud = distancias[tramo + 1]! - distancias[tramo]!;
+    const t = longitud ? (objetivo - distancias[tramo]!) / longitud : 0;
+    return { lat: a.lat + (b.lat - a.lat) * t, lon: a.lon + (b.lon - a.lon) * t };
+  });
 }
 
 export function medir(linea: readonly LatLon[], altitudes: number[]): Medidas {
@@ -64,8 +53,18 @@ export function medir(linea: readonly LatLon[], altitudes: number[]): Medidas {
   const km = (metros / 1000) * (circular ? 1 : 2);
   const sube = circular ? up : up + down;
   const baja = circular ? down : up + down;
+  const kmRedondeados = Math.round(km * 10) / 10;
+  const alturas = circular ? altitudes : [...altitudes, ...altitudes.slice(0, -1).reverse()];
+  const puntos = Math.min(alturas.length, 100);
+  const perfil: Medidas["perfil"] = puntos > 1 && alturas.every(Number.isFinite)
+    ? Array.from({ length: puntos }, (_, i) => {
+        const indice = Math.round(i * (alturas.length - 1) / (puntos - 1));
+        return [Math.round(kmRedondeados * 100 * indice / (alturas.length - 1)) / 100, Math.round(alturas[indice]!)];
+      })
+    : undefined;
   return {
-    km: Math.round(km * 10) / 10,
+    km: kmRedondeados,
+    perfil,
     desnivelM: Math.round(sube / 10) * 10,
     duracionMin: mideDurationMin(km, sube, baja),
     altitudMaxM: Math.round(Math.max(...altitudes)),

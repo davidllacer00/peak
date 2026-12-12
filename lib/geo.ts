@@ -273,3 +273,21 @@ export function toLineStringWkt(points: readonly LatLon[]): string {
 export function toPointWkt(p: LatLon): string {
   return `SRID=4326;POINT(${p.lon.toFixed(6)} ${p.lat.toFixed(6)})`;
 }
+
+/**
+ * Une los tramos. Si quedan huecos grandes, se queda con el trozo seguido más largo
+ * cuando es casi toda la ruta (≥ 80 %); si no, null: las medidas no serían fiables.
+ */
+export function unirRecorrido(tramos: LatLon[][]): LatLon[] | null {
+  const { points } = chainSegments(tramos);
+  const trozos: LatLon[][] = [[]];
+  for (const p of points) {
+    const actual = trozos[trozos.length - 1]!;
+    const previo = actual[actual.length - 1];
+    if (previo && totalDistance([previo, p]) > 500) trozos.push([p]);
+    else actual.push(p);
+  }
+  const largo = [...trozos].sort((x, y) => totalDistance(y) - totalDistance(x))[0]!;
+  const total = trozos.reduce((suma, t) => suma + totalDistance(t), 0);
+  return largo.length > 1 && totalDistance(largo) >= total * 0.8 ? largo : null;
+}

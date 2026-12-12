@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Icono } from "./iconos";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import type { Pieza, Veredicto } from "@/lib/asesor";
@@ -94,10 +96,6 @@ const VEREDICTO: Record<Veredicto, { titulo: string; clase: string }> = {
 
 const horas = (min: number) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min`;
 const num = (n: number) => Math.round(n).toLocaleString("es-ES");
-
-const Micro = () => (
-  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-7 8a7 7 0 0 0 14 0M12 18v3" /></svg>
-);
 
 export function Advisor() {
   const [plan, setPlan] = useState<Plan>({});
@@ -223,31 +221,39 @@ export function Advisor() {
   return (
     <section id="asesor" aria-labelledby="asesor-titulo" className="on-dark bg-house text-on-dark">
       <div className="mx-auto max-w-3xl px-4 py-section">
-        <p className="eyebrow">Tu asesor</p>
-        <h1 id="asesor-titulo" className="mt-1 text-4xl sm:text-5xl">Te pregunto y te digo dónde ir</h1>
+        <p className="eyebrow">¡Buenas!</p>
+        <h1 id="asesor-titulo" className="mt-1 text-4xl sm:text-5xl">Tío Pepe te busca la ruta</h1>
+        <p className="mt-2 text-lg">Tu asesor. Te pregunto y te digo dónde ir</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {["Dificultad", "Distancia", "Subida"].map((texto) => <Link key={texto} className="chip" href="/rutas">{texto}</Link>)}
+        </div>
 
         <div className="ticket mt-8 space-y-4 p-4 text-ink sm:p-6">
           <div className="flex flex-wrap items-center gap-3">
             <p className="mr-auto font-title text-xl">Tío Pepe <span role="status" className="text-sm font-normal text-ink-soft">{llamada === "si" ? "· te escucho" : llamada === "conectando" ? "· conectando…" : ""}</span></p>
-            {ASESOR_AGENT_ID && (llamada === "no"
-              ? <button type="button" className="btn btn-primary min-h-14" onClick={() => void hablar()}><Micro />Hablar con voz</button>
-              : <button type="button" className="btn btn-outline" onClick={() => void colgar()}>Colgar</button>)}
+
           </div>
           <div ref={log} aria-live="polite" aria-label="Conversación" tabIndex={0} className="max-h-80 space-y-3 overflow-y-auto">
             {chat.map((m, i) => (
               <div key={i} className={m.yo ? "flex justify-end" : "flex items-start gap-2"}>
                 {!m.yo && <LogoMark className="size-9 shrink-0" />}
-                <p className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.yo ? "bg-house text-on-dark" : "bg-mint"}`}>{m.texto}</p>
+                <p className={`max-w-[85%] [overflow-wrap:anywhere] rounded-2xl px-4 py-2 ${m.yo ? "bg-house text-on-dark" : "bg-mint"}`}>{m.texto}</p>
               </div>
             ))}
           </div>
 
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
             <label htmlFor="respuesta" className="sr-only">Tu respuesta</label>
-            <input id="respuesta" value={borrador} onChange={(e) => setBorrador(e.target.value)} autoComplete="off"
+            <div className="relative min-w-0 flex-1">
+              <span className="pointer-events-none absolute top-3.5 left-3 text-brand"><Icono nombre="destello" /></span>
+              <input id="respuesta" value={borrador} onChange={(e) => setBorrador(e.target.value)} autoComplete="off"
               placeholder={pendiente?.ejemplo ?? "Cambia lo que quieras: «mejor el domingo»"}
-              className="field min-w-0 flex-1" />
-            <button type="submit" className="btn btn-primary" disabled={buscando || !borrador.trim()}>Enviar</button>
+              className="field w-full pl-10" />
+            </div>
+            <button type="submit" className="btn btn-primary px-2.5 sm:px-5" disabled={buscando || !borrador.trim()}>Enviar</button>
+            {ASESOR_AGENT_ID && (llamada === "no"
+              ? <button type="button" className="icon-btn" aria-label="Hablar con voz" title="Hablar con voz" onClick={() => void hablar()}><Icono nombre="micro" /></button>
+              : <button type="button" className="btn btn-outline px-2.5 sm:px-5" onClick={() => void colgar()}>Colgar</button>)}
           </form>
 
           {error && (
@@ -262,6 +268,7 @@ export function Advisor() {
               {resultado?.aviso && <p className="rounded-field bg-gold-wash p-3 font-bold">{resultado.aviso}</p>}
               <p className="font-bold">{elegida === 0 ? "Yo haría esta:" : "Otra opción:"}</p>
               <h3 className="text-2xl">{p.ruta.name}</h3>
+              <Link className="btn btn-outline" href={`/rutas/${p.ruta.id}`}>Ver ficha</Link>
               <p>
                 {p.ruta.province} · {p.medidas.km.toLocaleString("es-ES")} km{p.medidas.circular ? " (circular)" : " (ida y vuelta)"} · unos {num(p.medidas.desnivelM)} m de subida · {horas(p.medidas.duracionMin)} andando · acabarías hacia las {p.fin}
               </p>
