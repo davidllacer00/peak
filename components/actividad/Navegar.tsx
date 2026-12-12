@@ -12,6 +12,6 @@ export function Navegar({ inicial, sinMedir }: { inicial?: RutaDemo; sinMedir?: 
       <Icono nombre="info" /> Simulación: no sirve para orientarte en el monte.
     </p>
     {sinMedir && <p role="status">Esa ruta aún no está medida, así que te enseño la demostración con otra.</p>}
-    <SoloConDemos><Simulador modo="navegar" inicial={inicial} /></SoloConDemos>
+    <SoloConDemos><Simulador inicial={inicial} /></SoloConDemos>
   </Pantalla>;
 }
