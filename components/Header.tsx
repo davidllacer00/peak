@@ -27,23 +27,23 @@ const dentro = (ruta: string, base: string) => base === "/" ? ruta === "/" : rut
 function Menu({ ruta }: { ruta?: string }) {
   return <>
     <nav aria-label="Principal" className="app-nav">
-      {AREAS.map((a) => <Link key={a.href} href={a.href} prefetch={false} aria-current={ruta && a.rutas.some((base) => dentro(ruta, base)) ? "page" : undefined} className="app-nav-link">
+      {AREAS.map((a) => <Link key={a.href} href={a.href} prefetch={false} aria-current={ruta && a.rutas.some((base) => dentro(ruta, base)) ? "page" : undefined} className={`app-nav-link${a.href === "/cuenta" ? " app-nav-yo" : ""}`}>
         <span className="md:hidden lg:inline-flex"><Icono nombre={a.icono} /></span>
-        <span>{a.texto}</span>
+        <span className="max-md:sr-only">{a.texto}</span>
       </Link>)}
     </nav>
     <nav aria-label="Atajos" className="app-atajos">
       {ATAJOS.map((a) => <Link key={a.href} href={a.href} prefetch={false} className="app-nav-link"><Icono nombre={a.icono} /><span>{a.texto}</span></Link>)}
     </nav>
-    <YoEnElMenu />
+    <YoEnElMenu actual={Boolean(ruta && AREAS.at(-1)!.rutas.some((base) => dentro(ruta, base)))} />
   </>;
 }
 
 /** Tu avatar al pie de la barra lateral, como en las capturas. */
-function YoEnElMenu() {
+function YoEnElMenu({ actual }: { actual: boolean }) {
   const { preferencias } = usePreferencias();
   const nombre = preferencias.nombre.trim();
-  return <Link href="/perfil" prefetch={false} className="app-yo">
+  return <Link href="/perfil" prefetch={false} className="app-yo" aria-current={actual ? "page" : undefined}>
     <Avatar nombre={nombre || "PEAK"} color={AVATARES[preferencias.avatar] ?? AVATARES[0]} className="size-9 text-xs" />
     <span className="truncate">{nombre || "Tu perfil"}</span>
   </Link>;

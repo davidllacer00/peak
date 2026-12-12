@@ -34,7 +34,7 @@ export function Bienvenida() {
       {puntos(true)}
       <button type="button" className="btn w-full !border-white !bg-white !text-brand" onClick={() => setPaso(1)}>Empezar</button>
       <div className="flex flex-wrap items-center justify-center gap-x-6">
-        <Link href="/cuenta" prefetch={false} className="inline-flex min-h-11 items-center font-bold underline">Ya tengo cuenta</Link>
+        <Link href="/cuenta" prefetch={false} className="inline-flex min-h-11 items-center font-bold underline" onClick={terminar}>Ya tengo cuenta</Link>
         <Link href="/" prefetch={false} className="inline-flex min-h-11 items-center underline" onClick={terminar}>Omitir</Link>
       </div>
       <p className="text-right text-xs"><a className="underline" href={FOTOS.penyagolosa.archivo}>Foto: {FOTOS.penyagolosa.autor} · {FOTOS.penyagolosa.licencia}</a></p>

@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { usePreferencias } from "@/lib/preferencias";
 import { supabase } from "@/lib/peak/supabase";
 import { Icono } from "./iconos";
-import { Logo } from "./Logo";
 import { Foto } from "./ui/Foto";
-import { Segmentos } from "./ui/Segmentos";
 
 export const field = "field mt-1 block w-full";
 
@@ -20,6 +19,7 @@ function explain(code: string | undefined): string {
 }
 
 export function AuthForm() {
+  const { guardar } = usePreferencias();
   const [signUp, setSignUp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -42,29 +42,22 @@ export function AuthForm() {
 
   return (
     <div className="pantalla-completa grid min-h-dvh lg:grid-cols-2">
-      <div className="flex items-center justify-center p-5">
-        <form className="ticket w-full max-w-md space-y-4 p-6 sm:p-8" onSubmit={(e) => { e.preventDefault(); void submit(new FormData(e.currentTarget)); }}>
-          <Logo />
-          <div>
-            <h1 className="text-3xl">{signUp ? "Crea tu cuenta" : "Bienvenido de nuevo"}</h1>
-            <p className="mt-1 text-ink-soft">{signUp ? "Para guardar tus viajes y maletas." : "Entra para seguir tu aventura."}</p>
+      <div className="flex justify-center px-6">
+        <form className="entrar flex w-full max-w-sm flex-col gap-4 py-8" onSubmit={(e) => { e.preventDefault(); void submit(new FormData(e.currentTarget)); }}>
+          <div className="mt-auto pt-10">
+            <h1 className="text-4xl">{signUp ? "Crea tu cuenta" : "Bienvenido de nuevo"}</h1>
+            <p className="mt-3 text-lg text-ink-soft">{signUp ? "Para guardar tus viajes y maletas." : "Entra para seguir tu aventura."}</p>
           </div>
-          <Segmentos titulo="Qué quieres hacer" opciones={[["entrar", "Iniciar sesión"], ["crear", "Registrarme"]]} valor={signUp ? "crear" : "entrar"} elegir={(v) => cambiar(v === "crear")} />
-          <label className="block font-bold">Correo
-            <input className={field} type="email" name="email" autoComplete="email" required />
-          </label>
-          <div>
-            <label htmlFor="clave" className="block font-bold">Contraseña</label>
-            <div className="relative">
-              <input id="clave" className={`${field} pr-12`} type={ver ? "text" : "password"} name="password" minLength={8} autoComplete={signUp ? "new-password" : "current-password"} required />
-              <button type="button" className="absolute inset-y-0 right-1 grid w-11 cursor-pointer place-items-center text-ink-soft" aria-label="Enseñar la contraseña" aria-pressed={ver} onClick={() => setVer(!ver)}><Icono nombre="ojo" /></button>
-            </div>
+          <input className="campo mt-3" type="email" name="email" aria-label="Correo" placeholder="Correo" autoComplete="email" required />
+          <div className="relative">
+            <input className="campo pr-14" type={ver ? "text" : "password"} name="password" aria-label="Contraseña" placeholder="Contraseña" minLength={8} autoComplete={signUp ? "new-password" : "current-password"} required />
+            <button type="button" className="absolute inset-y-0 right-2 grid w-11 cursor-pointer place-items-center text-ink-soft" aria-label="Enseñar la contraseña" aria-pressed={ver} onClick={() => setVer(!ver)}><Icono nombre="ojo" /></button>
           </div>
           {message && <p role="alert" className="rounded-field bg-gold-wash p-3">{message}</p>}
-          <button type="submit" className="btn btn-primary w-full" disabled={busy}>
+          <button type="submit" className="btn btn-primary mt-2 min-h-14 w-full text-lg" disabled={busy}>
             {busy ? "Un momento…" : signUp ? "Registrarme" : "Entrar"}
           </button>
-          {!signUp && <button type="button" className="min-h-11 w-full cursor-pointer underline" disabled={busy} onClick={(e) => {
+          {!signUp && <button type="button" className="min-h-11 w-full cursor-pointer text-ink-soft" disabled={busy} onClick={(e) => {
             const correo = e.currentTarget.form?.elements.namedItem("email") as HTMLInputElement;
             if (!supabase || !correo.reportValidity() || !correo.value) return;
             setBusy(true);
@@ -72,9 +65,13 @@ export function AuthForm() {
               setBusy(false);
               setMessage(error ? explain(error.code) : "Si esa cuenta existe, te llegará un correo para poner una contraseña nueva.");
             });
-          }}>He olvidado la contraseña</button>}
-          <Link href="/" prefetch={false} className="btn btn-outline w-full">Continuar sin cuenta</Link>
-          <p className="text-sm text-ink-soft">Guardamos tu correo y tus viajes en Supabase (servidor en la UE) solo para este proyecto académico.</p>
+          }}>¿Has olvidado la contraseña?</button>}
+          <p aria-hidden="true" className="flex items-center gap-3 text-sm text-ink-soft before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">o</p>
+          <Link href="/" prefetch={false} className="campo flex min-h-14 items-center justify-center font-bold" onClick={() => guardar({ completado: true })}>Continuar sin cuenta</Link>
+          <button type="button" className="mt-auto min-h-11 w-full cursor-pointer pt-4 font-bold text-brand" onClick={() => cambiar(!signUp)}>
+            {signUp ? "Ya tengo cuenta" : "Crear una cuenta"}
+          </button>
+          <p className="text-center text-xs text-ink-soft">Guardamos tu correo y tus viajes en Supabase (servidor en la UE) solo para este proyecto académico.</p>
         </form>
       </div>
       <Foto nombre="atardecer" credito className="hidden lg:block" />

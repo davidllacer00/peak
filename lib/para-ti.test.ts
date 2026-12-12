@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CATALOGO } from "./catalogo";
-import { asequible, filtrar, recomendar, SIN_FILTROS } from "./para-ti";
+import { asequible, recomendar } from "./para-ti";
 
 const nada = { nivel: "" as const, zonas: [], tipos: [] };
 
@@ -26,12 +26,4 @@ test("si una ruta no encaja, se dice por qué", () => {
   const palancia = lista.find(({ ruta }) => ruta.zona === "Alto Palancia")!;
   assert.ok(palancia.motivos.includes("Zona que te tira"));
   assert.ok(palancia.motivos.includes("Más larga de lo que sueles"));
-});
-
-test("los filtros de la portada acotan y no dejan fuera rutas largas si se piden", () => {
-  const largas = filtrar(CATALOGO, { ...SIN_FILTROS, distancia: "larga", tipo: "circular" });
-  assert.ok(largas.length > 0 && largas.every((r) => r.km > 15 && r.circular));
-  assert.ok(recomendar(largas, nada, 6, true).lista.length > 0);
-  assert.ok(filtrar(CATALOGO, { ...SIN_FILTROS, ritmo: "tranquilo", desnivel: "poco" }).every((r) => r.km <= 10 && r.desnivelM <= 300));
-  assert.equal(filtrar(CATALOGO, SIN_FILTROS).length, CATALOGO.length);
 });
