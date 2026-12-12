@@ -19,14 +19,19 @@ interface Propuesta {
   medidas: { km: number; desnivelM: number; duracionMin: number; circular: boolean };
   veredicto: Veredicto;
   motivos: string[];
+  porQue: string[];
   tiempo: WeatherSummary["resumen"];
   fin: string;
   equipo: Pieza[];
 }
 type Respuesta = { aviso: string; recomendada: Propuesta; alternativas: Propuesta[] };
 
+const SALUDO = "¡Buenas! Soy el Tío Pepe. Cuéntame qué te apetece: ¿por dónde quieres andar? Puedes decirme una sierra, un pueblo o que te da igual.";
+
+const SUGERENCIAS = ["Algo tranquilo mañana", "Una caminata fuerte por el Penyagolosa", "Por la Calderona, en transporte público"];
+
 const PREGUNTAS: { clave: Clave; texto: string; ejemplo: string }[] = [
-  { clave: "zona", texto: "¡Buenas! Soy el Tío Pepe. Cuéntame qué te apetece: ¿por dónde quieres andar? Puedes decirme una sierra, un pueblo o que te da igual.", ejemplo: "Por la Calderona, cerca de Xàtiva, me da igual…" },
+  { clave: "zona", texto: "¿Por dónde quieres andar? Una sierra, un pueblo o que te da igual.", ejemplo: "Por la Calderona, cerca de Xàtiva, me da igual…" },
   { clave: "fecha", texto: "¿Qué día quieres ir?", ejemplo: "Mañana, el sábado, el 20…" },
   { clave: "hora", texto: "¿A qué hora quieres empezar a andar?", ejemplo: "A las 9, temprano, después de comer…" },
   { clave: "nivel", texto: "¿Cómo vas de piernas?", ejemplo: "Tranquilo, normal, fuerte, unos 12 km…" },
@@ -50,14 +55,16 @@ async function pedirRuta(plan: Plan): Promise<Respuesta> {
 }
 
 /** Lo que el agente de voz recibe para contarlo. */
-function resumenHablado({ aviso, recomendada: p }: Respuesta): string {
+function resumenHablado({ aviso, recomendada: p, alternativas }: Respuesta): string {
   const lluvia = p.tiempo.lluvia;
   return [
     aviso,
     `Ruta: ${p.ruta.name}, en ${p.ruta.province}. ${p.medidas.km} km ${p.medidas.circular ? "circular" : "ida y vuelta"}, unos ${p.medidas.desnivelM} m de subida, ${horas(p.medidas.duracionMin)} andando, acabaría hacia las ${p.fin}.`,
+    `Por qué esta: ${p.porQue.join(" ")}`,
     `Veredicto: ${VEREDICTO[p.veredicto].titulo}. ${p.motivos.join(" ")}`,
     `Tiempo: ${p.tiempo.cielo_dominante}, de ${num(p.tiempo.temperatura.min_c)} a ${num(p.tiempo.temperatura.max_c)} grados, viento ${num(p.tiempo.viento.max_kmh)} km/h con rachas de ${num(p.tiempo.viento.rachas_max_kmh)}, lluvia ${num(lluvia.prob_max_pct)} %.`,
     `Imprescindible: ${p.equipo.filter((e) => e.prioridad === "imprescindible").map((e) => e.nombre).join(", ")}.`,
+    alternativas.length ? `Otras opciones: ${alternativas.map((o) => `${o.ruta.name}, ${o.medidas.km} km y ${o.medidas.desnivelM} m de subida (${VEREDICTO[o.veredicto].titulo.toLowerCase()})`).join("; ")}.` : "",
   ].filter(Boolean).join(" ");
 }
 
@@ -101,7 +108,7 @@ const num = (n: number) => Math.round(n).toLocaleString("es-ES");
 export function Advisor() {
   const { preferencias } = usePreferencias();
   const [plan, setPlan] = useState<Plan>({});
-  const [chat, setChat] = useState<{ yo: boolean; texto: string }[]>([{ yo: false, texto: PREGUNTAS[0]!.texto }]);
+  const [chat, setChat] = useState<{ yo: boolean; texto: string }[]>([{ yo: false, texto: SALUDO }]);
   const [borrador, setBorrador] = useState("");
   const [buscando, setBuscando] = useState(false);
   const [resultado, setResultado] = useState<Respuesta | null>(null);
@@ -110,6 +117,10 @@ export function Advisor() {
   const [llamada, setLlamada] = useState<"no" | "conectando" | "si">("no");
   const log = useRef<HTMLDivElement>(null);
   const voz = useRef<Voz | null>(null);
+  const ficha = useRef<HTMLDivElement>(null);
+  const campo = useRef<HTMLInputElement>(null);
+  /** Plegado es una barra; se despliega al usarlo. */
+  const [abierto, setAbierto] = useState(false);
   const turno = useRef(0);
   const intentoVoz = useRef(0);
 
@@ -148,6 +159,13 @@ export function Advisor() {
     try {
       const micro = await navigator.mediaDevices.getUserMedia({ audio: true });
       micro.getTracks().forEach((t) => t.stop());
+    } catch {
+      if (mio !== intentoVoz.current) return;
+      setLlamada("no");
+      decir(false, "No tengo acceso al micrófono (revisa el permiso). Escríbeme y seguimos igual.");
+      return;
+    }
+    try {
       const { Conversation } = await import("@elevenlabs/client");
       const creada = await Conversation.startSession({
         agentId: ASESOR_AGENT_ID,
@@ -174,16 +192,27 @@ export function Advisor() {
     } catch {
       if (mio !== intentoVoz.current) return;
       setLlamada("no");
-      decir(false, "No he podido abrir la voz (revisa el permiso del micrófono). Escríbeme y seguimos igual.");
+      decir(false, "No he podido conectar la voz. Revisa la cobertura o escríbeme y seguimos igual.");
     }
   }
 
   useEffect(() => () => { void voz.current?.endSession(); }, []);
-  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [chat]);
+  // Quien llega desde «Que me ayude Tío Pepe» (/#asesor) lo encuentra abierto.
+  useEffect(() => {
+    if (window.location.hash !== "#asesor") return;
+    const cuadro = requestAnimationFrame(() => { setAbierto(true); campo.current?.focus({ preventScroll: true }); });
+    return () => cancelAnimationFrame(cuadro);
+  }, []);
+  // La recomendación sale debajo del chat: se lleva la vista hasta ella.
+  useEffect(() => {
+    if (resultado) ficha.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [resultado]);
+  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [chat, abierto]);
 
-  async function enviar() {
-    const texto = borrador.trim();
+  async function enviar(sugerencia?: string) {
+    const texto = (sugerencia ?? borrador).trim();
     if (!texto || buscando) return;
+    setAbierto(true);
     setBorrador("");
     // Con la llamada abierta, lo escrito va al agente.
     if (voz.current) { decir(true, texto); voz.current.sendUserMessage(texto); return; }
@@ -191,7 +220,7 @@ export function Advisor() {
     const nuevo: Plan = entender(texto, clave, hoy());
     let nota = "";
     // Si no reconozco la zona, pruebo a buscarlo como pueblo.
-    if (nuevo.zona === undefined && (clave === "zona" || /cerca de|alrededor de/i.test(texto))) {
+    if (nuevo.zona === undefined && ((clave === "zona" && !nuevo.fecha && !nuevo.hora && !nuevo.nivel) || /cerca de|alrededor de/i.test(texto))) {
       setBuscando(true);
       const hallado = await zonaDesdePueblo(texto.match(/(?:cerca de|alrededor de)\s+(.+)/i)?.[1] ?? texto).catch(() => null);
       setBuscando(false);
@@ -222,49 +251,67 @@ export function Advisor() {
     else await calcular(siguientePlan).catch(() => undefined);
   }
 
-  const empezar = () => { void colgar(); turno.current++; setPlan({}); setResultado(null); setError(""); setElegida(0); setChat([{ yo: false, texto: PREGUNTAS[0]!.texto }]); };
+  const empezar = () => { void colgar(); turno.current++; setPlan({}); setResultado(null); setError(""); setElegida(0); setChat([{ yo: false, texto: SALUDO }]); };
   const opciones = resultado ? [resultado.recomendada, ...resultado.alternativas] : [];
   const p = opciones[elegida];
+  const calculando = !resultado && !error && !pendiente;
+
+  const nombre = preferencias.nombre.trim();
+  const sinEmpezar = chat.length === 1;
 
   return (
-    <section id="asesor" aria-labelledby="asesor-titulo">
-      <div className="mx-auto max-w-6xl px-4 py-8 xl:grid xl:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] xl:items-start xl:gap-12 xl:py-section">
-        <div className="xl:sticky xl:top-6">
-        <p className="eyebrow">¡Buenas!</p>
-        <h1 id="asesor-titulo" className="mt-2 text-4xl sm:text-5xl lg:text-6xl">Tío Pepe te busca la ruta</h1>
-        <p className="mt-3 text-lg text-ink-soft">Tu asesor. Te pregunto y te digo dónde ir</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {["Dificultad", "Distancia", "Subida"].map((texto) => <Link key={texto} className="chip" href="/rutas">{texto}</Link>)}
-        </div>
-        </div>
+    <section id="asesor" aria-labelledby="asesor-titulo" className="scroll-mt-20">
+      <div className="mx-auto max-w-6xl space-y-3 px-4 pt-4 pb-3 sm:pt-8">
+        <header>
+          <h1 id="asesor-titulo" className="text-3xl [overflow-wrap:anywhere] sm:text-4xl">{nombre ? `Hola, ${nombre}` : "¡Buenas!"} <span aria-hidden="true">👋</span></h1>
+          <p className="text-ink-soft">Tío Pepe te busca la ruta</p>
+        </header>
 
-        <div className="ticket mt-6 space-y-4 p-4 sm:p-6 xl:mt-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="mr-auto text-xl font-bold">Tío Pepe <span role="status" className="text-sm font-normal text-ink-soft">{llamada === "si" ? "· te escucho" : llamada === "conectando" ? "· conectando…" : ""}</span></p>
-
-          </div>
-          <div ref={log} aria-live="polite" aria-label="Conversación" tabIndex={0} className="max-h-80 space-y-3 overflow-y-auto">
+        <div className={`ticket ${abierto ? "space-y-4 p-4 sm:p-6" : "p-2"}`}>
+          {abierto && (
+            <div className="relative text-center">
+              <button type="button" className="chip absolute top-0 right-0 text-sm" onClick={() => { void colgar(); setAbierto(false); }}>Cerrar</button>
+              <span className="mx-auto grid size-16 place-items-center rounded-full bg-accent text-on-dark shadow-card" aria-hidden="true"><Icono nombre="destello" /></span>
+              <h2 className="mt-3 text-2xl">Tío Pepe <span role="status" className="text-sm font-normal text-ink-soft">{llamada === "si" ? "· te escucho" : llamada === "conectando" ? "· conectando…" : ""}</span></h2>
+              <p className="mx-auto max-w-md text-ink-soft">{sinEmpezar ? SALUDO : "Tu asesor. Te pregunto y te digo dónde ir."}</p>
+            </div>
+          )}
+          {abierto && !sinEmpezar && <div ref={log} aria-live="polite" aria-label="Conversación" tabIndex={0} className="max-h-80 space-y-3 overflow-y-auto">
             {chat.map((m, i) => (
               <div key={i} className={m.yo ? "flex justify-end" : "flex items-start gap-2"}>
                 {!m.yo && <LogoMark className="size-9 shrink-0" />}
                 <p className={`max-w-[85%] [overflow-wrap:anywhere] rounded-2xl px-4 py-2 ${m.yo ? "bg-house text-on-dark" : "bg-mint"}`}>{m.texto}</p>
               </div>
             ))}
-          </div>
+          </div>}
 
-          <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
-            <label htmlFor="respuesta" className="sr-only">Tu respuesta</label>
-            <div className="relative min-w-0 flex-1">
-              <span className="pointer-events-none absolute top-3.5 left-3 text-brand"><Icono nombre="destello" /></span>
-              <input id="respuesta" value={borrador} onChange={(e) => setBorrador(e.target.value)} autoComplete="off"
-              placeholder={pendiente?.ejemplo ?? "Cambia lo que quieras: «mejor el domingo»"}
-              className="field w-full pl-10" />
-            </div>
-            <button type="submit" className="btn btn-primary px-2.5 sm:px-5" disabled={buscando || !borrador.trim()}>Enviar</button>
-            {ASESOR_AGENT_ID && (llamada === "no"
-              ? <button type="button" className="icon-btn orbe" aria-label="Hablar con voz" title="Hablar con voz" onClick={() => void hablar()}><Icono nombre="micro" /></button>
-              : <button type="button" className="btn btn-outline px-2.5 sm:px-5" onClick={() => void colgar()}>Colgar</button>)}
+          <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); void enviar(); }}>
+            {!abierto && <LogoMark className="size-10 shrink-0" />}
+            <label htmlFor="respuesta" className="sr-only">Cuéntale a Tío Pepe qué buscas</label>
+            <input ref={campo} id="respuesta" value={borrador} onChange={(e) => setBorrador(e.target.value)} onFocus={() => setAbierto(true)} autoComplete="off" enterKeyHint="send"
+              placeholder={sinEmpezar ? "Cuéntame qué buscas" : pendiente?.ejemplo ?? "Cambia lo que quieras: «mejor el domingo»"}
+              className="field min-w-0 flex-1" />
+            {(abierto || borrador.trim()) && <button type="submit" className="btn btn-primary shrink-0 px-4" disabled={buscando || !borrador.trim()}>Enviar</button>}
+            {!abierto && !borrador.trim() && <button type="button" className="icon-btn orbe shrink-0" aria-label="Abrir Tío Pepe" title="Abrir Tío Pepe" onClick={() => setAbierto(true)}><Icono nombre="micro" /></button>}
           </form>
+
+          {abierto && sinEmpezar && (
+            <ul aria-label="Sugerencias" className="flex flex-col items-center gap-2">
+              {SUGERENCIAS.map((texto) => <li key={texto}><button type="button" className="chip py-1 text-sm" onClick={() => void enviar(texto)}>{texto}</button></li>)}
+            </ul>
+          )}
+
+          {abierto && ASESOR_AGENT_ID && (
+            <div className="flex flex-col items-center gap-1">
+              {llamada === "no"
+                ? <button type="button" className="orbe grid size-16 cursor-pointer place-items-center rounded-full bg-accent text-on-dark" aria-label="Hablar con voz" title="Hablar con voz" onClick={() => void hablar()}><Icono nombre="micro" /></button>
+                : <button type="button" className="btn btn-outline" onClick={() => void colgar()}>Colgar</button>}
+              <p className="max-w-md text-center text-sm text-ink-soft">Si hablas con voz, lo que digas se envía a ElevenLabs, que lo procesa y puede guardar la conversación. No des datos personales. El micrófono solo se activa al pulsar el botón.</p>
+            </div>
+          )}
+
+          {abierto && <>
+          {calculando && <p role="status" className="rounded-field bg-paper p-3 motion-safe:animate-pulse">Mirando rutas y la previsión de ese día…</p>}
 
           {error && (
             <div role="alert" className="rounded-field border border-danger bg-danger/5 p-3">
@@ -274,6 +321,7 @@ export function Advisor() {
           )}
 
           {p && (
+            <div ref={ficha} className="scroll-mt-24">
             <article className="space-y-4 border-t border-line pt-4">
               {resultado?.aviso && <p className="rounded-field bg-gold-wash p-3 font-bold">{resultado.aviso}</p>}
               <p className="font-bold">{elegida === 0 ? "Yo haría esta:" : "Otra opción:"}</p>
@@ -286,6 +334,10 @@ export function Advisor() {
               <p>
                 {p.ruta.province} · {p.medidas.km.toLocaleString("es-ES")} km{p.medidas.circular ? " (circular)" : " (ida y vuelta)"} · unos {num(p.medidas.desnivelM)} m de subida · {horas(p.medidas.duracionMin)} andando · acabarías hacia las {p.fin}
               </p>
+              <div>
+                <h4 className="text-xl">{elegida === 0 ? "Por qué esta" : "Por qué está en la lista"}</h4>
+                <ul className="mt-2 list-disc space-y-1 pl-5">{p.porQue.map((m) => <li key={m}>{m}</li>)}</ul>
+              </div>
               <p className={`rounded-field border border-ink/20 px-4 py-3 text-xl font-bold ${VEREDICTO[p.veredicto].clase}`}>{VEREDICTO[p.veredicto].titulo}</p>
               {p.motivos.length > 0 && <ul className="list-disc space-y-1 pl-5">{p.motivos.map((m) => <li key={m}>{m}</li>)}</ul>}
               <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -314,17 +366,26 @@ export function Advisor() {
                 Es una ruta de OpenStreetMap que el equipo aún no ha revisado; distancia, subida y tiempos son aproximados. Antes de salir mira los avisos de AEMET y si hay prohibiciones por riesgo de incendio.
               </p>
               {opciones.length > 1 && (
-                <div className="flex flex-wrap gap-2">
-                  {opciones.map((o, i) => i !== elegida && (
-                    <button key={o.ruta.id} type="button" className="btn btn-outline" onClick={() => setElegida(i)}>Ver {o.ruta.name.split(" · ")[0]}</button>
-                  ))}
+                <div>
+                  <h4 className="text-xl">Las otras opciones</h4>
+                  <ul className="mt-2 space-y-2">
+                    {opciones.map((o, i) => i !== elegida && (
+                      <li key={o.ruta.id}>
+                        <button type="button" className="w-full rounded-field bg-paper p-3 text-left hover:bg-mint" onClick={() => { setElegida(i); ficha.current?.scrollIntoView({ block: "start" }); }}>
+                          <span className="block font-bold [overflow-wrap:anywhere]">{o.ruta.name}</span>
+                          <span className="block text-sm text-ink-soft">{o.medidas.km.toLocaleString("es-ES")} km · {num(o.medidas.desnivelM)} m de subida · {VEREDICTO[o.veredicto].titulo}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </article>
+            </div>
           )}
 
-          <p className="text-sm text-ink-soft">Si hablas con voz, lo que digas se envía a ElevenLabs, que lo procesa y puede guardar la conversación. No des datos personales. El micrófono solo se activa al pulsar «Hablar con voz».</p>
-          {chat.length > 1 && <button type="button" className="btn btn-outline" onClick={empezar}>Empezar de cero</button>}
+          {!sinEmpezar && <button type="button" className="btn btn-outline" onClick={empezar}>Empezar de cero</button>}
+          </>}
         </div>
       </div>
     </section>

@@ -46,9 +46,11 @@ function fecha(t: string, hoy: string, preguntada: boolean): string | undefined 
   if (/pasado manana/.test(s)) return sumar(hoy, 2);
   if (/\bmanana\b/.test(s)) return sumar(hoy, 1);
   if (/\bhoy\b/.test(s)) return hoy;
+  // "el sábado que viene" dicho en sábado es el de la semana siguiente, no hoy.
+  const proximo = (d: number) => { const f = hasta(hoy, d); return f === hoy && /que viene|proximo|siguiente/.test(s) ? sumar(f, 7) : f; };
   const dia = DIAS.findIndex((d) => new RegExp(`\\b${d}\\b`).test(s));
-  if (dia >= 0) return hasta(hoy, dia);
-  if (/fin de semana|finde/.test(s)) return hasta(hoy, 6);
+  if (dia >= 0) return proximo(dia);
+  if (/fin de semana|finde/.test(s)) return proximo(6);
   const m = s.match(new RegExp(`\\b(\\d{1,2}) (?:de )?(${MESES.join("|")})`)) ?? s.match(/\b(\d{1,2})\/(\d{1,2})\b/);
   const solo = s.match(/\b(?:el|dia) (\d{1,2})\b/) ?? (preguntada ? s.match(/^(\d{1,2})$/) : null);
   if (!m && !solo) return undefined;

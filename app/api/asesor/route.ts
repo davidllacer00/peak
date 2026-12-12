@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { ajuste, decidir, elegir, equipamiento, exigirDatos, type RutaMedida } from "@/lib/asesor";
+import { avisoHoraPasada, decidir, elegir, equipamiento, exigirDatos, ordenar, porQue, type RutaMedida } from "@/lib/asesor";
 import { ApiError, fail, ok } from "@/lib/http";
 import { vivoRoute } from "@/lib/peak/vivo";
 import type { RouteDetail } from "@/lib/peak/types";
@@ -50,9 +50,11 @@ export async function GET(req: NextRequest) {
         };
       }),
     );
-    const rango = { ve: 0, cuidado: 1, no_vayas: 2 } as const;
-    conTiempo.sort((a, b) => rango[a.veredicto] - rango[b.veredicto] || ajuste(a.medidas, q.nivel) - ajuste(b.medidas, q.nivel));
-    return ok({ aviso, recomendada: conTiempo[0]!, alternativas: conTiempo.slice(1) });
+    const ordenadas = ordenar(conTiempo, q.nivel);
+    const razones = porQue(ordenadas.map((o) => ({ ...o, zona: o.medidas.zona })), q.zona, q.nivel, q.transporte);
+    const [recomendada, ...alternativas] = ordenadas.map((o, i) => ({ ...o, porQue: razones[i]! }));
+    const avisoFinal = [avisoHoraPasada(q.fecha, q.hora), aviso].filter(Boolean).join(" ");
+    return ok({ aviso: avisoFinal, recomendada: recomendada!, alternativas });
   } catch (e) {
     return fail(e);
   }

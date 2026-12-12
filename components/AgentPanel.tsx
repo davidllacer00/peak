@@ -146,7 +146,7 @@ export function AgentPanel({ clientTools, preguntas = CHIPS }: { clientTools?: C
         {messages.length === 0 && <li className="text-ink-soft">Aquí saldrá la conversación.</li>}
         {messages.map((m) => (
           <li key={m.id} className={`flex ${m.me ? "justify-end" : ""}`}>
-            <p className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.me ? "bg-house text-on-dark" : "bg-mint"}`}>
+            <p className={`max-w-[85%] [overflow-wrap:anywhere] rounded-2xl px-4 py-2 ${m.me ? "bg-house text-on-dark" : "bg-mint"}`}>
               <span className="sr-only">{m.me ? "Tú: " : "PEAK: "}</span>{m.text}
             </p>
           </li>
