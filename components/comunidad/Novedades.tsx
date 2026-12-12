@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { Icono } from "@/components/iconos";
 import { Avatar } from "@/components/ui/Avatar";
 import { Foto } from "@/components/ui/Foto";
@@ -157,14 +157,18 @@ export function Novedades() {
   const [meGusta, fijarMeGusta] = useDemo("comunidad:me-gusta", SIN_ME_GUSTA);
   const [borrador, fijarBorrador] = useState("");
   const [aviso, fijarAviso] = useState("");
+  const [rutaElegida, fijarRutaElegida] = useState("");
+  // Desde el «+» de la cabecera se llega escribiendo.
+  useEffect(() => { if (window.location.hash === "#publicar") document.getElementById("publicacion")?.focus(); }, []);
 
   function publicar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const texto = borrador.trim();
     if (!texto) return;
-    const publicacion = { id: idLocal(), texto, fecha: new Date().toISOString() };
+    const publicacion = { id: idLocal(), texto, fecha: new Date().toISOString(), ...(rutaElegida && { ruta: rutaElegida }) };
     fijarPublicaciones((actuales) => [publicacion, ...actuales]);
     fijarBorrador("");
+    fijarRutaElegida("");
     fijarAviso("Publicación guardada.");
   }
 
@@ -172,11 +176,17 @@ export function Novedades() {
     <div className="min-w-0 space-y-5">
       <RutasDeEjemplo />
       <div className="mx-auto max-w-2xl space-y-5">
-        <form className="ticket space-y-3 p-4 sm:p-6" onSubmit={publicar}>
+        <form id="publicar" className="ticket scroll-mt-20 space-y-3 p-4 sm:p-6" onSubmit={publicar}>
           <h2 className="text-xl"><label htmlFor="publicacion">¿Qué tal la ruta?</label></h2>
           <textarea id="publicacion" className="field w-full resize-y rounded-field py-3" rows={3}
             placeholder="Cuenta algo de tu salida" maxLength={320} value={borrador}
             onChange={(evento) => { fijarBorrador(evento.target.value); fijarAviso(""); }} />
+          <label className="block text-sm font-bold">¿Qué ruta?
+            <select className="field mt-1 w-full" value={rutaElegida} onChange={(evento) => fijarRutaElegida(evento.target.value)}>
+              <option value="">Ninguna en concreto</option>
+              {RUTAS_DEMO.map((ruta) => <option key={ruta.id} value={ruta.id}>{ruta.nombre}</option>)}
+            </select>
+          </label>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-ink-soft">Solo en este navegador · {borrador.length}/320</p>
             <button type="submit" className="btn btn-primary" disabled={!borrador.trim()}>Publicar</button>

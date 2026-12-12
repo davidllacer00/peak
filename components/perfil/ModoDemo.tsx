@@ -8,8 +8,8 @@ import { Pantalla } from "../ui/Pantalla";
 import { Interruptor } from "./Campos";
 
 const DEMOS = [
-  ["/actividad", "Estadísticas", "Historial y gráficos con quince salidas inventadas."],
-  ["/actividad/grabar", "Seguimiento", "Cronómetro y métricas con una posición simulada."],
+  ["/perfil#actividad", "Estadísticas", "Historial y gráficos con quince salidas inventadas."],
+  ["/actividad", "Seguimiento", "Cronómetro y métricas con una posición simulada."],
   ["/actividad/navegar", "Navegación", "Guiado simulado sobre un recorrido real. No sirve para orientarse."],
   ["/actividad/descargas", "Sin conexión", "Descargas simuladas: nada queda disponible offline."],
   ["/comunidad", "Comunidad", "Publicaciones de personas inventadas."],

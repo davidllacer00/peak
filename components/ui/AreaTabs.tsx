@@ -6,7 +6,8 @@ import { Suspense, useEffect, useRef } from "react";
 
 export const AREAS = {
   explorar: [["/rutas", "Rutas"], ["/rutas?favoritas=1", "Favoritas"], ["/planificar", "Planificar"], ["/comparar", "Comparar"]],
-  actividad: [["/actividad", "Resumen"], ["/actividad/grabar", "Grabar"], ["/actividad/navegar", "Navegar"], ["/actividad/descargas", "Descargas"]],
+  // Actividad no tiene pestañas: abre directamente la grabación.
+  actividad: [],
   comunidad: [["/comunidad", "Novedades"], ["/comunidad/senderistas", "Senderistas"], ["/comunidad/grupos", "Grupos"], ["/comunidad/mensajes", "Mensajes"]],
   mipeak: [["/cuenta", "Viajes"], ["/perfil", "Perfil"], ["/logros", "Logros"], ["/ajustes", "Ajustes"], ["/que-es", "¿Qué es PEAK?"]],
 } as const;
@@ -31,5 +32,6 @@ function Actual({ area }: { area: Area }) {
 }
 
 export function AreaTabs({ area }: { area: Area }) {
+  if (!AREAS[area].length) return null;
   return <Suspense fallback={<Lista area={area} />}><Actual area={area} /></Suspense>;
 }

@@ -9,7 +9,6 @@ import { INICIOS } from "@/lib/catalogo";
 import { DatosRuta } from "@/components/DatosRuta";
 import { Barras } from "@/components/ui/Barras";
 import { DemoMarca, SoloConDemos } from "@/components/ui/DemoMarca";
-import { Pantalla } from "@/components/ui/Pantalla";
 import { agruparDistancia, filtrarActividades, GRABACIONES_INICIALES, PERIODOS, type Periodo } from "@/lib/demo/actividad";
 import { ACTIVIDADES, HOY_DEMO, totales } from "@/lib/demo/datos";
 import { useDemo } from "@/lib/demo/estado";
@@ -21,10 +20,17 @@ const fecha = new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeZone: "U
 const opciones = PERIODOS.map((periodo) => [periodo, periodo] as const);
 const agrupacion = { Semana: "día", Mes: "semana", Año: "mes", Todo: "año" };
 
+/** Tu actividad, dentro del perfil. */
 export function Resumen() {
-  return <Pantalla area="actividad" titulo="Mi actividad" marca={<DemoMarca />}>
-    <SoloConDemos><ResumenDemo /></SoloConDemos>
-  </Pantalla>;
+  return <SoloConDemos>
+    <section id="actividad" aria-labelledby="mi-actividad" className="scroll-mt-20 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="mi-actividad" className="text-2xl">Mi actividad</h2>
+        <DemoMarca />
+      </div>
+      <ResumenDemo />
+    </section>
+  </SoloConDemos>;
 }
 
 function ResumenDemo() {
@@ -82,7 +88,7 @@ function ResumenDemo() {
       </div>
     </section>
     <section className="space-y-3">
-      <h2 className="text-xl">Actividad reciente</h2>
+      <h3 className="text-xl">Actividad reciente</h3>
       {lista.length === 0 && <p className="text-ink-soft">Aún no hay rutas en este periodo.</p>}
       <ul className="space-y-2">
         {lista.map((actividad) => <li key={actividad.id}>

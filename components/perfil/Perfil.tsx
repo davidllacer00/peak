@@ -5,6 +5,7 @@ import { ACTIVIDADES, totales } from "@/lib/demo/datos";
 import { useFavoritas } from "@/lib/peak/favoritas";
 import { AVATARES, EXPERIENCIAS, RITMOS } from "@/lib/preferencias";
 import { distancia } from "@/lib/unidades";
+import { Resumen } from "../actividad/Resumen";
 import { Icono } from "../iconos";
 import { Avatar } from "../ui/Avatar";
 import { Fila } from "../ui/Fila";
@@ -41,6 +42,7 @@ export function Perfil() {
       </section>
 
       <nav aria-label="Lo tuyo" className="space-y-2">
+        <Fila href="#actividad" media={<Icono nombre="actividad" />} titulo="Mi actividad" />
         <Fila href="/rutas?favoritas=1" media={<Icono nombre="corazon" />} titulo="Mis rutas" detalle={`${favoritas.length} favoritas`} />
         <Fila href="/cuenta" media={<Icono nombre="rutas" />} titulo="Mis viajes" />
         <Fila href="/planificar" media={<Icono nombre="mapa" />} titulo="Mis planificaciones" />
@@ -56,6 +58,7 @@ export function Perfil() {
         <section aria-labelledby="andas" className="ticket space-y-4 p-6"><h2 id="andas" className="text-xl">Cómo andas</h2><Monte valor={v} guardar={campos.guardar} /></section>
         <section aria-labelledby="gusta" className="ticket space-y-4 p-6"><h2 id="gusta" className="text-xl">Qué te gusta</h2><Gustos valor={v} guardar={campos.guardar} /></section>
       </div>
+      <Resumen />
     </>}
   </Pantalla>;
 }

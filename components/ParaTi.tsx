@@ -95,7 +95,7 @@ export function ParaTi({ catalogo }: { catalogo: RutaCatalogo[] }) {
       <Link prefetch={false} href="/rutas?favoritas=1" className="chip">Favoritas ({favoritas.length})</Link>
       <Link prefetch={false} href="/comparar" className="chip">Comparar rutas</Link>
       <Link prefetch={false} href="/cuenta" className="chip">Mis viajes</Link>
-      {demos && <Link prefetch={false} href="/actividad" className="chip">Mi actividad (demo)</Link>}
+      {demos && <Link prefetch={false} href="/perfil#actividad" className="chip">Mi actividad (demo)</Link>}
     </section>
 
     <form action="/rutas" role="search" className="flex gap-2">
