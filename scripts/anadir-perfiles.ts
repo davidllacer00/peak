@@ -31,7 +31,7 @@ async function main() {
       const { perfil, km } = medir(linea, await altitudes(muestrear(linea)));
       // La distancia publicada manda: el perfil se ajusta a ella.
       r.perfil = perfil?.map(([d, h]) => [Math.round((d * r.km * 100) / km) / 100, h]);
-      writeFileSync(ARCHIVO, JSON.stringify(rutas));
+      writeFileSync(ARCHIVO, JSON.stringify(rutas, null, 1));
       await espera(11000);
     } catch (e) {
       console.log(`${r.nombre}: ${e instanceof Error ? e.message : e}`);
