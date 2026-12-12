@@ -2,14 +2,9 @@
 
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { CLAVE_DEMOS_ACTIVAS } from "@/lib/demo/estado";
-import { useLocal } from "@/lib/local";
 import { recomendar, type Recomendacion, type RutaCatalogo } from "@/lib/para-ti";
-import { ZONAS } from "@/lib/peak/entender";
-import { useFavoritas } from "@/lib/peak/favoritas";
 import { usePlanes } from "@/lib/planes";
 import { usePreferencias } from "@/lib/preferencias";
-import { field } from "./AuthForm";
 import { Icono } from "./iconos";
 import { TarjetaRuta } from "./RouteCarousel";
 
@@ -57,12 +52,10 @@ function Mazo({ lista }: { lista: Recomendacion[] }) {
 /** Dos rutas de la misma sierra no repiten foto: la segunda busca una de su salida. */
 const primeraDeSuZona = (lista: Recomendacion[], n: number) => lista.findIndex((o) => o.ruta.zona === lista[n]!.ruta.zona) === n;
 
-/** Portada: recomendaciones, atajos, buscador y zonas. */
+/** Portada: las recomendaciones y, si la hay, la salida a medias. */
 export function ParaTi({ catalogo }: { catalogo: RutaCatalogo[] }) {
   const { preferencias, listo } = usePreferencias();
   const [planes] = usePlanes();
-  const [demos] = useLocal(CLAVE_DEMOS_ACTIVAS, true);
-  const favoritas = useFavoritas();
   const estrecha = useSyncExternalStore(alCambiar, () => matchMedia(ESTRECHA).matches, () => false);
   const { personal, lista } = recomendar(catalogo, preferencias, 6);
   const clave = lista.map(({ ruta }) => ruta.id).join();
@@ -89,27 +82,6 @@ export function ParaTi({ catalogo }: { catalogo: RutaCatalogo[] }) {
       <Link prefetch={false} href="/bienvenida" className="btn btn-primary">Empezar</Link>
     </div>}
 
-    <section aria-label="Atajos" className="flex flex-wrap gap-2">
-      {plan && <Link prefetch={false} href={`/planificar?plan=${encodeURIComponent(plan.id)}`} className="btn btn-primary">Seguir con «{plan.nombre.slice(0, 28)}»</Link>}
-      <Link prefetch={false} href="/planificar" className="chip">Planificar salida</Link>
-      <Link prefetch={false} href="/rutas?favoritas=1" className="chip">Favoritas ({favoritas.length})</Link>
-      <Link prefetch={false} href="/comparar" className="chip">Comparar rutas</Link>
-      <Link prefetch={false} href="/cuenta" className="chip">Mis viajes</Link>
-      {demos && <Link prefetch={false} href="/perfil#actividad" className="chip">Mi actividad (demo)</Link>}
-    </section>
-
-    <form action="/rutas" role="search" className="flex gap-2">
-      <label htmlFor="buscar-rutas" className="sr-only">Buscar rutas</label>
-      <input id="buscar-rutas" type="search" name="q" className={`${field} !mt-0 min-w-0 flex-1`} placeholder="Busca una sierra o un código: Calderona, PR-CV 79…" />
-      <button type="submit" className="btn btn-outline">Buscar</button>
-      <Link prefetch={false} href="/rutas" className="icon-btn shrink-0" aria-label="Filtros y mapa"><Icono nombre="ajustes" /></Link>
-    </form>
-
-    <section aria-labelledby="zonas" className="space-y-3">
-      <h2 id="zonas" className="text-2xl">Descubre por zonas</h2>
-      <ul className="flex flex-wrap gap-2">
-        {ZONAS.filter((z) => catalogo.some((r) => r.zona === z.zona)).map((z) => <li key={z.zona}><Link prefetch={false} className="chip" href={`/rutas?q=${encodeURIComponent(z.zona)}`}>{z.zona} · {catalogo.filter((r) => r.zona === z.zona).length}</Link></li>)}
-      </ul>
-    </section>
+    {plan && <Link prefetch={false} href={`/planificar?plan=${encodeURIComponent(plan.id)}`} className="btn btn-primary">Seguir con «{plan.nombre.slice(0, 28)}»</Link>}
   </div>;
 }
