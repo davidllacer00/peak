@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible, Nunito_Sans } from "next/font/google";
+import { Anton, Atkinson_Hyperlegible, Caveat, Young_Serif } from "next/font/google";
 import { SITE } from "@/lib/peak/site";
 import "./globals.css";
 
-const nunito = Nunito_Sans({ subsets: ["latin"], variable: "--font-nunito" });
+const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
+const young = Young_Serif({ weight: "400", subsets: ["latin"], variable: "--font-young" });
+const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", preload: false });
 const atkinson = Atkinson_Hyperlegible({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-atkinson" });
 
 export const metadata: Metadata = {
@@ -19,7 +21,7 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" data-scroll-behavior="smooth" className={`${nunito.variable} ${atkinson.variable}`}>
+    <html lang="es" data-scroll-behavior="smooth" className={`${anton.variable} ${young.variable} ${atkinson.variable} ${caveat.variable}`}>
       <body className="antialiased">{children}</body>
     </html>
   );

@@ -17,15 +17,18 @@ export function Problem() {
             Wikiloc te da la línea en el mapa. Pero nadie te avisa de que arriba sopla como en enero, de que el bus de vuelta pasa pronto o de que esas zapatillas blancas no van a volver blancas.
           </p>
         </div>
-        <div>
-          <dl className="ticket p-5 font-bold text-ink">
+        <div className="rotate-1">
+          <dl className="rounded-xl border-4 border-outline bg-gold p-5 font-bold text-[#212121] shadow-[6px_6px_0_rgb(0_0_0/.45)]">
             {ROAD_SIGN.map(([what, answer]) => (
-              <div key={what} className="flex justify-between gap-4 border-b border-line py-3 text-lg last:border-0">
+              <div key={what} className="flex justify-between gap-4 border-b-2 border-[#212121]/30 py-3 text-lg last:border-0">
                 <dt>{what}</dt>
                 <dd className="text-right">{answer}</dd>
               </div>
             ))}
           </dl>
+          <div aria-hidden="true" className="mx-auto flex w-2/3 justify-between">
+            <span className="h-12 w-3 bg-[#10201c]" /><span className="h-12 w-3 bg-[#10201c]" />
+          </div>
         </div>
       </div>
     </section>
@@ -46,8 +49,8 @@ export function HowItWorks() {
       <ol className="grid gap-6 md:grid-cols-3">
         {STEPS.map(([title, text], i) => (
           <li key={title} className="ticket reveal p-6">
-            <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-accent font-title text-xl font-black text-on-dark">{i + 1}</span>
-            <h3 className="mt-4 text-2xl">{title}</h3>
+            <span aria-hidden="true" className="font-poster text-6xl text-accent">{i + 1}</span>
+            <h3 className="mt-2 text-2xl">{title}</h3>
             <p className="mt-2 text-ink-soft">{text}</p>
           </li>
         ))}
@@ -75,7 +78,7 @@ export function ChatExample() {
         <ul className="space-y-4">
           {CHAT.map((m) => (
             <li key={m.text} className={`reveal flex ${m.me ? "justify-end" : "justify-start"}`}>
-              <p className={`ticket max-w-[85%] p-4 ${m.me ? "rounded-br-none !bg-house text-on-dark" : "rounded-bl-none"}`}>
+              <p className={`ticket max-w-[85%] !shadow-none p-4 ${m.me ? "rounded-br-none !bg-house text-on-dark" : "rounded-bl-none"}`}>
                 <span className="sr-only">{m.me ? "Tú: " : "PEAK: "}</span>
                 {m.text}
               </p>
@@ -117,11 +120,11 @@ export function Roadmap() {
     <section aria-labelledby="pronto" className="bg-gold-wash">
       <div className="reveal mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-14 md:flex-row md:items-center md:justify-between">
         <div className="max-w-2xl">
-          <p className="badge inline-block border-gold bg-card px-4 py-1 text-sm font-bold">Próximamente · en la hoja de ruta</p>
+          <p className="badge inline-block bg-card px-4 py-1 text-sm font-bold">Próximamente · en la hoja de ruta</p>
           <h2 id="pronto" className="mt-4 text-3xl sm:text-4xl">«Este sábado podéis salir todos»</h2>
           <p className="mt-3 text-lg">Disponibilidad del grupo y alertas, para que quedar deje de costar tres semanas de mensajes. Todavía no está hecho.</p>
         </div>
-        <p aria-hidden="true" className="font-title text-7xl font-black text-brand">SÁB</p>
+        <p aria-hidden="true" className="font-poster text-7xl text-brand">SÁB</p>
       </div>
     </section>
   );

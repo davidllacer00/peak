@@ -230,7 +230,7 @@ export function Advisor() {
           <div className="flex flex-wrap items-center gap-3">
             <p className="mr-auto font-title text-xl">Tío Pepe <span role="status" className="text-sm font-normal text-ink-soft">{llamada === "si" ? "· te escucho" : llamada === "conectando" ? "· conectando…" : ""}</span></p>
             {ASESOR_AGENT_ID && (llamada === "no"
-              ? <button type="button" className="btn btn-primary min-h-14 shadow-(--shadow-float)" onClick={() => void hablar()}><Micro />Hablar con voz</button>
+              ? <button type="button" className="btn btn-primary min-h-14" onClick={() => void hablar()}><Micro />Hablar con voz</button>
               : <button type="button" className="btn btn-outline" onClick={() => void colgar()}>Colgar</button>)}
           </div>
           <div ref={log} aria-live="polite" aria-label="Conversación" tabIndex={0} className="max-h-80 space-y-3 overflow-y-auto">
@@ -258,14 +258,14 @@ export function Advisor() {
           )}
 
           {p && (
-            <article className="space-y-4 border-t border-line pt-4">
+            <article className="space-y-4 border-t-2 border-outline/30 pt-4">
               {resultado?.aviso && <p className="rounded-field bg-gold-wash p-3 font-bold">{resultado.aviso}</p>}
               <p className="font-bold">{elegida === 0 ? "Yo haría esta:" : "Otra opción:"}</p>
               <h3 className="text-2xl">{p.ruta.name}</h3>
               <p>
                 {p.ruta.province} · {p.medidas.km.toLocaleString("es-ES")} km{p.medidas.circular ? " (circular)" : " (ida y vuelta)"} · unos {num(p.medidas.desnivelM)} m de subida · {horas(p.medidas.duracionMin)} andando · acabarías hacia las {p.fin}
               </p>
-              <p className={`rounded-card px-4 py-3 text-xl font-bold ${VEREDICTO[p.veredicto].clase}`}>{VEREDICTO[p.veredicto].titulo}</p>
+              <p className={`rounded-field border-2 border-outline px-4 py-3 text-xl font-bold ${VEREDICTO[p.veredicto].clase}`}>{VEREDICTO[p.veredicto].titulo}</p>
               {p.motivos.length > 0 && <ul className="list-disc space-y-1 pl-5">{p.motivos.map((m) => <li key={m}>{m}</li>)}</ul>}
               <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {[
@@ -274,7 +274,7 @@ export function Advisor() {
                   ["Viento", `${num(p.tiempo.viento.max_kmh)} km/h, rachas ${num(p.tiempo.viento.rachas_max_kmh)}`],
                   ["Lluvia", `${num(p.tiempo.lluvia.prob_max_pct)} %, ${p.tiempo.lluvia.mm_total.toLocaleString("es-ES")} mm`],
                 ].map(([k, v]) => (
-                  <div key={k} className="rounded-field bg-paper p-2">
+                  <div key={k} className="rounded-field border-2 border-outline/30 p-2">
                     <dt className="text-sm text-ink-soft">{k}</dt>
                     <dd className="font-bold">{v}</dd>
                   </div>

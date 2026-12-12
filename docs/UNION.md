@@ -40,3 +40,4 @@ Copia local, sin subir a GitHub ni publicar.
 - Colores, letra, radios y sombras: `app/globals.css`. Clases comunes: `btn btn-primary`, `btn btn-outline`, `ticket`, `field`, `eyebrow`, `badge`.
 - Letras libres: Nunito Sans (títulos) y Atkinson Hyperlegible (texto).
 - Para deshacerlo: volver a la rama `main`.
+- Ajuste posterior (rama `design/aventurero`): se quedan los colores y vuelven las formas de antes (letras Young Serif, Anton y Caveat, bordes gruesos, sellos y grano de papel).

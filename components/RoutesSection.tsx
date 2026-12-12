@@ -78,7 +78,7 @@ export function RoutesSection() {
         <h2 id="rutas-titulo" className="mt-1 text-4xl sm:text-5xl">Elige por dónde tirar</h2>
 
         {list.status === "ok" && list.live && (
-          <p className="mt-4 inline-block rounded-field border-l-4 border-gold bg-gold-wash px-4 py-2 font-bold">
+          <p className="mt-4 inline-block rounded-field border-2 border-outline bg-gold-wash px-4 py-2 font-bold">
             Recorridos en directo de OpenStreetMap, sin revisar por el equipo: aún no tienen dificultad, desnivel ni consejos.
           </p>
         )}
@@ -122,8 +122,8 @@ export function RoutesSection() {
               {visible.map((r) => (
                 <li key={r.id}>
                   <button type="button" aria-pressed={r.id === activeId} onClick={() => setSelectedId(r.id)}
-                    className={`ticket w-full cursor-pointer border-l-4 p-4 text-left ${r.id === activeId ? "border-accent !bg-mint" : "border-transparent"}`}>
-                    <span className="block font-title text-xl font-extrabold">{r.name}</span>
+                    className={`ticket w-full cursor-pointer p-4 text-left ${r.id === activeId ? "!bg-mint" : ""}`}>
+                    <span className="block font-title text-xl">{r.name}</span>
                     <span className="mt-1 block text-sm">{r.km.toLocaleString("es-ES")} km · {[r.elevationGain === null ? null : `+${r.elevationGain} m`, r.difficulty ? DIFFICULTY_LABEL[r.difficulty] : "Sin clasificar", r.province, r.multiDay ? "varios días" : null].filter(Boolean).join(" · ")}</span>
                   </button>
                 </li>

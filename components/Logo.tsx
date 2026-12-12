@@ -18,7 +18,7 @@ export function Logo() {
   return (
     <span className="inline-flex items-center gap-2">
       <LogoMark className="size-10" />
-      <span className="font-title text-2xl font-black leading-none tracking-wide text-brand">PEAK</span>
+      <span className="font-poster text-3xl leading-none tracking-wide text-brand">PEAK</span>
     </span>
   );
 }

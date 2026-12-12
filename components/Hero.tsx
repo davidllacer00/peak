@@ -22,12 +22,12 @@ export function Hero() {
             <blockquote className="ticket rounded-bl-none p-4">
               «Ojo, que hacia las 2 se pone feo por esa zona. Echa el chubasquero, que luego bajas mojado, te enfrías en el coche y te comes tres días de resfriado.»
             </blockquote>
-            <figcaption className="mt-3 font-bold text-accent">— Tío Pepe, el que se las sabe todas (ejemplo)</figcaption>
+            <figcaption className="mt-3 font-hand text-2xl text-accent">— Tío Pepe, el que se las sabe todas (ejemplo)</figcaption>
           </figure>
         </div>
-        <div className="ticket mx-auto w-full max-w-sm overflow-hidden p-3">
+        <div className="ticket mx-auto w-full max-w-sm rotate-2 overflow-hidden p-3">
           <PosterScene />
-          <p className="pt-3 pb-1 text-center font-title text-xl font-extrabold text-brand">Llega a tu PEAK</p>
+          <p className="pt-2 text-center font-hand text-2xl">Llega a tu PEAK</p>
         </div>
       </div>
     </section>
