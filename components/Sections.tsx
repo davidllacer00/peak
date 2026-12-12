@@ -8,27 +8,24 @@ const ROAD_SIGN = [
 
 export function Problem() {
   return (
-    <section aria-labelledby="problema" className="on-dark bg-petrol text-on-dark">
+    <section aria-labelledby="problema" className="on-dark bg-house text-on-dark">
       <div className="reveal mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2">
         <div>
-          <p className="font-hand text-3xl text-mustard">El problema</p>
+          <p className="eyebrow">El problema</p>
           <h2 id="problema" className="mt-1 text-4xl sm:text-5xl">El track te dice por dónde. Lo demás, te apañas.</h2>
           <p className="mt-5 text-lg">
             Wikiloc te da la línea en el mapa. Pero nadie te avisa de que arriba sopla como en enero, de que el bus de vuelta pasa pronto o de que esas zapatillas blancas no van a volver blancas.
           </p>
         </div>
-        <div className="rotate-1">
-          <dl className="rounded-xl border-4 border-[#2b2118] bg-mustard p-5 font-bold text-[#2b2118] shadow-[6px_6px_0_#2b2118]">
+        <div>
+          <dl className="ticket p-5 font-bold text-ink">
             {ROAD_SIGN.map(([what, answer]) => (
-              <div key={what} className="flex justify-between gap-4 border-b-2 border-[#2b2118]/30 py-3 text-lg last:border-0">
+              <div key={what} className="flex justify-between gap-4 border-b border-line py-3 text-lg last:border-0">
                 <dt>{what}</dt>
                 <dd className="text-right">{answer}</dd>
               </div>
             ))}
           </dl>
-          <div aria-hidden="true" className="mx-auto flex w-2/3 justify-between">
-            <span className="h-12 w-3 bg-[#2b2118]" /><span className="h-12 w-3 bg-[#2b2118]" />
-          </div>
         </div>
       </div>
     </section>
@@ -44,13 +41,13 @@ const STEPS = [
 export function HowItWorks() {
   return (
     <section id="como" aria-labelledby="como-titulo" className="mx-auto max-w-6xl px-4 py-16">
-      <p className="font-hand text-3xl text-clay">Cómo funciona</p>
+      <p className="eyebrow">Cómo funciona</p>
       <h2 id="como-titulo" className="mb-10 mt-1 text-4xl sm:text-5xl">Tres pasos y para arriba</h2>
       <ol className="grid gap-6 md:grid-cols-3">
         {STEPS.map(([title, text], i) => (
           <li key={title} className="ticket reveal p-6">
-            <span aria-hidden="true" className="font-poster text-6xl text-tomato">{i + 1}</span>
-            <h3 className="mt-2 text-2xl">{title}</h3>
+            <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-accent font-title text-xl font-black text-on-dark">{i + 1}</span>
+            <h3 className="mt-4 text-2xl">{title}</h3>
             <p className="mt-2 text-ink-soft">{text}</p>
           </li>
         ))}
@@ -72,13 +69,13 @@ export function ChatExample() {
   return (
     <section aria-labelledby="ejemplo" className="bg-paper-2">
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <p className="font-hand text-3xl text-clay">Así habla</p>
+        <p className="eyebrow">Así habla</p>
         <h2 id="ejemplo" className="mt-1 text-4xl sm:text-5xl">Consejos, no porcentajes</h2>
         <p className="mb-8 mt-3 text-sm text-ink-soft">Conversación de ejemplo, escrita para enseñar el tono. No es un parte del tiempo real.</p>
         <ul className="space-y-4">
           {CHAT.map((m) => (
             <li key={m.text} className={`reveal flex ${m.me ? "justify-end" : "justify-start"}`}>
-              <p className={`max-w-[85%] rounded-2xl border-2 border-ink p-4 ${m.me ? "rounded-br-none bg-petrol text-on-dark" : "rounded-bl-none bg-card"}`}>
+              <p className={`ticket max-w-[85%] p-4 ${m.me ? "rounded-br-none !bg-house text-on-dark" : "rounded-bl-none"}`}>
                 <span className="sr-only">{m.me ? "Tú: " : "PEAK: "}</span>
                 {m.text}
               </p>
@@ -100,12 +97,12 @@ const FEATURES = [
 export function Features() {
   return (
     <section aria-labelledby="incluye" className="mx-auto max-w-6xl px-4 py-16">
-      <p className="font-hand text-3xl text-clay">Qué incluye</p>
+      <p className="eyebrow">Qué incluye</p>
       <h2 id="incluye" className="mb-10 mt-1 text-4xl sm:text-5xl">Todo lo que te diría antes de salir</h2>
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {FEATURES.map(([title, text, d]) => (
           <li key={title} className="ticket reveal p-6">
-            <svg viewBox="0 0 24 24" className="size-12 text-petrol" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+            <svg viewBox="0 0 24 24" className="size-12 text-accent" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
             <h3 className="mt-4 text-xl">{title}</h3>
             <p className="mt-2 text-ink-soft">{text}</p>
           </li>
@@ -117,14 +114,14 @@ export function Features() {
 
 export function Roadmap() {
   return (
-    <section aria-labelledby="pronto" className="bg-mustard text-[#2b2118]">
+    <section aria-labelledby="pronto" className="bg-gold-wash">
       <div className="reveal mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-14 md:flex-row md:items-center md:justify-between">
         <div className="max-w-2xl">
-          <p className="stamp inline-block px-4 py-1 text-sm font-bold">Próximamente · en la hoja de ruta</p>
+          <p className="badge inline-block border-gold bg-card px-4 py-1 text-sm font-bold">Próximamente · en la hoja de ruta</p>
           <h2 id="pronto" className="mt-4 text-3xl sm:text-4xl">«Este sábado podéis salir todos»</h2>
           <p className="mt-3 text-lg">Disponibilidad del grupo y alertas, para que quedar deje de costar tres semanas de mensajes. Todavía no está hecho.</p>
         </div>
-        <p aria-hidden="true" className="font-poster text-7xl">SÁB</p>
+        <p aria-hidden="true" className="font-title text-7xl font-black text-brand">SÁB</p>
       </div>
     </section>
   );

@@ -87,13 +87,17 @@ async function zonaDesdePueblo(texto: string): Promise<{ zona: string; pueblo: s
 }
 
 const VEREDICTO: Record<Veredicto, { titulo: string; clase: string }> = {
-  ve: { titulo: "Ve: pinta buen día", clase: "bg-petrol text-on-dark" },
-  cuidado: { titulo: "Puedes ir, pero con cuidado", clase: "bg-mustard text-[#2b2118]" },
-  no_vayas: { titulo: "Yo ese día no iría", clase: "bg-tomato text-on-dark" },
+  ve: { titulo: "Ve: pinta buen día", clase: "bg-accent text-on-dark" },
+  cuidado: { titulo: "Puedes ir, pero con cuidado", clase: "bg-warning text-[#212121]" },
+  no_vayas: { titulo: "Yo ese día no iría", clase: "bg-danger text-on-dark" },
 };
 
 const horas = (min: number) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min`;
 const num = (n: number) => Math.round(n).toLocaleString("es-ES");
+
+const Micro = () => (
+  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-7 8a7 7 0 0 0 14 0M12 18v3" /></svg>
+);
 
 export function Advisor() {
   const [plan, setPlan] = useState<Plan>({});
@@ -217,23 +221,23 @@ export function Advisor() {
   const p = opciones[elegida];
 
   return (
-    <section id="asesor" aria-labelledby="asesor-titulo" className="on-dark bg-pine text-on-dark">
-      <div className="mx-auto max-w-3xl px-4 py-16">
-        <p className="font-hand text-3xl text-mustard">Tu asesor</p>
+    <section id="asesor" aria-labelledby="asesor-titulo" className="on-dark bg-house text-on-dark">
+      <div className="mx-auto max-w-3xl px-4 py-section">
+        <p className="eyebrow">Tu asesor</p>
         <h1 id="asesor-titulo" className="mt-1 text-4xl sm:text-5xl">Te pregunto y te digo dónde ir</h1>
 
-        <div className="ticket mt-8 space-y-3 p-4 text-ink sm:p-6">
+        <div className="ticket mt-8 space-y-4 p-4 text-ink sm:p-6">
           <div className="flex flex-wrap items-center gap-3">
             <p className="mr-auto font-title text-xl">Tío Pepe <span role="status" className="text-sm font-normal text-ink-soft">{llamada === "si" ? "· te escucho" : llamada === "conectando" ? "· conectando…" : ""}</span></p>
             {ASESOR_AGENT_ID && (llamada === "no"
-              ? <button type="button" className="btn bg-tomato text-on-dark" onClick={() => void hablar()}>Hablar con voz</button>
-              : <button type="button" className="btn bg-card" onClick={() => void colgar()}>Colgar</button>)}
+              ? <button type="button" className="btn btn-primary min-h-14 shadow-(--shadow-float)" onClick={() => void hablar()}><Micro />Hablar con voz</button>
+              : <button type="button" className="btn btn-outline" onClick={() => void colgar()}>Colgar</button>)}
           </div>
           <div ref={log} aria-live="polite" aria-label="Conversación" tabIndex={0} className="max-h-80 space-y-3 overflow-y-auto">
             {chat.map((m, i) => (
               <div key={i} className={m.yo ? "flex justify-end" : "flex items-start gap-2"}>
                 {!m.yo && <LogoMark className="size-9 shrink-0" />}
-                <p className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.yo ? "bg-petrol text-on-dark" : "bg-paper-2"}`}>{m.texto}</p>
+                <p className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.yo ? "bg-house text-on-dark" : "bg-mint"}`}>{m.texto}</p>
               </div>
             ))}
           </div>
@@ -242,26 +246,26 @@ export function Advisor() {
             <label htmlFor="respuesta" className="sr-only">Tu respuesta</label>
             <input id="respuesta" value={borrador} onChange={(e) => setBorrador(e.target.value)} autoComplete="off"
               placeholder={pendiente?.ejemplo ?? "Cambia lo que quieras: «mejor el domingo»"}
-              className="min-h-12 min-w-0 flex-1 rounded-full border-2 border-ink bg-paper px-4" />
-            <button type="submit" className="btn bg-mustard text-[#2b2118]" disabled={buscando || !borrador.trim()}>Enviar</button>
+              className="field min-w-0 flex-1" />
+            <button type="submit" className="btn btn-primary" disabled={buscando || !borrador.trim()}>Enviar</button>
           </form>
 
           {error && (
-            <div role="alert" className="rounded-lg border-2 border-ink bg-paper-2 p-3">
+            <div role="alert" className="rounded-field border border-danger bg-danger/5 p-3">
               <p>{error}</p>
-              <button type="button" className="btn mt-3 bg-card" onClick={() => void calcular(plan).catch(() => undefined)}>Reintentar</button>
+              <button type="button" className="btn btn-outline mt-3" onClick={() => void calcular(plan).catch(() => undefined)}>Reintentar</button>
             </div>
           )}
 
           {p && (
-            <article className="space-y-4 border-t-2 border-ink/30 pt-4">
-              {resultado?.aviso && <p className="rounded-lg border-2 border-ink bg-paper-2 p-3 font-bold">{resultado.aviso}</p>}
+            <article className="space-y-4 border-t border-line pt-4">
+              {resultado?.aviso && <p className="rounded-field bg-gold-wash p-3 font-bold">{resultado.aviso}</p>}
               <p className="font-bold">{elegida === 0 ? "Yo haría esta:" : "Otra opción:"}</p>
               <h3 className="text-2xl">{p.ruta.name}</h3>
               <p>
                 {p.ruta.province} · {p.medidas.km.toLocaleString("es-ES")} km{p.medidas.circular ? " (circular)" : " (ida y vuelta)"} · unos {num(p.medidas.desnivelM)} m de subida · {horas(p.medidas.duracionMin)} andando · acabarías hacia las {p.fin}
               </p>
-              <p className={`rounded-lg border-2 border-ink px-4 py-3 text-xl font-bold ${VEREDICTO[p.veredicto].clase}`}>{VEREDICTO[p.veredicto].titulo}</p>
+              <p className={`rounded-card px-4 py-3 text-xl font-bold ${VEREDICTO[p.veredicto].clase}`}>{VEREDICTO[p.veredicto].titulo}</p>
               {p.motivos.length > 0 && <ul className="list-disc space-y-1 pl-5">{p.motivos.map((m) => <li key={m}>{m}</li>)}</ul>}
               <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {[
@@ -270,7 +274,7 @@ export function Advisor() {
                   ["Viento", `${num(p.tiempo.viento.max_kmh)} km/h, rachas ${num(p.tiempo.viento.rachas_max_kmh)}`],
                   ["Lluvia", `${num(p.tiempo.lluvia.prob_max_pct)} %, ${p.tiempo.lluvia.mm_total.toLocaleString("es-ES")} mm`],
                 ].map(([k, v]) => (
-                  <div key={k} className="rounded-lg border-2 border-ink/30 p-2">
+                  <div key={k} className="rounded-field bg-paper p-2">
                     <dt className="text-sm text-ink-soft">{k}</dt>
                     <dd className="font-bold">{v}</dd>
                   </div>
@@ -291,7 +295,7 @@ export function Advisor() {
               {opciones.length > 1 && (
                 <div className="flex flex-wrap gap-2">
                   {opciones.map((o, i) => i !== elegida && (
-                    <button key={o.ruta.id} type="button" className="btn bg-card" onClick={() => setElegida(i)}>Ver {o.ruta.name.split(" · ")[0]}</button>
+                    <button key={o.ruta.id} type="button" className="btn btn-outline" onClick={() => setElegida(i)}>Ver {o.ruta.name.split(" · ")[0]}</button>
                   ))}
                 </div>
               )}
@@ -299,7 +303,7 @@ export function Advisor() {
           )}
 
           <p className="text-sm text-ink-soft">Si hablas con voz, lo que digas se envía a ElevenLabs, que lo procesa y puede guardar la conversación. No des datos personales. El micrófono solo se activa al pulsar «Hablar con voz».</p>
-          {chat.length > 1 && <button type="button" className="btn bg-card" onClick={empezar}>Empezar de cero</button>}
+          {chat.length > 1 && <button type="button" className="btn btn-outline" onClick={empezar}>Empezar de cero</button>}
         </div>
       </div>
     </section>

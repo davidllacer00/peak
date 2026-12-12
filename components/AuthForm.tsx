@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { supabase } from "@/lib/peak/supabase";
 
-export const field = "mt-1 block min-h-12 w-full rounded-full border-2 border-ink bg-paper px-4 font-normal";
+export const field = "field mt-1 block w-full";
 
 function explain(code: string | undefined): string {
   if (code === "invalid_credentials") return "El correo o la contraseña no coinciden.";
@@ -42,8 +42,8 @@ export function AuthForm() {
       <label className="mt-4 block font-bold">Contraseña
         <input className={field} type="password" name="password" minLength={8} autoComplete={signUp ? "new-password" : "current-password"} required />
       </label>
-      {message && <p role="alert" className="mt-4 rounded-lg border-2 border-ink bg-paper-2 p-3">{message}</p>}
-      <button type="submit" className="btn mt-5 w-full bg-tomato text-on-dark" disabled={busy}>
+      {message && <p role="alert" className="mt-4 rounded-field bg-gold-wash p-3">{message}</p>}
+      <button type="submit" className="btn btn-primary mt-5 w-full" disabled={busy}>
         {busy ? "Un momento…" : signUp ? "Registrarme" : "Entrar"}
       </button>
       <button type="button" className="mt-3 min-h-11 w-full cursor-pointer underline" onClick={() => { setSignUp(!signUp); setMessage(""); }}>

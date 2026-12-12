@@ -129,24 +129,24 @@ export function AgentPanel({ clientTools }: { clientTools?: ClientTools }) {
           <p role="status" className="text-sm text-ink-soft">{statusText}</p>
         </div>
         {status === "idle" ? (
-          <button type="button" className="btn bg-tomato text-on-dark" disabled={!ready} onClick={() => void start("voice")}>Hablar con voz</button>
+          <button type="button" className="btn btn-primary" disabled={!ready} onClick={() => void start("voice")}>Hablar con voz</button>
         ) : (
-          <button type="button" className="btn bg-card" onClick={() => void stop()}>Colgar</button>
+          <button type="button" className="btn btn-outline" onClick={() => void stop()}>Colgar</button>
         )}
       </div>
 
       {!ready && (
-        <p className="mt-4 rounded-lg border-2 border-dashed border-ink p-4">
+        <p className="mt-4 rounded-field bg-gold-wash p-4">
           Tío Pepe está en camino: estamos terminando de prepararlo. En cuanto esté, podrás hablarle o escribirle aquí mismo.
         </p>
       )}
-      {notice && <p role="alert" className="mt-4 rounded-lg border-2 border-ink bg-paper-2 p-3">{notice}</p>}
+      {notice && <p role="alert" className="mt-4 rounded-field bg-gold-wash p-3">{notice}</p>}
 
-      <ul ref={log} aria-live="polite" aria-label="Conversación" tabIndex={0} className="mt-4 h-56 space-y-3 overflow-y-auto rounded-lg border-2 border-ink/30 p-3">
+      <ul ref={log} aria-live="polite" aria-label="Conversación" tabIndex={0} className="mt-4 h-56 space-y-3 overflow-y-auto rounded-field border border-line p-3">
         {messages.length === 0 && <li className="text-ink-soft">Aquí saldrá la conversación.</li>}
         {messages.map((m) => (
           <li key={m.id} className={`flex ${m.me ? "justify-end" : ""}`}>
-            <p className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.me ? "bg-petrol text-on-dark" : "bg-paper-2"}`}>
+            <p className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.me ? "bg-house text-on-dark" : "bg-mint"}`}>
               <span className="sr-only">{m.me ? "Tú: " : "PEAK: "}</span>{m.text}
             </p>
           </li>
@@ -157,7 +157,7 @@ export function AgentPanel({ clientTools }: { clientTools?: ClientTools }) {
         {CHIPS.map((chip) => (
           <li key={chip}>
             <button type="button" disabled={!ready || status === "connecting"} onClick={() => send(chip)}
-              className="min-h-11 cursor-pointer rounded-full border-2 border-ink bg-paper px-3 py-1 text-left text-sm hover:bg-mustard hover:text-[#2b2118] disabled:cursor-not-allowed disabled:opacity-60">
+              className="min-h-11 cursor-pointer rounded-pill border border-accent bg-card px-3 py-1 text-left text-sm hover:bg-mint disabled:cursor-not-allowed disabled:opacity-60">
               {chip}
             </button>
           </li>
@@ -167,8 +167,8 @@ export function AgentPanel({ clientTools }: { clientTools?: ClientTools }) {
       <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); send(draft); }}>
         <label htmlFor="pregunta" className="sr-only">Escribe tu pregunta</label>
         <input id="pregunta" ref={input} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Escribe tu pregunta" autoComplete="off"
-          className="min-h-12 min-w-0 flex-1 rounded-full border-2 border-ink bg-paper px-4" />
-        <button type="submit" className="btn bg-mustard text-[#2b2118]" disabled={!ready || status === "connecting" || !draft.trim()}>Enviar</button>
+          className="field min-w-0 flex-1" />
+        <button type="submit" className="btn btn-primary" disabled={!ready || status === "connecting" || !draft.trim()}>Enviar</button>
       </form>
     </div>
   );

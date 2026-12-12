@@ -34,3 +34,6 @@ data/tmp/
 
 # caché local de herramientas
 .impeccable/
+
+# capturas de revisión (solo en local)
+docs/capturas/

@@ -64,8 +64,8 @@ function Trips() {
         <ul className="space-y-4">
           {trips?.map((t) => (
             <li key={t.id}>
-              <Link href={`/cuenta/viaje?id=${t.id}`} className="ticket block p-4 hover:bg-paper-2">
-                <span className="block font-poster text-3xl uppercase text-tomato">{t.destination}</span>
+              <Link href={`/cuenta/viaje?id=${t.id}`} className="ticket block p-4 hover:bg-mint">
+                <span className="block font-title text-2xl font-black uppercase text-brand">{t.destination}</span>
                 <span className="text-sm">{formatDates(t)} · {t.transport === "coche" ? "En coche" : "En transporte público"} · {t.backpack_liters} L</span>
               </Link>
             </li>
@@ -97,8 +97,8 @@ function Trips() {
               <input className={field} type="number" name="liters" min={5} max={100} defaultValue={20} required />
             </label>
           </div>
-          {error && <p role="alert" className="mt-3 font-bold text-tomato">{error}</p>}
-          <button type="submit" className="btn mt-5 bg-tomato text-on-dark" disabled={busy}>{busy ? "Preparando…" : "Guardar viaje"}</button>
+          {error && <p role="alert" className="mt-3 font-bold text-danger">{error}</p>}
+          <button type="submit" className="btn btn-primary mt-5" disabled={busy}>{busy ? "Preparando…" : "Guardar viaje"}</button>
         </form>
         <AgentPanel clientTools={tools} />
         <p className="text-sm text-ink-soft">Lo que digas o escribas a Tío Pepe se envía a ElevenLabs. No compartas datos personales.</p>

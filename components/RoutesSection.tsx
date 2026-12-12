@@ -69,16 +69,16 @@ export function RoutesSection() {
 
   const current = detail && detail.id === activeId ? detail.route : null;
   const detailFailed = detail !== null && detail.id === activeId && detail.route === null;
-  const select = "mt-1 block min-h-12 w-full rounded-full border-2 border-ink bg-card px-4 font-normal";
+  const select = "field mt-1 block w-full";
 
   return (
-    <section id="rutas" ref={sectionRef} aria-labelledby="rutas-titulo" className="bg-paper-2">
+    <section id="rutas" ref={sectionRef} aria-labelledby="rutas-titulo" className="bg-paper">
       <div className="mx-auto max-w-6xl px-4 py-16">
-        <p className="font-hand text-3xl text-clay">Rutas</p>
+        <p className="eyebrow">Rutas</p>
         <h2 id="rutas-titulo" className="mt-1 text-4xl sm:text-5xl">Elige por dónde tirar</h2>
 
         {list.status === "ok" && list.live && (
-          <p className="mt-4 inline-block rounded-lg border-2 border-[#2b2118] bg-mustard px-4 py-2 font-bold text-[#2b2118]">
+          <p className="mt-4 inline-block rounded-field border-l-4 border-gold bg-gold-wash px-4 py-2 font-bold">
             Recorridos en directo de OpenStreetMap, sin revisar por el equipo: aún no tienen dificultad, desnivel ni consejos.
           </p>
         )}
@@ -113,17 +113,17 @@ export function RoutesSection() {
             {list.status === "error" && (
               <div className="ticket p-5">
                 <p>No he podido traer las rutas. Puede ser la cobertura o el servidor.</p>
-                <button type="button" className="btn mt-4 bg-card" onClick={() => { setList({ status: "loading" }); setAttempt((a) => a + 1); }}>Reintentar</button>
+                <button type="button" className="btn btn-outline mt-4" onClick={() => { setList({ status: "loading" }); setAttempt((a) => a + 1); }}>Reintentar</button>
               </div>
             )}
             {list.status === "ok" && visible.length === 0 && <p className="ticket p-5">{list.routes.length === 0 ? "Todavía no hay rutas cargadas." : "No hay rutas con esos filtros. Afloja un poco y vuelve a mirar."}</p>}
             {list.status === "ok" && <p className="mb-3 font-bold">{visible.length} rutas</p>}
-            <ul className="max-h-[36rem] space-y-4 overflow-y-auto pb-2 pr-2">
+            <ul className="max-h-[36rem] space-y-3 overflow-y-auto p-1 pr-2">
               {visible.map((r) => (
                 <li key={r.id}>
                   <button type="button" aria-pressed={r.id === activeId} onClick={() => setSelectedId(r.id)}
-                    className={`ticket w-full cursor-pointer p-4 text-left ${r.id === activeId ? "!bg-mustard text-[#2b2118]" : ""}`}>
-                    <span className="block font-title text-xl">{r.name}</span>
+                    className={`ticket w-full cursor-pointer border-l-4 p-4 text-left ${r.id === activeId ? "border-accent !bg-mint" : "border-transparent"}`}>
+                    <span className="block font-title text-xl font-extrabold">{r.name}</span>
                     <span className="mt-1 block text-sm">{r.km.toLocaleString("es-ES")} km · {[r.elevationGain === null ? null : `+${r.elevationGain} m`, r.difficulty ? DIFFICULTY_LABEL[r.difficulty] : "Sin clasificar", r.province, r.multiDay ? "varios días" : null].filter(Boolean).join(" · ")}</span>
                   </button>
                 </li>

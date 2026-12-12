@@ -1,27 +1,38 @@
 @import "tailwindcss";
 
-/* Tokens de marca. El modo oscuro se activa con data-theme="dark" en <html> (base preparada). */
+/* Tokens del diseño (ver DESIGN.md). Color, tipografía, espaciado, radios y sombras se cambian aquí. */
 :root {
-  --paper: #f3e9d2;
-  --paper-2: #eadbb8;
-  --card: #fbf5e6;
-  --ink: #2b2118;
-  --ink-soft: #55463a;
-  --tomato: #ad3a22;
-  --mustard: #e9ac32;
-  --petrol: #1f5560;
-  --pine: #2f4a32;
-  --clay: #8a3f12;
-  --on-dark: #f8efd9;
+  --paper: #f2f0eb;      /* fondo crema */
+  --paper-2: #edebe9;    /* separador de zonas */
+  --card: #ffffff;
+  --ink: #212121;
+  --ink-soft: #595959;
+  --line: #d6d3cc;       /* bordes decorativos */
+  --line-strong: #767676;/* bordes de campos (contraste 3:1 o más) */
+  --brand: #006241;      /* títulos destacados */
+  --accent: #00754a;     /* botones y enlaces de acción */
+  --house: #1e3932;      /* bandas oscuras y pie */
+  --mint: #d4e9e2;       /* burbujas y avisos suaves */
+  --gold: #cba258;       /* solo para "Próximamente" y detalles sobre verde */
+  --gold-wash: #faf6ee;
+  --warning: #fbbc05;
+  --danger: #c82014;
+  --on-dark: #ffffff;
+  --focus: #00754a;
 }
+/* El modo oscuro se activa con data-theme="dark" en <html> (base preparada). */
 :root[data-theme="dark"] {
-  --paper: #1d1914;
-  --paper-2: #28221a;
-  --card: #2f281f;
-  --ink: #f3e9d2;
-  --ink-soft: #d3c4a6;
-  --tomato: #f08a6c;
-  --clay: #e29a68;
+  --paper: #14201c;
+  --paper-2: #1a2a25;
+  --card: #203530;
+  --ink: #f2f0eb;
+  --ink-soft: #c4d0cb;
+  --line: #3b544c;
+  --line-strong: #8aa39a;
+  --brand: #7fd1ae;
+  --mint: #2b5148;
+  --gold-wash: #2e2a1f;
+  --focus: #7fd1ae;
 }
 
 @theme inline {
@@ -30,16 +41,30 @@
   --color-card: var(--card);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
-  --color-tomato: var(--tomato);
-  --color-mustard: var(--mustard);
-  --color-petrol: var(--petrol);
-  --color-pine: var(--pine);
-  --color-clay: var(--clay);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-accent: var(--accent);
+  --color-house: var(--house);
+  --color-mint: var(--mint);
+  --color-gold: var(--gold);
+  --color-gold-wash: var(--gold-wash);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
   --color-on-dark: var(--on-dark);
-  --font-poster: var(--font-anton), Impact, sans-serif;
-  --font-title: var(--font-young), Georgia, serif;
+
+  --font-title: var(--font-nunito), system-ui, sans-serif;
   --font-body: var(--font-atkinson), system-ui, sans-serif;
-  --font-hand: var(--font-caveat), cursive;
+
+  --radius-field: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-pill: 3.125rem;
+
+  --shadow-card: 0 0 0.5px rgb(0 0 0 / .14), 0 1px 1px rgb(0 0 0 / .24);
+  --shadow-nav: 0 1px 3px rgb(0 0 0 / .1), 0 2px 2px rgb(0 0 0 / .06), 0 0 2px rgb(0 0 0 / .07);
+  --shadow-float: 0 0 6px rgb(0 0 0 / .24), 0 8px 12px rgb(0 0 0 / .14);
+
+  --spacing-section: 4rem;
 }
 
 html { scroll-behavior: smooth; }
@@ -47,25 +72,39 @@ body {
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
-  /* Grano de papel generado, sin imágenes externas */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
-h1, h2, h3 { font-family: var(--font-title); line-height: 1.15; text-wrap: balance; }
+main { flex: 1; }
+/* En la portada, el verde del asesor llega hasta el pie aunque la pantalla sea alta. */
+main:has(> #asesor) { background: var(--house); }
+h1, h2, h3, h4 { font-family: var(--font-title); font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
 section[id] { scroll-margin-top: 4.5rem; }
-:focus-visible { outline: 3px solid var(--petrol); outline-offset: 3px; }
-.on-dark :focus-visible { outline-color: var(--mustard); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.on-dark :focus-visible { outline-color: var(--on-dark); }
+/* Dentro de una tarjeta clara sobre banda oscura, el foco vuelve a ser verde. */
+.on-dark .ticket :focus-visible { outline-color: var(--focus); }
 
-.stamp { border: 2px dashed currentColor; border-radius: 999px; transform: rotate(-3deg); }
-.ticket { border: 2px solid var(--ink); border-radius: 1rem; box-shadow: 5px 5px 0 var(--ink); background: var(--card); }
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-height: 3rem; padding: .6rem 1.4rem; border: 2px solid var(--ink); border-radius: 999px;
-  font-weight: 700; box-shadow: 3px 3px 0 var(--ink); cursor: pointer;
-  transition: transform .15s, box-shadow .15s;
+@layer components {
+  /* Antetítulo pequeño sobre cada sección */
+  .eyebrow { font-family: var(--font-title); font-weight: 800; font-size: .875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  .on-dark .eyebrow { color: #d4e9e2; }
+  .badge { border: 1px solid currentColor; border-radius: var(--radius-pill); }
+  .ticket { border-radius: var(--radius-card); box-shadow: var(--shadow-card); background: var(--card); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 3rem; padding: .6rem 1.4rem; border: 1px solid var(--accent); border-radius: var(--radius-pill);
+    font-weight: 700; cursor: pointer; transition: transform .2s ease, background-color .2s ease;
+  }
+  .btn:active { transform: scale(.95); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #006241; }
+  .btn-outline { background: var(--card); color: var(--ink); }
+  .btn-outline:hover:not(:disabled) { background: var(--mint); }
+  .field { min-height: 3rem; border: 1px solid var(--line-strong); border-radius: var(--radius-field); background: var(--card); color: var(--ink); padding-inline: 1rem; font-weight: 400; }
 }
-.btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
-.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-.btn:disabled { opacity: .55; cursor: not-allowed; }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {

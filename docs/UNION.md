@@ -34,3 +34,9 @@ Copia local, sin subir a GitHub ni publicar.
 - Las medidas de las rutas están precalculadas en `data/medidas-rutas.json` (`npx tsx scripts/medir-rutas.ts`, altitudes EU-DEM vía OpenTopoData), porque pedirlas en cada consulta agotaba el límite gratuito de Open-Meteo. Montgó y Albufera no tienen rutas medibles: se ofrece la zona más cercana.
 - Tres páginas: `/` (asesor y, de momento, el chat de voz), `/que-es` (explicación) y `/rutas` (listado). Menú: Ruta para ti, ¿Qué es PEAK?, Ver todas las rutas y Mi PEAK.
 - Voz unida al asesor: la portada usa el agente `NEXT_PUBLIC_ELEVENLABS_ASESOR_ID` (cuenta de David) con la herramienta de cliente `recomendar_ruta`. El chat de demostración con el agente del equipo pasa a `/que-es`. Al desplegar hay que añadir esa variable en Vercel.
+
+## Rediseño visual (rama `design/starbucks`, 12-12-2026)
+- Referencia: `DESIGN.md` (solo lenguaje visual; sin marca, logos ni tipografías propietarias).
+- Colores, letra, radios y sombras: `app/globals.css`. Clases comunes: `btn btn-primary`, `btn btn-outline`, `ticket`, `field`, `eyebrow`, `badge`.
+- Letras libres: Nunito Sans (títulos) y Atkinson Hyperlegible (texto).
+- Para deshacerlo: volver a la rama `main`.

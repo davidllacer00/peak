@@ -22,7 +22,7 @@ export function AccountShell({ children }: { children: (user: User) => React.Rea
     <>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-soft">Dentro como <strong>{user.email}</strong></p>
-        <button type="button" className="btn bg-card" onClick={() => void supabase?.auth.signOut()}>Salir</button>
+        <button type="button" className="btn btn-outline" onClick={() => void supabase?.auth.signOut()}>Salir</button>
       </div>
       {children(user)}
     </>

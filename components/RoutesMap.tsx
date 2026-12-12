@@ -20,8 +20,8 @@ export default function RoutesMap({ route }: { route: RouteDetail | null }) {
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>' />
       {route && start && (
         <>
-          <Polyline positions={route.track} pathOptions={{ color: "#ad3a22", weight: 5 }} />
-          <CircleMarker center={start} radius={8} pathOptions={{ color: "#2b2118", fillColor: "#e9ac32", fillOpacity: 1 }}>
+          <Polyline positions={route.track} pathOptions={{ color: "#00754a", weight: 5 }} />
+          <CircleMarker center={start} radius={8} pathOptions={{ color: "#1e3932", fillColor: "#cba258", fillOpacity: 1 }}>
             <Tooltip>Inicio</Tooltip>
           </CircleMarker>
           <FitTrack track={route.track} />
