@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/peak/supabase";
+import { llegaDeRecuperacion, supabase } from "@/lib/peak/supabase";
 import { field } from "../AuthForm";
 
 /** Se llega aquí desde el enlace del correo de recuperación, que abre una sesión temporal. */
@@ -13,7 +13,12 @@ export function NuevaClave() {
 
   useEffect(() => {
     if (!supabase) return;
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSesion(Boolean(s)));
+    let recuperando = llegaDeRecuperacion;
+    const { data } = supabase.auth.onAuthStateChange((evento, s) => {
+      // Una sesión normal no basta: hay que venir del enlace del correo.
+      if (evento === "PASSWORD_RECOVERY") recuperando = true;
+      setSesion(recuperando && Boolean(s));
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -28,7 +33,7 @@ export function NuevaClave() {
   return <div className="mx-auto max-w-md px-4 py-10">
     <div className="ticket space-y-4 p-6">
       <h1 className="text-3xl">Contraseña nueva</h1>
-      {!supabase ? <p>Las cuentas no están configuradas.</p> : sesion === false ? <p>Este enlace ya no vale. Vuelve a pedir el correo desde la pantalla de entrada.</p> : !hecho && <form onSubmit={(e) => { e.preventDefault(); void guardar(new FormData(e.currentTarget)); }}>
+      {!supabase ? <p>Las cuentas no están configuradas.</p> : sesion === false ? <p>Aquí se llega desde el enlace del correo de recuperación. Si el tuyo ya no vale, pide otro desde la pantalla de entrada.</p> : !hecho && <form onSubmit={(e) => { e.preventDefault(); void guardar(new FormData(e.currentTarget)); }}>
         <label className="block font-bold">Contraseña nueva<input className={field} type="password" name="password" minLength={8} autoComplete="new-password" required /></label>
         <button type="submit" className="btn btn-primary mt-4 w-full">Guardar</button>
       </form>}

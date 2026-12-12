@@ -130,6 +130,15 @@ export function decidir(r: WeatherSummary["resumen"], cielos: string[]): { vered
   return { veredicto: dudas ? "cuidado" : "ve", motivos: r.avisos };
 }
 
+type HoraPrevista = WeatherSummary["horas"][number];
+
+/** Si a la previsión le faltan datos, nunca se dice "ve". */
+export function exigirDatos(d: { veredicto: Veredicto; motivos: string[] }, horas: HoraPrevista[]): { veredicto: Veredicto; motivos: string[] } {
+  const incompleta = !horas.length || horas.some((h) => h.temp_c === null || h.viento_kmh === null || (h.precip_mm === null && h.prob_lluvia_pct === null));
+  if (!incompleta) return d;
+  return { veredicto: d.veredicto === "ve" ? "cuidado" : d.veredicto, motivos: [...d.motivos, "A la previsión le faltan datos: compruébala en AEMET antes de salir."] };
+}
+
 type Cond = { campo: string; op: string; valor: unknown };
 type Regla = { equipo: string; nombre: string; condiciones: { todas?: Cond[]; alguna?: Cond[] }; prioridad: string; frase: string; peso: number };
 export type Pieza = { nombre: string; frase: string; prioridad: string };

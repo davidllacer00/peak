@@ -1,6 +1,7 @@
 "use client";
 
 /** Planificaciones guardadas en este navegador. */
+import { useMemo } from "react";
 import { useLocal } from "./local";
 
 export interface Plan {
@@ -14,4 +15,10 @@ export interface Plan {
   puntos: [number, number][];
 }
 const NINGUNO: Plan[] = [];
-export const usePlanes = () => useLocal<Plan[]>("peak:planes", NINGUNO);
+const valido = (p: Plan) => typeof p.id === "string" && typeof p.nombre === "string" && typeof p.rutaId === "string" && typeof p.fecha === "string" && typeof p.hora === "string" && Array.isArray(p.puntos);
+
+export function usePlanes() {
+  const [todos, fijar, listo] = useLocal<Plan[]>("peak:planes", NINGUNO);
+  const planes = useMemo(() => todos.filter(valido), [todos]);
+  return [planes, fijar, listo] as const;
+}

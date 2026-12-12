@@ -63,7 +63,7 @@ export function ParaTi({ catalogo }: { catalogo: RutaCatalogo[] }) {
     </section>
 
     <section aria-label="Atajos" className="flex flex-wrap gap-2">
-      {plan && <Link href={plan.rutaId ? `/planificar?ruta=${plan.rutaId}&fecha=${plan.fecha}&hora=${plan.hora}` : "/planificar"} className="btn btn-primary">Seguir con «{plan.nombre.slice(0, 28)}»</Link>}
+      {plan && <Link href={`/planificar?plan=${encodeURIComponent(plan.id)}`} className="btn btn-primary">Seguir con «{plan.nombre.slice(0, 28)}»</Link>}
       <Link href="/planificar" className="chip">Planificar salida</Link>
       <Link href="/rutas?favoritas=1" className="chip">Favoritas ({favoritas.length})</Link>
       <Link href="/comparar" className="chip">Comparar rutas</Link>

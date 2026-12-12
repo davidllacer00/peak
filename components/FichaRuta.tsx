@@ -106,7 +106,7 @@ export function FichaRuta({ id }: { id: string }) {
         a.download = `peak-${id}.gpx`;
         a.click();
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }}>Descargar GPX</button>
+      }}>{medida && !medida.circular ? "Descargar GPX (solo ida)" : "Descargar GPX"}</button>
     </div>}
 
     {medida && <Preparacion id={id} />}

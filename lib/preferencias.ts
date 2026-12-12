@@ -1,6 +1,7 @@
 "use client";
 
 /** Preferencias del senderista. Son reales y se guardan solo en este navegador. */
+import { useMemo } from "react";
 import type { Nivel, Transporte } from "./asesor";
 import { useLocal } from "./local";
 
@@ -37,7 +38,15 @@ export const TIPOS = ["Circulares", "Ida y vuelta", "De varios días", "Con vist
 export const OBJETIVOS = ["Desconectar", "Ponerme en forma", "Subir cumbres", "Descubrir sierras", "Ir con gente", "Hacer fotos"] as const;
 export const AVATARES = ["#006241", "#10261e", "#8a6d2f", "#4a5aa8"] as const;
 
+const vale = <T extends string>(valor: T, admitidos: readonly string[], otro: T) => admitidos.includes(valor) ? valor : otro;
+
 export function usePreferencias() {
-  const [preferencias, fijar, listo] = useLocal(CLAVE_PREFERENCIAS, SIN_PREFERENCIAS);
+  const [guardadas, fijar, listo] = useLocal(CLAVE_PREFERENCIAS, SIN_PREFERENCIAS);
+  const preferencias = useMemo((): Preferencias => ({
+    ...guardadas,
+    nivel: vale(guardadas.nivel, RITMOS.map(([v]) => v), ""),
+    transporte: vale(guardadas.transporte, ["coche", "transporte_publico"], ""),
+    unidades: vale(guardadas.unidades, ["km", "mi"], "km"),
+  }), [guardadas]);
   return { preferencias, fijar, listo, guardar: (cambios: Partial<Preferencias>) => fijar((a) => ({ ...a, ...cambios })) };
 }

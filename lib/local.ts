@@ -46,13 +46,25 @@ function suscribir(avisar: () => void) {
   };
 }
 
+const esObjeto = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** Lo guardado solo vale si tiene la misma forma que el valor inicial. */
 export function interpretar<T>(texto: string | null, inicial: T): T {
   if (texto === null) return inicial;
   try {
     const dato = JSON.parse(texto) as unknown;
-    if (Array.isArray(inicial)) return Array.isArray(dato) ? (dato as T) : inicial;
-    if (typeof inicial === "object" && inicial !== null) {
-      return typeof dato === "object" && dato !== null && !Array.isArray(dato) ? { ...inicial, ...dato } as T : inicial;
+    if (Array.isArray(inicial)) return Array.isArray(dato) ? dato.filter((x) => x !== null && x !== undefined) as T : inicial;
+    if (esObjeto(inicial)) {
+      if (!esObjeto(dato)) return inicial;
+      const limpio: Record<string, unknown> = { ...inicial };
+      for (const [clave, base] of Object.entries(inicial)) {
+        const valor = dato[clave];
+        // Las listas de los objetos iniciales son de textos.
+        if (Array.isArray(base)) { if (Array.isArray(valor)) limpio[clave] = valor.filter((x) => typeof x === "string"); }
+        else if (typeof valor === typeof base) limpio[clave] = valor;
+      }
+      // Un inicial vacío admite cualquier clave (diccionarios).
+      return (Object.keys(inicial).length ? limpio : dato) as T;
     }
     return typeof dato === typeof inicial ? (dato as T) : inicial;
   } catch {

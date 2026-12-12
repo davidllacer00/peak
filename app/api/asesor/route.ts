@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { ajuste, decidir, elegir, equipamiento, type RutaMedida } from "@/lib/asesor";
+import { ajuste, decidir, elegir, equipamiento, exigirDatos, type RutaMedida } from "@/lib/asesor";
 import { ApiError, fail, ok } from "@/lib/http";
 import { vivoRoute } from "@/lib/peak/vivo";
 import type { RouteDetail } from "@/lib/peak/types";
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
         // Se añade un 20 % de paradas.
         const duracionH = Math.max(1, Math.round((m.duracionMin * 1.2) / 30) / 2);
         const s = summarizeWeather({ forecast, horaInicio: q.hora, duracionH, altitudMaxM: m.altitudMaxM });
-        const { veredicto, motivos } = decidir(s.resumen, s.horas.map((h) => h.cielo));
+        const { veredicto, motivos } = exigirDatos(decidir(s.resumen, s.horas.map((h) => h.cielo)), s.horas);
         return {
           ruta,
           medidas: m,

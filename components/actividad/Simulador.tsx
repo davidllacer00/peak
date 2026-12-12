@@ -189,7 +189,7 @@ function Sesion({ ejemplo, modo, carga, recorrido, bloquearRuta }: {
         : fase === "pausa" ? "Navegación en pausa" : fase === "lista" ? "Todo listo para empezar" : pista}
     </div>}
     <div className={`relative isolate overflow-hidden rounded-field bg-paper-2 ${grabar ? "h-64 sm:h-88" : "h-80 sm:h-[30rem]"}`}>
-      <MapaRuta route={ruta} posicion={posicion} />
+      <MapaRuta route={ruta} posicion={posicion} etiquetaPosicion="Posición simulada" />
     </div>
     {grabar ? !(terminado || guardada) && <DatosRuta datos={datosGrabacion} /> : <DatosRuta datos={[
       { titulo: "Distancia restante", valor: distancia(recorrido.km - km, unidades), icono: "distancia" },

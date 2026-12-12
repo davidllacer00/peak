@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Pieza, Veredicto } from "@/lib/asesor";
 import { usePreferencias } from "@/lib/preferencias";
 import type { WeatherSummary } from "@/lib/weather-summary";
@@ -16,21 +16,27 @@ export function Preparacion({ id, fechaInicial = "", horaInicial = "09:00", tran
   const { preferencias } = usePreferencias();
   const [fecha, setFecha] = useState(fechaInicial);
   const [hora, setHora] = useState(horaInicial);
-  const [datos, setDatos] = useState<Datos>();
+  const [resultado, setResultado] = useState<{ consulta: string; datos: Datos }>();
   const [estado, setEstado] = useState("");
+  const turno = useRef(0);
+  const modo = transporte || preferencias.transporte || "coche";
+  const consulta = new URLSearchParams({ id, fecha: fecha || hoy(), hora, transporte: modo }).toString();
+  // Un resultado solo se enseña si sigue siendo el de lo que pone el formulario.
+  const datos = resultado?.consulta === consulta ? resultado.datos : undefined;
 
   async function mirar() {
     setEstado("Mirando el tiempo…");
-    setDatos(undefined);
-    const q = new URLSearchParams({ id, fecha: fecha || hoy(), hora, transporte: transporte || preferencias.transporte || "coche" });
+    setResultado(undefined);
+    const mio = ++turno.current;
     try {
-      const res = await fetch(`/api/preparar?${q}`);
+      const res = await fetch(`/api/preparar?${consulta}`);
       const body = await res.json() as Datos & { error?: { mensaje?: string } };
       if (!res.ok || !body.tiempo) throw new Error(body.error?.mensaje ?? "No he podido mirar el tiempo.");
-      setDatos(body);
+      if (mio !== turno.current) return;
+      setResultado({ consulta, datos: body });
       setEstado("");
     } catch (e) {
-      setEstado(e instanceof Error ? e.message : "No he podido mirar el tiempo.");
+      if (mio === turno.current) setEstado(e instanceof Error ? e.message : "No he podido mirar el tiempo.");
     }
   }
 

@@ -49,7 +49,7 @@ function RutaElegida({ id, plan, puntos, marcar }: { id: string; plan: Omit<Plan
       <PerfilSubida perfil={medida?.perfil} />
       <div className="flex flex-wrap gap-2">
         <Link className="chip" href={`/rutas/${id}`}>Ver la ficha</Link>
-        <button type="button" className="chip" onClick={() => bajar(plan.nombre || ruta.name, generarGpx(ruta))}>Exportar GPX</button>
+        <button type="button" className="chip" onClick={() => bajar(plan.nombre || ruta.name, generarGpx(ruta))}>{medida && !medida.circular ? "Exportar GPX (solo ida)" : "Exportar GPX"}</button>
         <Link className="chip" href={`/actividad/navegar?ruta=${id}`}>Navegación (demo)</Link>
       </div>
     </div>
@@ -73,6 +73,15 @@ export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
   const [importada, setImportada] = useState<GpxImportado>();
   const [aviso, setAviso] = useState("");
   const [conSesion, setConSesion] = useState(false);
+  const [guardandoViaje, setGuardandoViaje] = useState(false);
+  const pedido = params.get("plan");
+  const [cargado, setCargado] = useState<string>();
+  // Al venir de "Seguir con…" se abre el plan guardado, no un borrador nuevo.
+  const delEnlace = listo && pedido !== cargado ? planes.find((p) => p.id === pedido) : undefined;
+  if (delEnlace) {
+    setCargado(delEnlace.id); setEditando(delEnlace.id); setRutaId(delEnlace.rutaId); setNombre(delEnlace.nombre); setFecha(delEnlace.fecha);
+    setHora(delEnlace.hora); setTransporte(delEnlace.transporte); setNota(delEnlace.nota); setPuntos(delEnlace.puntos);
+  }
   const elegida = catalogo.find((r) => r.id === rutaId);
   const modo = transporte || preferencias.transporte || "coche";
   const titulo = nombre.trim() || elegida?.nombre.split(" · ")[0] || "Mi salida";
@@ -97,10 +106,13 @@ export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
   }
 
   async function comoViaje() {
-    if (!elegida) return;
+    if (!elegida || guardandoViaje) return;
+    setGuardandoViaje(true);
     setAviso("Guardando el viaje…");
+    let creado = false;
     try {
       const id = await createTrip({ destination: elegida.zona.slice(0, 80), start: fecha || null, end: fecha || null, transport: modo, liters: 20 });
+      creado = true;
       const { error } = await db().from("trip_items").insert([
         { trip_id: id, kind: "ruta", title: elegida.nombre.slice(0, 200) },
         ...(nota.trim() ? [{ trip_id: id, kind: "nota", title: nota.trim().slice(0, 200) }] : []),
@@ -108,7 +120,9 @@ export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
       if (error) throw error;
       setAviso("Viaje guardado en tu cuenta. Lo tienes en Mi PEAK.");
     } catch {
-      setAviso("No he podido guardar el viaje en tu cuenta. Revisa la conexión.");
+      setAviso(creado ? "El viaje se ha creado, pero no he podido añadirle la ruta o la nota. Míralo en Mi PEAK antes de volver a guardar." : "No he podido guardar el viaje en tu cuenta. Revisa la conexión.");
+    } finally {
+      setGuardandoViaje(false);
     }
   }
 
@@ -156,13 +170,13 @@ export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
         <label className="block font-bold">Nota<input className={field} value={nota} maxLength={200} placeholder="Quedamos en el parking…" onChange={(e) => setNota(e.target.value)} /></label>
         {elegida && <div>
           <p className="font-bold">Puntos intermedios</p>
-          <p className="text-sm text-ink-soft">Toca el mapa para marcar salida del bus, fuente, almuerzo… Son marcas sueltas: no las unimos con líneas porque no sabemos si hay camino.</p>
+          <p className="text-sm text-ink-soft">Toca el mapa para marcar salida del bus, fuente, almuerzo… (con teclado: mueve el mapa con las flechas y pulsa Intro). Son marcas sueltas: no las unimos con líneas porque no sabemos si hay camino.</p>
           {puntos.length > 0 && <ol className="mt-2 flex flex-wrap gap-2">{puntos.map((_, i) => <li key={i}>
             <button type="button" className="chip text-sm" onClick={() => setPuntos(puntos.filter((__, j) => j !== i))}>Quitar punto {i + 1}</button></li>)}</ol>}
         </div>}
         <div className="flex flex-wrap gap-2">
           <button type="submit" className="btn btn-primary" disabled={!rutaId}>{editando ? "Guardar cambios" : "Guardar planificación"}</button>
-          {conSesion && <button type="button" className="btn btn-outline" disabled={!elegida} onClick={() => void comoViaje()}>Guardar como viaje en mi cuenta</button>}
+          {conSesion && <button type="button" className="btn btn-outline" disabled={!elegida || guardandoViaje} onClick={() => void comoViaje()}>Guardar como viaje en mi cuenta</button>}
         </div>
         <p role="status">{aviso}</p>
       </form>
@@ -187,7 +201,7 @@ export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
           { titulo: "Subida (aprox.)", valor: importada.subidaM === undefined ? "No disponible" : `+${importada.subidaM} m`, icono: "subida" },
           { titulo: "Bajada (aprox.)", valor: importada.bajadaM === undefined ? "No disponible" : `−${importada.bajadaM} m`, icono: "subida" },
         ]} />
-        <p className="text-sm text-ink-soft">El fichero se lee en tu navegador y no se envía a ningún sitio. No se guarda con la planificación.</p>
+        <p className="text-sm text-ink-soft">El fichero se lee en tu navegador y no se sube a ningún sitio (para pintar el mapa sí se piden a OpenStreetMap las imágenes de esa zona). No se guarda con la planificación.</p>
       </div> : rutaId ? <RutaElegida key={rutaId} id={rutaId} plan={borrador} puntos={puntos} marcar={(p) => setPuntos((t) => t.length >= 20 ? t : [...t, p])} />
         : <p className="ticket p-5">Elige una ruta de partida o importa un GPX y la ves aquí en el mapa.</p>}
     </div>

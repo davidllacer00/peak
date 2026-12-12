@@ -50,7 +50,7 @@ export function Ajustes() {
       <div className="flex flex-wrap gap-2"><Link href="/actividad/descargas" className="chip">Descargas (demo)</Link><Link href="/demo" className="chip">Modo demostración</Link></div>
     </Bloque>
     <Bloque titulo="Privacidad">
-      <p>Preferencias, favoritas, planificaciones y demos se guardan solo en este navegador. Tu correo y tus viajes, en Supabase. Lo que digas por voz se envía a ElevenLabs.</p>
+      <p>Preferencias, favoritas, planificaciones y demos se guardan solo en este navegador. Tu correo y tus viajes, en Supabase. Lo que digas o escribas a Tío Pepe en el chat o por voz se envía a ElevenLabs.</p>
       <button type="button" className="btn btn-outline" onClick={() => {
         if (!window.confirm("¿Borrar de este navegador tus preferencias, favoritas, planificaciones y demos? Tu cuenta y tus viajes no se tocan.")) return;
         borrarLocal("peak:preferencias"); borrarLocal("peak:favoritas"); borrarLocal("peak:planes"); reiniciarDemos();

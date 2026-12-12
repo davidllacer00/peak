@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { leerGpx } from "./gpx-importar";
+import { interpretar } from "./local";
 import { recomendar, type RutaCatalogo } from "./para-ti";
 
 test("leerGpx saca puntos, distancia y desnivel", () => {
@@ -26,4 +27,23 @@ test("recomendar: sin preferencias es general; con preferencias prioriza zona y 
   const mia = recomendar(rutas, { nivel: "tranquilo", zonas: ["Serra Calderona"], tipos: [] });
   assert.equal(mia.personal, true);
   assert.equal(mia.lista[0]!.ruta.zona, "Serra Calderona");
+});
+
+test("leerGpx descarta coordenadas vacías y no cuenta desnivel entre tramos separados", () => {
+  const seg = (lat: string, ele: number) => `<trkseg><trkpt lat="${lat}" lon="0"><ele>${ele}</ele></trkpt><trkpt lat="${lat}1" lon="0"><ele>${ele}</ele></trkpt></trkseg>`;
+  const r = leerGpx(`<gpx><trk>${seg("39.0", 100)}${seg("39.5", 900)}<trkseg><trkpt lat=" " lon="0"/><trkpt lat="" lon="1"/></trkseg></trk></gpx>`);
+  assert.equal(r.track.length, 2);
+  assert.equal(r.subidaM, 0);
+});
+
+test("leerGpx aguanta un fichero roto sin colgarse", () => {
+  const inicio = performance.now();
+  assert.throws(() => leerGpx("<trkseg><trkpt ".repeat(100_000)));
+  assert.ok(performance.now() - inicio < 2000);
+});
+
+test("interpretar descarta tipos que no casan y huecos en listas", () => {
+  assert.deepEqual(interpretar('{"zonas":null,"nombre":3,"ok":true}', { zonas: [] as string[], nombre: "", ok: false }), { zonas: [], nombre: "", ok: true });
+  assert.deepEqual(interpretar('{"zonas":[null,"a",4]}', { zonas: [] as string[] }), { zonas: ["a"] });
+  assert.deepEqual(interpretar("[null,{\"a\":1}]", [] as object[]), [{ a: 1 }]);
 });

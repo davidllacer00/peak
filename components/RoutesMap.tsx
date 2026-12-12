@@ -14,13 +14,19 @@ function FitTrack({ track }: { track: [number, number][][] }) {
 }
 
 function Pulsar({ alPulsar }: { alPulsar: (p: [number, number]) => void }) {
-  useMapEvents({ click: (e) => alPulsar([e.latlng.lat, e.latlng.lng]) });
+  const map = useMapEvents({
+    click: (e) => alPulsar([e.latlng.lat, e.latlng.lng]),
+    keydown: (e) => {
+      if (e.originalEvent.key === "Enter" && e.originalEvent.target === map.getContainer()) alPulsar([map.getCenter().lat, map.getCenter().lng]);
+    },
+  });
   return null;
 }
 
-export default function RoutesMap({ route, posicion, marcas, puntos, alElegir, alPulsar }: {
+export default function RoutesMap({ route, posicion, etiquetaPosicion = "Tu posición", marcas, puntos, alElegir, alPulsar }: {
   route: RouteDetail | null;
   posicion?: [number, number];
+  etiquetaPosicion?: string;
   /** Puntos sueltos que marca la persona, numerados y sin unir. */
   marcas?: [number, number][];
   /** Salidas de otras rutas, para elegirlas desde el mapa. */
@@ -49,7 +55,7 @@ export default function RoutesMap({ route, posicion, marcas, puntos, alElegir, a
         </>
       )}
       {posicion && <CircleMarker center={posicion} radius={9} pathOptions={{ color: "#1e3932", fillColor: "#ffffff", fillOpacity: 1, weight: 4 }}>
-        <Tooltip>Tu posición</Tooltip>
+        <Tooltip>{etiquetaPosicion}</Tooltip>
       </CircleMarker>}
     </MapContainer>
   );

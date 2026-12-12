@@ -6,26 +6,16 @@
 - Navegación en 5 áreas: Para ti `/` · Explorar `/rutas` · Actividad `/actividad` · Comunidad `/comunidad` · Mi PEAK `/cuenta`. Las direcciones anteriores se mantienen.
 - Demos bajo el prefijo `peak:demo:`; se reinician desde `/demo`. Nunca escriben en Supabase.
 
-## Módulos (tipo → estado)
-| Módulo | Tipo | Ruta | Estado |
-|---|---|---|---|
-| M01 Onboarding | REAL | /bienvenida | pendiente |
-| M02 Acceso | EXISTING | /cuenta | pendiente (recuperar contraseña) |
-| M03 Para ti | REAL | / | pendiente |
-| M04 Fichas | REAL/HYBRID | /rutas/[id] | pendiente |
-| M05 Mapas | REAL | /rutas | pendiente (cerca de mí) |
-| M06 Navegación | DEMO | /actividad/navegar | pendiente |
-| M07 Seguimiento | DEMO (+ GPS real existente en /rutas/[id]/seguir) | /actividad/grabar | pendiente |
-| M08 Planificador | HYBRID | /planificar | pendiente |
-| M09 Tío Pepe | EXISTING/REAL | / | pendiente (contexto de ruta, perfil) |
-| M10 Guardados | REAL | /rutas?favoritas=1 | pendiente |
-| M11 Offline | DEMO | /actividad/descargas | pendiente |
-| M12 Estadísticas | DEMO | /actividad | pendiente |
-| M13 Logros | DEMO | /logros | pendiente |
-| M14 Comunidad | DEMO | /comunidad | pendiente |
-| M15 Mensajes | DEMO | /comunidad/mensajes, /comunidad/grupos | pendiente |
-| M16 Perfil | REAL/HYBRID | /perfil | pendiente |
-| M17 Ajustes | REAL/HYBRID | /ajustes, /demo | pendiente |
+## Estado
+Todos los módulos M01–M17 están implementados y navegables. El detalle por función está en `FUNCTIONALITIES.md`.
 
 ## Hecho
-- Auditoría, línea base de rendimiento (`perf-base`), rama creada.
+- Auditoría, línea base de rendimiento, rama `producto/mvp`.
+- Base común, cinco áreas, lo real (M01–M05, M08–M10, M16, M17) y las demos (M06, M07, M11–M15).
+- Revisión visual y de interacciones en navegador; 10 anchuras.
+- Documentos: FUNCTIONALITIES, DEMO, ROADMAP, DESIGN.
+
+## Pendiente
+- Correcciones de la revisión independiente, rendimiento final y comparativa.
+- Sin probar: correo de recuperación real, GPS andando, voz con micrófono, registro real, móvil físico.
+- No se ha subido, fusionado ni publicado nada.
