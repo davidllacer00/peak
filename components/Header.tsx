@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AVATARES, usePreferencias } from "@/lib/preferencias";
+import { Avatar } from "./ui/Avatar";
 import { Suspense } from "react";
 import { Logo } from "./Logo";
 import { Icono, type NombreIcono } from "./iconos";
@@ -15,6 +17,7 @@ const AREAS: { href: string; texto: string; icono: NombreIcono; rutas: string[] 
 ];
 /** Accesos directos que solo caben en la barra lateral de escritorio. */
 const ATAJOS: { href: string; texto: string; icono: NombreIcono }[] = [
+  { href: "/actividad/descargas", texto: "Descargas", icono: "descarga" },
   { href: "/rutas?favoritas=1", texto: "Favoritas", icono: "corazon" },
   { href: "/que-es", texto: "¿Qué es PEAK?", icono: "info" },
 ];
@@ -32,7 +35,18 @@ function Menu({ ruta }: { ruta?: string }) {
     <nav aria-label="Atajos" className="app-atajos">
       {ATAJOS.map((a) => <Link key={a.href} href={a.href} prefetch={false} className="app-nav-link"><Icono nombre={a.icono} /><span>{a.texto}</span></Link>)}
     </nav>
+    <YoEnElMenu />
   </>;
+}
+
+/** Tu avatar al pie de la barra lateral, como en las capturas. */
+function YoEnElMenu() {
+  const { preferencias } = usePreferencias();
+  const nombre = preferencias.nombre.trim();
+  return <Link href="/perfil" prefetch={false} className="app-yo">
+    <Avatar nombre={nombre || "PEAK"} color={AVATARES[preferencias.avatar] ?? AVATARES[0]} className="size-9 text-xs" />
+    <span className="truncate">{nombre || "Tu perfil"}</span>
+  </Link>;
 }
 
 function MenuActual() {

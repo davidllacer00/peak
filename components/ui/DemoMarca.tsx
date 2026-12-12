@@ -6,10 +6,10 @@ import { useLocal } from "@/lib/local";
 
 /** Marca discreta y clara de "esto es una demo". */
 export function DemoMarca({ children = "Demostración con datos de ejemplo" }: { children?: React.ReactNode }) {
-  return <p className="inline-flex flex-wrap items-center gap-x-2 rounded-2xl border border-gold/50 bg-gold-wash px-3 py-1 text-sm text-ink">
-    <strong className="rounded-pill bg-ink px-2 py-0.5 text-xs font-bold tracking-wide text-white">DEMO</strong>
+  return <p className="inline-flex flex-wrap items-center gap-x-1.5 text-xs text-ink-soft">
+    <strong className="rounded-pill border border-gold/60 bg-gold-wash px-2 py-0.5 font-bold tracking-wide text-ink">DEMO</strong>
     <span>{children}</span>
-    <Link href="/demo" className="-my-2 inline-flex min-h-11 items-center underline">Qué es esto</Link>
+    <Link href="/demo" className="-my-3 inline-flex min-h-11 items-center underline">Qué es esto</Link>
   </p>;
 }
 
