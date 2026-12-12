@@ -62,8 +62,7 @@ export function Header() {
       <div className="app-marca">
         <Link href="/" className="inline-flex min-h-11 items-center" aria-label="PEAK, ir al inicio"><Logo /></Link>
         <div className="app-acciones">
-          <Link href="/comunidad#publicar" prefetch={false} className="icon-btn" aria-label="Publicar una ruta"
-            onClick={() => window.setTimeout(() => document.getElementById("publicacion")?.focus(), 300)}><Icono nombre="mas" /></Link>
+          <Link href="/publicar" prefetch={false} className="icon-btn" aria-label="Publicar una ruta"><Icono nombre="mas" /></Link>
           <Link href="/mensajes" prefetch={false} className="icon-btn" aria-label="Mensajes"><Icono nombre="mensaje" /></Link>
         </div>
       </div>

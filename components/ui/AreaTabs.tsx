@@ -11,6 +11,7 @@ export const AREAS = {
   comunidad: [["/comunidad", "Novedades"], ["/comunidad/senderistas", "Senderistas"], ["/comunidad/grupos", "Grupos"]],
   // Mensajes va por libre: se abre desde la cabecera, sin pestañas.
   mensajes: [],
+  publicar: [],
   mipeak: [["/perfil", "Perfil"], ["/logros", "Logros"], ["/ajustes", "Ajustes"]],
 } as const;
 export type Area = keyof typeof AREAS;
