@@ -8,9 +8,10 @@ import { getRoute } from "@/lib/peak/api";
 import { DIFFICULTY_LABEL, type RouteDetail, type RouteSummary } from "@/lib/peak/types";
 import { usePreferencias } from "@/lib/preferencias";
 import { distancia } from "@/lib/unidades";
-import { Topo } from "./art";
 import { Favorita } from "./Favorita";
 import { useFotos } from "./FotosZona";
+import type { RutaCatalogo } from "@/lib/para-ti";
+import { Foto } from "./ui/Foto";
 import { Icono } from "./iconos";
 import { TrackShape } from "./TrackShape";
 
@@ -21,7 +22,7 @@ function soloIda({ track, circular }: RouteDetail) {
   return linea !== null && !isCircular(linea, totalDistance(linea));
 }
 
-export function RouteCard({ ruta, activa, seleccionar, aKm }: { ruta: RouteSummary; activa?: boolean; seleccionar?: () => void; /** Distancia en línea recta hasta la salida. */ aKm?: number }) {
+export function RouteCard({ ruta, activa, seleccionar, aKm, medida }: { /** Cifras medidas por PEAK, si las hay: mandan sobre el recorrido en directo. */ medida?: RutaCatalogo; ruta: RouteSummary; activa?: boolean; seleccionar?: () => void; /** Distancia en línea recta hasta la salida. */ aKm?: number }) {
   const { preferencias: { unidades } } = usePreferencias();
   const ref = useRef<HTMLElement>(null);
   const [detalle, setDetalle] = useState<RouteDetail>();
@@ -46,7 +47,7 @@ export function RouteCard({ ruta, activa, seleccionar, aKm }: { ruta: RouteSumma
   return <article ref={ref} className="lift flex h-full min-w-0 flex-col overflow-hidden rounded-card bg-card/55 shadow-card">
     <div className="relative grid h-64 shrink-0 place-items-center overflow-hidden rounded-card bg-house text-mint">
       {foto ? <Image src={foto.url} alt="Paisaje de la zona" fill unoptimized referrerPolicy="no-referrer" className="object-cover" onError={() => setRota(true)} />
-        : <Topo className="absolute inset-0 size-full opacity-60" />}
+        : <Foto zona={ruta.province ?? undefined} mini credito className="!absolute inset-0 size-full" />}
       {foto && <a href={foto.archivo} className="absolute inset-x-0 bottom-12 flex min-h-11 items-center bg-black/70 px-3 py-1 text-xs leading-snug text-white underline [overflow-wrap:anywhere]">Foto de la zona: {foto.autor} · {foto.licencia}</a>}
       <div className="absolute inset-x-3 top-3 flex justify-between gap-2">
         <Favorita id={ruta.id} nombre={ruta.name} />
@@ -58,7 +59,7 @@ export function RouteCard({ ruta, activa, seleccionar, aKm }: { ruta: RouteSumma
         <h3 className="text-lg [overflow-wrap:anywhere]"><Link href={`/rutas/${ruta.id}`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{ruta.name}</Link></h3>
         {ruta.province && <p className="text-sm text-ink-soft">{ruta.province}</p>}
         <ul className="mt-2 flex flex-wrap gap-1 text-xs font-bold">
-          {[aKm !== undefined && `A ${distancia(aKm, unidades)} de ti`, Number.isFinite(datos.km) && `${distancia(datos.km, unidades)}${detalle?.id === ruta.id && soloIda(detalle) ? " (solo ida)" : ""}`, datos.elevationGain !== null && `+${datos.elevationGain} m`,
+          {[aKm !== undefined && `A ${distancia(aKm, unidades)} de ti`, Number.isFinite(datos.km) && `${distancia(medida?.km ?? datos.km, unidades)}${!medida && detalle?.id === ruta.id && soloIda(detalle) ? " (solo ida)" : ""}`, (medida?.desnivelM ?? datos.elevationGain) !== null && `+${medida?.desnivelM ?? datos.elevationGain} m`,
             datos.difficulty && DIFFICULTY_LABEL[datos.difficulty], ruta.multiDay && "varios días"].filter(Boolean).map((dato) =>
             <li key={String(dato)} className="rounded-pill bg-mint px-2 py-1">{dato}</li>)}
         </ul>
