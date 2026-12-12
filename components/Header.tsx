@@ -27,7 +27,7 @@ const dentro = (ruta: string, base: string) => base === "/" ? ruta === "/" : rut
 function Menu({ ruta }: { ruta?: string }) {
   return <>
     <nav aria-label="Principal" className="app-nav">
-      {AREAS.map((a) => <Link key={a.href} href={a.href} prefetch={false} aria-current={ruta && a.rutas.some((base) => dentro(ruta, base)) ? "page" : undefined} className={`app-nav-link${a.href === "/cuenta" ? " app-nav-yo" : ""}`}>
+      {AREAS.map((a) => <Link key={a.href} href={a.href} prefetch={false} aria-current={ruta && ruta !== "/actividad/descargas" && a.rutas.some((base) => dentro(ruta, base)) ? "page" : undefined} className={`app-nav-link${a.href === "/cuenta" ? " app-nav-yo" : ""}`}>
         <span className="md:hidden lg:inline-flex"><Icono nombre={a.icono} /></span>
         <span className="max-md:sr-only">{a.texto}</span>
       </Link>)}
@@ -56,7 +56,14 @@ function MenuActual() {
 export function Header() {
   return <header className="app-header sticky top-0 z-[1100]">
     <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2">
-      <Link href="/" className="inline-flex min-h-11 items-center" aria-label="PEAK, ir al inicio"><Logo /></Link>
+      <div className="app-marca">
+        <Link href="/" className="inline-flex min-h-11 items-center" aria-label="PEAK, ir al inicio"><Logo /></Link>
+        <div className="app-acciones">
+          <Link href="/comunidad#publicar" prefetch={false} className="icon-btn" aria-label="Publicar una ruta"
+            onClick={() => window.setTimeout(() => document.getElementById("publicacion")?.focus(), 300)}><Icono nombre="mas" /></Link>
+          <Link href="/mensajes" prefetch={false} className="icon-btn" aria-label="Mensajes"><Icono nombre="mensaje" /></Link>
+        </div>
+      </div>
       <Suspense fallback={<Menu />}><MenuActual /></Suspense>
     </div>
   </header>;

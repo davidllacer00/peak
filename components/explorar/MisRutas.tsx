@@ -85,6 +85,6 @@ export function MisRutas({ catalogo }: { catalogo: RutaCatalogo[] }) {
       {planes.length > 0 && <p className="text-sm text-ink-soft">Las salidas guardadas se quedan en este navegador.</p>}
     </div>}
 
-    {apartado === "completadas" && <p className="ticket p-5">Aún no hay rutas completadas: PEAK todavía no guarda tus salidas reales. En <Link className="underline" href="/actividad">Actividad</Link> puedes ver cómo quedará, con datos de ejemplo (demo).</p>}
+    {apartado === "completadas" && <p className="ticket p-5">Aún no hay rutas completadas: PEAK todavía no guarda tus salidas reales. En <Link className="underline" href="/perfil#actividad">tu perfil</Link> puedes ver cómo quedará, con datos de ejemplo (demo).</p>}
   </div>;
 }

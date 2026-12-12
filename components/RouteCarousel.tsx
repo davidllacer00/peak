@@ -54,17 +54,3 @@ export function TarjetaRuta({ ruta, motivo, fotoDeZona = true, inerte = false }:
     </div>
   </article>;
 }
-
-export function RouteCarousel({ catalogo }: { catalogo: RutaCatalogo[] }) {
-  return <section aria-labelledby="abrir-boca">
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="abrir-boca" className="text-3xl">Para ir abriendo boca</h2>
-        <Link href="/rutas" className="chip">Ver todas</Link>
-      </div>
-      <ul className="flex snap-x snap-mandatory gap-4 overflow-x-auto p-1 pb-4">
-        {catalogo.map((ruta) => <li key={ruta.id} className="w-[min(18rem,85%)] shrink-0 snap-start"><TarjetaRuta ruta={ruta} /></li>)}
-      </ul>
-    </div>
-  </section>;
-}

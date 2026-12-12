@@ -14,7 +14,7 @@ import { Buscador, EnlaceRuta } from "./Controles";
 const CONVERSACIONES_LEIDAS: string[] = [];
 const CONVERSACIONES_NUEVAS: string[] = [];
 const SIN_MENSAJES: Mensaje[] = [];
-const BANDEJA = "/comunidad/mensajes";
+const BANDEJA = "/mensajes";
 const enlaceChat = (id: string) => `${BANDEJA}?c=${encodeURIComponent(id)}`;
 const hora = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
 

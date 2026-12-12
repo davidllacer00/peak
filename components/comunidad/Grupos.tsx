@@ -41,7 +41,7 @@ export function Grupos() {
                   aria-label={unido ? `Salir del grupo ${grupo.nombre}` : `Unirme a ${grupo.nombre}`} onClick={() => fijarGrupos((actual) => alternar(actual, grupo.id))}>
                   {unido ? "Salir del grupo" : "Unirme"}
                 </button>
-                <Link className="chip gap-2 text-sm" href={`/comunidad/mensajes?c=${grupo.id}`}>
+                <Link className="chip gap-2 text-sm" href={`/mensajes?c=${grupo.id}`}>
                   <Icono nombre="mensaje" /> Abrir chat
                 </Link>
               </div>
