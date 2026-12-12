@@ -40,13 +40,14 @@ export function ParaTi({ catalogo }: { catalogo: RutaCatalogo[] }) {
       <div>
         <h2 id="para-ti" className="text-3xl">{personal ? `Para ti${preferencias.nombre.trim() ? `, ${preferencias.nombre.trim()}` : ""}` : "Para empezar"}</h2>
         <p className="text-ink-soft">{personal ? "Según lo que me has contado. Calculado aquí, con reglas sencillas." : "Recomendaciones generales: una ruta asequible de varias sierras."}</p>
+        {personal && <Link prefetch={false} href="/perfil" className="inline-flex min-h-11 items-center text-sm font-bold text-brand underline underline-offset-4">Cambiar mis gustos</Link>}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         {primera && <Link prefetch={false} href={`/rutas/${primera.ruta.id}`} className="lift relative isolate flex min-h-64 min-w-0 flex-col justify-end overflow-hidden rounded-panel bg-house p-6 text-on-dark shadow-card">
           <Topo className="absolute inset-0 -z-10 size-full opacity-40" />
           <span className="text-sm font-bold text-mint">{primera.ruta.zona}</span>
           <span className="mt-1 text-3xl font-extrabold tracking-tight [overflow-wrap:anywhere]">{primera.ruta.nombre}</span>
-          <span className="mt-2">{distancia(primera.ruta.km, preferencias.unidades)} · +{primera.ruta.desnivelM} m · {Math.floor(primera.ruta.duracionMin / 60)} h {primera.ruta.duracionMin % 60} min</span>
+          <span className="mt-2">{distancia(primera.ruta.km, preferencias.unidades)} · +{primera.ruta.desnivelM} m · {Math.floor(primera.ruta.duracionMin / 60)} h {String(primera.ruta.duracionMin % 60).padStart(2, "0")} min</span>
           <span className="mt-3 flex flex-wrap gap-2">{primera.motivos.map((m) => <span key={m} className="rounded-pill bg-white/15 px-3 py-1 text-sm">{m}</span>)}</span>
         </Link>}
         <ul className="min-w-0 space-y-3">{resto.map(({ ruta, motivos }) => <li key={ruta.id}>

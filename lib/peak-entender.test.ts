@@ -17,6 +17,9 @@ test("me da igual solo contesta lo preguntado", () => {
 
 test("días y horas", () => {
   assert.equal(entender("el domingo", "fecha", HOY).fecha, "2026-12-13");
+  assert.equal(entender("el sábado", "fecha", HOY).fecha, "2026-12-12");
+  assert.equal(entender("el sábado que viene", "fecha", HOY).fecha, "2026-12-19");
+  assert.equal(entender("el próximo finde", "fecha", HOY).fecha, "2026-12-19");
   assert.equal(entender("el 20", "fecha", HOY).fecha, "2026-12-20");
   assert.equal(entender("3 de enero", "fecha", HOY).fecha, "2027-01-03");
   assert.equal(entender("a las 9 y media", "hora", HOY).hora, "09:30");
