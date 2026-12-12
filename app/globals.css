@@ -246,6 +246,10 @@ body:has(.pantalla-completa) main { max-width: none; margin: 0; padding: 0; }
   }
   .app-nav-link { @apply min-h-13 flex-col gap-0.5 px-0.5 text-xs; }
   .app-nav-link svg { width: 1.5rem; height: 1.5rem; }
+  /* El inicio empieza directamente por tu avatar, como en la captura: sin la barra del logo. */
+  body:has(#asesor) .app-header { border: 0; }
+  body:has(#asesor) .app-header::before, body:has(#asesor) .app-header > div > a { display: none; }
+  body:has(#asesor) .app-header > div { padding-block: 0; }
 }
 
 @media (width >= 64rem) {
