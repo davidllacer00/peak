@@ -5,15 +5,11 @@
 import medidas from "../data/medidas-rutas.json";
 import reglas from "../data/reglas-equipamiento.json";
 import { cumulativeDistances, elevationGain, isCircular, mideDurationMin, movingAverage, totalDistance, type LatLon } from "./geo";
+import { NIVELES, type Nivel } from "./niveles";
 import { ZONAS } from "./peak/entender";
 import type { WeatherSummary } from "./weather-summary";
 
-export const NIVELES = {
-  tranquilo: { minKm: 3, maxKm: 10, maxDesnivel: 400 },
-  normal: { minKm: 8, maxKm: 16, maxDesnivel: 800 },
-  fuerte: { minKm: 12, maxKm: 28, maxDesnivel: 1600 },
-} as const;
-export type Nivel = keyof typeof NIVELES;
+export { NIVELES, type Nivel };
 export type Transporte = "coche" | "transporte_publico";
 
 export interface Medidas {

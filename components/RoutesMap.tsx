@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap } from "react-leaflet";
+import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { RouteDetail } from "@/lib/peak/types";
 
@@ -13,14 +13,32 @@ function FitTrack({ track }: { track: [number, number][][] }) {
   return null;
 }
 
-export default function RoutesMap({ route, posicion }: {
+function Pulsar({ alPulsar }: { alPulsar: (p: [number, number]) => void }) {
+  useMapEvents({ click: (e) => alPulsar([e.latlng.lat, e.latlng.lng]) });
+  return null;
+}
+
+export default function RoutesMap({ route, posicion, marcas, puntos, alElegir, alPulsar }: {
   route: RouteDetail | null;
   posicion?: [number, number];
+  /** Puntos sueltos que marca la persona, numerados y sin unir. */
+  marcas?: [number, number][];
+  /** Salidas de otras rutas, para elegirlas desde el mapa. */
+  puntos?: { id: string; nombre: string; posicion: [number, number] }[];
+  alElegir?: (id: string) => void;
+  alPulsar?: (p: [number, number]) => void;
 }) {
   const start = route?.track[0]?.[0];
   return (
     <MapContainer center={[39.5, -0.5]} zoom={8} scrollWheelZoom={false} className="h-full w-full">
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>' />
+      {alPulsar && <Pulsar alPulsar={alPulsar} />}
+      {puntos?.map((p) => <CircleMarker key={p.id} center={p.posicion} radius={7} pathOptions={{ color: "#10261e", fillColor: "#ffffff", fillOpacity: 1, weight: 3 }} eventHandlers={{ click: () => alElegir?.(p.id) }}>
+        <Tooltip>{p.nombre}</Tooltip>
+      </CircleMarker>)}
+      {marcas?.map((p, i) => <CircleMarker key={`${p[0]},${p[1]},${i}`} center={p} radius={10} pathOptions={{ color: "#10261e", fillColor: "#d3ccff", fillOpacity: 1, weight: 2 }}>
+        <Tooltip permanent direction="top">{i + 1}</Tooltip>
+      </CircleMarker>)}
       {route && start && (
         <>
           <Polyline positions={route.track} pathOptions={{ color: "#00754a", weight: 5 }} />

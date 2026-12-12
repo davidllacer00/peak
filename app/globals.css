@@ -200,6 +200,21 @@ h1 { font-weight: 800; letter-spacing: -.032em; }
 
 @keyframes dibujar-recorrido { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
+/* Ajustes elegidos por la persona */
+:root[data-solido] { --glass: #fff; --glass-strong: #fff; --iris: #fff; --blur: 0px; }
+:root[data-solido] .velo { background: #fff; }
+:root[data-quieto] { scroll-behavior: auto; }
+:root[data-quieto] *, :root[data-quieto] *::before, :root[data-quieto] *::after { transition: none !important; animation: none !important; }
+
+@layer components {
+  .interruptor { appearance: none; width: 3.25rem; height: 2rem; flex: none; border-radius: 2rem; background: var(--line-strong); position: relative; cursor: pointer; transition: background-color var(--dur); }
+  .interruptor::after { content: ""; position: absolute; top: .25rem; left: .25rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #fff; transition: transform var(--dur) var(--ease); }
+  .interruptor:checked { background: var(--accent); }
+  .interruptor:checked::after { transform: translateX(1.25rem); }
+}
+
+.app-atajos { display: none; }
+
 @media (width < 48rem) {
   html { scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
   body { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
@@ -236,6 +251,7 @@ h1 { font-weight: 800; letter-spacing: -.032em; }
   .app-header > div > a { padding-left: .5rem; }
   .app-nav { flex-direction: column; align-items: stretch; gap: .375rem; }
   .app-nav-link { justify-content: flex-start; min-height: 3rem; padding-inline: 1rem; }
+  .app-atajos { display: flex; flex-direction: column; gap: .25rem; border-top: 1px solid var(--line); padding-top: 1rem; font-size: .875rem; font-weight: 600; }
 }
 
 /* Sin soporte o con "reducir transparencia": superficies sólidas. */

@@ -18,7 +18,7 @@ type Session = { sendUserMessage: (text: string) => void; endSession: () => Prom
 
 type ClientTools = Record<string, (params: Record<string, unknown>) => Promise<string>>;
 
-export function AgentPanel({ clientTools }: { clientTools?: ClientTools }) {
+export function AgentPanel({ clientTools, preguntas = CHIPS }: { clientTools?: ClientTools; preguntas?: string[] }) {
   const [status, setStatus] = useState<Status>("idle");
   const [textOnly, setTextOnly] = useState(false);
   const [notice, setNotice] = useState("");
@@ -154,7 +154,7 @@ export function AgentPanel({ clientTools }: { clientTools?: ClientTools }) {
       </ul>
 
       <ul aria-label="Preguntas sugeridas" className="mt-4 flex flex-wrap gap-2">
-        {CHIPS.map((chip) => (
+        {preguntas.map((chip) => (
           <li key={chip}>
             <button type="button" disabled={!ready || status === "connecting"} onClick={() => send(chip)}
               className="chip py-1 text-left text-sm !font-medium disabled:cursor-not-allowed disabled:opacity-60">

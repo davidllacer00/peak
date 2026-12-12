@@ -12,6 +12,20 @@ const trazos = {
   distancia: "M3 7h18v10H3z M7 7v4m5-4v4m5-4v4",
   subida: "m3 20 7-7 4 4 7-12m-7 0h7v7",
   tiempo: "M12 6v6l4 3 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0",
+  brujula: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 m-6-4-2.5 5.5L8 16l2.5-5.5z",
+  actividad: "M3 12h4l3-8 4 16 3-8h4",
+  comunidad: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M2 21v-1a7 7 0 0 1 14 0v1 M16 3.5a4 4 0 0 1 0 7.5 M22 21v-1a7 7 0 0 0-4-6.3",
+  mensaje: "M4 4h16v12H9l-5 4z",
+  descarga: "M12 3v12m-5-5 5 5 5-5 M4 21h16",
+  trofeo: "M8 4h8v6a4 4 0 0 1-8 0z M8 6H4a4 4 0 0 0 4 5 M16 6h4a4 4 0 0 1-4 5 M12 14v4m-4 3h8",
+  ajustes: "M4 6h10m4 0h2 M4 12h2m4 0h10 M4 18h10m4 0h2 M16 4v4 M8 10v4 M16 16v4",
+  play: "M7 4v16l13-8z",
+  pausa: "M8 5v14 M16 5v14",
+  parar: "M6 6h12v12H6z",
+  mas: "M12 5v14 M5 12h14",
+  check: "m4 12 5 5L20 6",
+  buscar: "M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M20 20l-4.5-4.5",
+  punto: "M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11 M14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0",
 };
 
 export type NombreIcono = keyof typeof trazos;

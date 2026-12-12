@@ -5,6 +5,7 @@ import { useFavoritas } from "@/lib/peak/favoritas";
 import { RouteCard } from "./RouteCard";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { haversine } from "@/lib/geo";
 import { getRoute, getRoutes } from "@/lib/peak/api";
 import { DIFFICULTIES, DIFFICULTY_LABEL, type Difficulty, type RouteDetail, type RouteSummary } from "@/lib/peak/types";
 
@@ -22,7 +23,9 @@ const DISTANCES = [
 
 type ListState = { status: "loading" } | { status: "error" } | { status: "ok"; routes: RouteSummary[]; live: boolean };
 
-export function RoutesSection() {
+const kmEntre = (a: [number, number], b: [number, number]) => haversine({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] }) / 1000;
+
+export function RoutesSection({ inicios = {} }: { inicios?: Record<string, [number, number]> }) {
   const params = useSearchParams();
   const soloFavoritas = params.get("favoritas") === "1";
   const favoritas = useFavoritas();
@@ -34,7 +37,9 @@ export function RoutesSection() {
   const [list, setList] = useState<ListState>({ status: "loading" });
   const [difficulty, setDifficulty] = useState<Difficulty | "">("");
   const [distance, setDistance] = useState(0);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => params.get("q") ?? "");
+  const [aqui, setAqui] = useState<[number, number]>();
+  const [avisoCerca, setAvisoCerca] = useState("");
   const [kind, setKind] = useState<"" | "dia" | "varios">("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<{ id: string; route: RouteDetail | null } | null>(null);
@@ -85,6 +90,21 @@ export function RoutesSection() {
     && (!kind || (kind === "varios") === Boolean(r.multiDay))
     && plain(`${r.name} ${r.province ?? ""}`).includes(consulta)
   );
+  const lejos = (id: string) => aqui && inicios[id] ? kmEntre(aqui, inicios[id]) : Infinity;
+  if (aqui) visible.sort((a, b) => lejos(a.id) - lejos(b.id));
+  const salidas = visible.flatMap((r) => inicios[r.id] ? [{ id: r.id, nombre: r.name, posicion: inicios[r.id]! }] : []);
+
+  function cerca() {
+    if (aqui) { setAqui(undefined); setAvisoCerca(""); return; }
+    if (!navigator.geolocation) { setAvisoCerca("Este navegador no sabe dónde estás."); return; }
+    setAvisoCerca("Buscando dónde estás…");
+    navigator.geolocation.getCurrentPosition(
+      (p) => { setAqui([p.coords.latitude, p.coords.longitude]); setAvisoCerca("Ordenadas por distancia a la salida, en línea recta. Tu posición no se guarda ni se envía."); },
+      () => setAvisoCerca("No he podido saber dónde estás. Revisa el permiso de ubicación."),
+      { timeout: 10_000, maximumAge: 60_000 },
+    );
+  }
+
   const activeId = visible.some((r) => r.id === selectedId) ? selectedId : (visible[0]?.id ?? null);
 
   useEffect(() => {
@@ -125,14 +145,16 @@ export function RoutesSection() {
           ]} />
           <Chips titulo="Distancia" activo={distance} elegir={setDistance}
             opciones={DISTANCES.map((d, valor) => ({ valor, label: d.label }))} />
-          <div role="group" aria-label="Favoritas">
+          <div role="group" aria-label="Favoritas y cercanía" className="flex flex-wrap gap-2">
             <button type="button" className="chip" aria-pressed={soloFavoritas} onClick={() => {
               const nuevas = new URLSearchParams(params.toString());
               if (soloFavoritas) nuevas.delete("favoritas");
               else nuevas.set("favoritas", "1");
               window.history.pushState(null, "", nuevas.size ? `?${nuevas}` : "/rutas");
             }}>Solo favoritas</button>
+            <button type="button" className="chip" aria-pressed={Boolean(aqui)} onClick={cerca}>Cerca de mí</button>
           </div>
+          <p role="status" className="text-sm text-ink-soft empty:hidden">{avisoCerca}</p>
         </div>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
@@ -158,7 +180,7 @@ export function RoutesSection() {
             </ul>
           </div>
           <div>
-            <div ref={mapaRef} tabIndex={-1} aria-label="Mapa de la ruta seleccionada" role="region" className="ticket isolate h-80 scroll-mt-24 overflow-hidden sm:h-96">{near && <RoutesMap route={current} />}</div>
+            <div ref={mapaRef} tabIndex={-1} aria-label="Mapa de la ruta seleccionada" role="region" className="ticket isolate h-80 scroll-mt-24 overflow-hidden sm:h-96">{near && <RoutesMap route={current} posicion={aqui} puntos={salidas} alElegir={setSelectedId} />}</div>
             <div aria-live="polite" className="mt-6 min-h-40">
               {detailFailed && <p>No he podido cargar el detalle de esta ruta.</p>}
               {current && (

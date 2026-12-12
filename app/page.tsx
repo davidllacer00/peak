@@ -2,6 +2,8 @@ import { Advisor } from "@/components/Advisor";
 import { Pagina } from "@/components/Pagina";
 import { RouteCarousel } from "@/components/RouteCarousel";
 import medidas from "@/data/medidas-rutas.json";
+import { ParaTi } from "@/components/ParaTi";
+import { CATALOGO } from "@/lib/catalogo";
 
 export default function Home() {
   const catalogo = medidas.slice(0, 6).map((m) => ({
@@ -10,6 +12,7 @@ export default function Home() {
   return (
     <Pagina>
       <Advisor />
+      <ParaTi catalogo={CATALOGO} />
       <RouteCarousel catalogo={catalogo} />
     </Pagina>
   );

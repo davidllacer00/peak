@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { usePreferencias } from "@/lib/preferencias";
+import { distancia } from "@/lib/unidades";
+import { Preparacion } from "./explorar/Preparacion";
+import { PreguntarPepe } from "./explorar/PreguntarPepe";
 import { generarGpx } from "@/lib/peak/gpx";
 import { DIFFICULTY_LABEL } from "@/lib/peak/types";
 import { Topo } from "./art";
@@ -23,6 +27,7 @@ export function FichaRuta({ id }: { id: string }) {
   const [animacion, setAnimacion] = useState(0);
   const [mensaje, setMensaje] = useState("");
   const portada = fotos?.[0];
+  const { preferencias: { unidades } } = usePreferencias();
 
   async function compartir() {
     const url = window.location.href;
@@ -76,17 +81,24 @@ export function FichaRuta({ id }: { id: string }) {
     <section aria-label="Mapa y datos de la ruta" className="ticket space-y-4 p-3 sm:p-5">
       <div className="isolate h-80 overflow-hidden rounded-field sm:h-[28rem]"><MapaRuta route={ruta} /></div>
       <DatosRuta datos={[
-        { titulo: "Distancia", valor: `${numero(medida?.km ?? ruta.km)} km`, icono: "distancia" },
+        { titulo: "Distancia", valor: distancia(medida?.km ?? ruta.km, unidades), icono: "distancia" },
         { titulo: "Subida", valor: subida == null ? undefined : `+${numero(subida)} m`, icono: "subida" },
+        { titulo: "Bajada", valor: medida ? `−${numero(medida.desnivelM)} m` : undefined, icono: "subida" },
         { titulo: "Tiempo andando", valor: tiempo === undefined ? undefined : `${Math.floor(tiempo / 60)} h ${tiempo % 60} min`, icono: "tiempo" },
         { titulo: "Altura máxima", valor: altura === undefined ? undefined : `${numero(altura)} m`, icono: "rutas" },
         { titulo: "Dificultad", valor: ruta.difficulty ? DIFFICULTY_LABEL[ruta.difficulty] : undefined, icono: "info" },
       ]} />
       <PerfilSubida perfil={medida?.perfil} />
+      <p className="text-sm text-ink-soft">
+        {medida ? "Distancia, desnivel y tiempo calculados por PEAK sobre el recorrido (aproximados)." : "Esta ruta aún no está medida por PEAK: faltan bajada, tiempo y perfil."}
+        {!ruta.difficulty && " Dificultad: no disponible."}
+      </p>
     </section>
 
     {tieneTrack && <div className="flex flex-wrap gap-3">
       <Link href={`/rutas/${id}/seguir`} className="btn btn-primary">Empezar ruta</Link>
+      <Link href={`/planificar?ruta=${id}`} className="btn btn-outline">Planificar</Link>
+      <Link href={`/actividad/navegar?ruta=${id}`} className="btn btn-outline">Navegación (demo)</Link>
       <button className="btn btn-outline" onClick={() => {
         const url = URL.createObjectURL(new Blob([generarGpx(ruta)], { type: "application/gpx+xml" }));
         const a = document.createElement("a");
@@ -96,6 +108,13 @@ export function FichaRuta({ id }: { id: string }) {
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       }}>Descargar GPX</button>
     </div>}
+
+    {medida && <Preparacion id={id} />}
+
+    <PreguntarPepe preguntas={[
+      `Háblame de la ruta ${ruta.name}${ruta.province ? `, en ${ruta.province}` : ""}: ${numero(medida?.km ?? ruta.km)} km${subida == null ? "" : ` y ${numero(subida)} m de subida`}. ¿Qué me recomiendas?`,
+      `¿Qué meto en la mochila para ${ruta.name}?`,
+    ]} />
 
     {tieneTrack && <section className="ticket space-y-3 p-4">
       <h2 className="text-2xl">Recorrido animado</h2>

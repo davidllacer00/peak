@@ -46,6 +46,15 @@ export function AuthForm() {
       <button type="submit" className="btn btn-primary mt-5 w-full" disabled={busy}>
         {busy ? "Un momento…" : signUp ? "Registrarme" : "Entrar"}
       </button>
+      {!signUp && <button type="button" className="mt-2 min-h-11 w-full cursor-pointer underline" disabled={busy} onClick={(e) => {
+        const correo = e.currentTarget.form?.elements.namedItem("email") as HTMLInputElement;
+        if (!supabase || !correo.reportValidity() || !correo.value) return;
+        setBusy(true);
+        void supabase.auth.resetPasswordForEmail(correo.value, { redirectTo: `${window.location.origin}/cuenta/recuperar` }).then(({ error }) => {
+          setBusy(false);
+          setMessage(error ? explain(error.code) : "Si esa cuenta existe, te llegará un correo para poner una contraseña nueva.");
+        });
+      }}>He olvidado la contraseña</button>}
       <button type="button" className="mt-3 min-h-11 w-full cursor-pointer underline" onClick={() => { setSignUp(!signUp); setMessage(""); }}>
         {signUp ? "Ya tengo cuenta" : "Soy nuevo: crear cuenta"}
       </button>

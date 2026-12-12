@@ -10,6 +10,7 @@ import { ASESOR_AGENT_ID } from "@/lib/peak/site";
 import type { RouteDetail } from "@/lib/peak/types";
 import type { WeatherSummary } from "@/lib/weather-summary";
 import { LogoMark } from "./Logo";
+import { usePreferencias } from "@/lib/preferencias";
 
 const RoutesMap = dynamic(() => import("./RoutesMap"), { ssr: false });
 
@@ -98,6 +99,7 @@ const horas = (min: number) => `${Math.floor(min / 60)} h ${String(min % 60).pad
 const num = (n: number) => Math.round(n).toLocaleString("es-ES");
 
 export function Advisor() {
+  const { preferencias } = usePreferencias();
   const [plan, setPlan] = useState<Plan>({});
   const [chat, setChat] = useState<{ yo: boolean; texto: string }[]>([{ yo: false, texto: PREGUNTAS[0]!.texto }]);
   const [borrador, setBorrador] = useState("");
@@ -198,9 +200,15 @@ export function Advisor() {
         nota = `Cerca de ${hallado.pueblo} lo que mejor tengo es ${hallado.zona}. `;
       }
     }
-    const siguientePlan = { ...plan, ...nuevo };
+    const siguientePlan: Plan = { ...plan, ...nuevo };
+    // Lo que ya sé por tu perfil no lo vuelvo a preguntar.
+    const delPerfil: string[] = [];
+    if (siguientePlan.nivel === undefined && preferencias.nivel) { siguientePlan.nivel = preferencias.nivel; delPerfil.push(`ritmo ${preferencias.nivel}`); }
+    if (siguientePlan.transporte === undefined && preferencias.transporte) { siguientePlan.transporte = preferencias.transporte; delPerfil.push(preferencias.transporte === "coche" ? "en coche" : "en transporte público"); }
+    if (nuevo.zona === "" && preferencias.zonas[0]) { siguientePlan.zona = preferencias.zonas[0]; nota += `Te miro primero en ${preferencias.zonas[0]}, que me dijiste que te tira. `; }
     const contestada = (Object.keys(PULLA) as Clave[]).find((k) => (k === clave ? nuevo[k] !== undefined : false));
-    if (contestada) nota += `${PULLA[contestada](nuevo[contestada]!)} `;
+    if (contestada && preferencias.comentarios) nota += `${PULLA[contestada](nuevo[contestada]!)} `;
+    if (delPerfil.length && Object.keys(nuevo).length) nota += `Cojo de tu perfil: ${delPerfil.join(" y ")}. Si hoy cambia, dímelo. `;
     const siguiente = PREGUNTAS.find((q) => siguientePlan[q.clave] === undefined);
     const entendido = Object.keys(nuevo).length > 0;
     const respuesta = !entendido
@@ -270,7 +278,11 @@ export function Advisor() {
               {resultado?.aviso && <p className="rounded-field bg-gold-wash p-3 font-bold">{resultado.aviso}</p>}
               <p className="font-bold">{elegida === 0 ? "Yo haría esta:" : "Otra opción:"}</p>
               <h3 className="text-2xl">{p.ruta.name}</h3>
-              <Link className="btn btn-outline" href={`/rutas/${p.ruta.id}`}>Ver ficha</Link>
+              <div className="flex flex-wrap gap-2">
+                <Link className="btn btn-outline" href={`/rutas/${p.ruta.id}`}>Ver ficha</Link>
+                <Link className="btn btn-outline" href={`/planificar?ruta=${p.ruta.id}&fecha=${plan.fecha ?? ""}&hora=${plan.hora ?? ""}`}>Planificar</Link>
+                {opciones.length > 1 && <Link className="btn btn-outline" href={`/comparar?ids=${opciones.map((o) => o.ruta.id).join(",")}`}>Comparar las {opciones.length}</Link>}
+              </div>
               <p>
                 {p.ruta.province} · {p.medidas.km.toLocaleString("es-ES")} km{p.medidas.circular ? " (circular)" : " (ida y vuelta)"} · unos {num(p.medidas.desnivelM)} m de subida · {horas(p.medidas.duracionMin)} andando · acabarías hacia las {p.fin}
               </p>

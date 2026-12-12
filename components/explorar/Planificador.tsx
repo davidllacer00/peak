@@ -1,0 +1,195 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { leerGpx, type GpxImportado } from "@/lib/gpx-importar";
+import { generarGpx } from "@/lib/peak/gpx";
+import { supabase } from "@/lib/peak/supabase";
+import { createTrip, db } from "@/lib/peak/trips";
+import { DIFFICULTY_LABEL } from "@/lib/peak/types";
+import { usePlanes, type Plan } from "@/lib/planes";
+import { usePreferencias } from "@/lib/preferencias";
+import { distancia } from "@/lib/unidades";
+import type { RutaCatalogo } from "@/lib/para-ti";
+import { field } from "../AuthForm";
+import { DatosRuta } from "../DatosRuta";
+import { MapaRuta } from "../MapaRuta";
+import { PerfilSubida } from "../PerfilSubida";
+import { useRuta } from "../useRuta";
+import { Preparacion } from "./Preparacion";
+
+const duracion = (min: number) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min`;
+const bajar = (nombre: string, gpx: string) => {
+  const url = URL.createObjectURL(new Blob([gpx], { type: "application/gpx+xml" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${nombre.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 60)}.gpx`;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+function RutaElegida({ id, plan, puntos, marcar }: { id: string; plan: Omit<Plan, "id">; puntos: [number, number][]; marcar: (p: [number, number]) => void }) {
+  const { ruta, medida, error, reintentar } = useRuta(id);
+  const { preferencias: { unidades } } = usePreferencias();
+  if (error) return <div className="ticket p-5"><p>No he podido abrir esa ruta.</p><button type="button" className="btn btn-outline mt-3" onClick={reintentar}>Reintentar</button></div>;
+  if (!ruta) return <p role="status" className="ticket p-5">Cargando la ruta…</p>;
+  return <div className="space-y-4">
+    <div className="ticket space-y-4 p-3 sm:p-4">
+      <div className="isolate h-96 overflow-hidden rounded-field lg:h-[30rem]"><MapaRuta route={ruta} marcas={puntos} alPulsar={marcar} /></div>
+      <DatosRuta datos={[
+        { titulo: "Distancia", valor: distancia(medida?.km ?? ruta.km, unidades), icono: "distancia" },
+        { titulo: "Subida", valor: medida ? `+${medida.desnivelM} m` : ruta.elevationGain === null ? undefined : `+${ruta.elevationGain} m`, icono: "subida" },
+        { titulo: "Bajada", valor: medida ? `−${medida.desnivelM} m` : undefined, icono: "subida" },
+        { titulo: "Duración", valor: medida ? duracion(medida.duracionMin) : undefined, icono: "tiempo" },
+        { titulo: "Tipo", valor: medida ? (medida.circular ? "Circular" : "Ida y vuelta") : undefined, icono: "rutas" },
+        { titulo: "Dificultad", valor: ruta.difficulty ? DIFFICULTY_LABEL[ruta.difficulty] : undefined, icono: "info" },
+      ]} />
+      {!ruta.difficulty && <p className="text-sm text-ink-soft">Dificultad: no disponible para esta ruta.</p>}
+      <PerfilSubida perfil={medida?.perfil} />
+      <div className="flex flex-wrap gap-2">
+        <Link className="chip" href={`/rutas/${id}`}>Ver la ficha</Link>
+        <button type="button" className="chip" onClick={() => bajar(plan.nombre || ruta.name, generarGpx(ruta))}>Exportar GPX</button>
+        <Link className="chip" href={`/actividad/navegar?ruta=${id}`}>Navegación (demo)</Link>
+      </div>
+    </div>
+    <Preparacion key={`${id}-${plan.fecha}-${plan.hora}`} id={id} fechaInicial={plan.fecha} horaInicial={plan.hora} transporte={plan.transporte} />
+  </div>;
+}
+
+export function Planificador({ catalogo }: { catalogo: RutaCatalogo[] }) {
+  const params = useSearchParams();
+  const [planes, fijarPlanes, listo] = usePlanes();
+  const { preferencias } = usePreferencias();
+  const inicial = params.get("ruta") ?? "";
+  const [editando, setEditando] = useState<string>();
+  const [rutaId, setRutaId] = useState(catalogo.some((r) => r.id === inicial) || inicial.startsWith("osm-") ? inicial : "");
+  const [nombre, setNombre] = useState("");
+  const [fecha, setFecha] = useState(params.get("fecha") ?? "");
+  const [hora, setHora] = useState(params.get("hora") ?? "09:00");
+  const [transporte, setTransporte] = useState<Plan["transporte"] | "">("");
+  const [nota, setNota] = useState("");
+  const [puntos, setPuntos] = useState<[number, number][]>([]);
+  const [importada, setImportada] = useState<GpxImportado>();
+  const [aviso, setAviso] = useState("");
+  const [conSesion, setConSesion] = useState(false);
+  const elegida = catalogo.find((r) => r.id === rutaId);
+  const modo = transporte || preferencias.transporte || "coche";
+  const titulo = nombre.trim() || elegida?.nombre.split(" · ")[0] || "Mi salida";
+  const borrador = { nombre: titulo, rutaId, fecha, hora, transporte: modo, nota, puntos };
+
+  useEffect(() => {
+    if (!supabase) return;
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setConSesion(Boolean(s)));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  function guardar() {
+    const id = editando ?? crypto.randomUUID();
+    fijarPlanes((todos) => [{ id, ...borrador }, ...todos.filter((p) => p.id !== id)]);
+    setEditando(id);
+    setAviso("Planificación guardada en este navegador.");
+  }
+
+  function abrir(p: Plan) {
+    setEditando(p.id); setRutaId(p.rutaId); setNombre(p.nombre); setFecha(p.fecha); setHora(p.hora);
+    setTransporte(p.transporte); setNota(p.nota); setPuntos(p.puntos); setImportada(undefined); setAviso("");
+  }
+
+  async function comoViaje() {
+    if (!elegida) return;
+    setAviso("Guardando el viaje…");
+    try {
+      const id = await createTrip({ destination: elegida.zona.slice(0, 80), start: fecha || null, end: fecha || null, transport: modo, liters: 20 });
+      const { error } = await db().from("trip_items").insert([
+        { trip_id: id, kind: "ruta", title: elegida.nombre.slice(0, 200) },
+        ...(nota.trim() ? [{ trip_id: id, kind: "nota", title: nota.trim().slice(0, 200) }] : []),
+      ]);
+      if (error) throw error;
+      setAviso("Viaje guardado en tu cuenta. Lo tienes en Mi PEAK.");
+    } catch {
+      setAviso("No he podido guardar el viaje en tu cuenta. Revisa la conexión.");
+    }
+  }
+
+  async function importar(fichero: File | undefined) {
+    if (!fichero) return;
+    setAviso("");
+    try {
+      if (fichero.size > 5_000_000) throw new Error("El fichero pasa de 5 MB.");
+      setImportada(leerGpx(await fichero.text()));
+      setRutaId("");
+    } catch (e) {
+      setImportada(undefined);
+      setAviso(e instanceof Error ? e.message : "No he podido leer el fichero.");
+    }
+  }
+
+  return <div className="grid gap-6 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
+    <div className="space-y-4">
+      <form className="ticket space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); guardar(); }}>
+        <label className="block font-bold">Ruta de partida
+          <select className={field} value={rutaId} onChange={(e) => { setRutaId(e.target.value); setImportada(undefined); setPuntos([]); }}>
+            <option value="">Elige una ruta…</option>
+            {rutaId && !elegida && <option value={rutaId}>Ruta elegida</option>}
+            {[...new Set(catalogo.map((r) => r.zona))].map((z) => <optgroup key={z} label={z}>
+              {catalogo.filter((r) => r.zona === z).map((r) => <option key={r.id} value={r.id}>{r.nombre} ({r.km.toLocaleString("es-ES")} km)</option>)}
+            </optgroup>)}
+          </select>
+        </label>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/#asesor" className="chip">Que me ayude Tío Pepe</Link>
+          <label className="chip cursor-pointer">Importar GPX
+            <input type="file" accept=".gpx,application/gpx+xml" className="sr-only" onChange={(e) => { void importar(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+        </div>
+        <label className="block font-bold">Nombre de la salida<input className={field} value={nombre} maxLength={80} placeholder={titulo} onChange={(e) => setNombre(e.target.value)} /></label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block min-w-0 font-bold">Día<input type="date" className={field} value={fecha} onChange={(e) => setFecha(e.target.value)} /></label>
+          <label className="block min-w-0 font-bold">Hora<input type="time" className={field} value={hora} onChange={(e) => setHora(e.target.value)} /></label>
+        </div>
+        <label className="block font-bold">Cómo vas
+          <select className={field} value={modo} onChange={(e) => setTransporte(e.target.value as Plan["transporte"])}>
+            <option value="coche">En coche</option><option value="transporte_publico">Transporte público</option>
+          </select>
+        </label>
+        <label className="block font-bold">Nota<input className={field} value={nota} maxLength={200} placeholder="Quedamos en el parking…" onChange={(e) => setNota(e.target.value)} /></label>
+        {elegida && <div>
+          <p className="font-bold">Puntos intermedios</p>
+          <p className="text-sm text-ink-soft">Toca el mapa para marcar salida del bus, fuente, almuerzo… Son marcas sueltas: no las unimos con líneas porque no sabemos si hay camino.</p>
+          {puntos.length > 0 && <ol className="mt-2 flex flex-wrap gap-2">{puntos.map((_, i) => <li key={i}>
+            <button type="button" className="chip text-sm" onClick={() => setPuntos(puntos.filter((__, j) => j !== i))}>Quitar punto {i + 1}</button></li>)}</ol>}
+        </div>}
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" className="btn btn-primary" disabled={!rutaId}>{editando ? "Guardar cambios" : "Guardar planificación"}</button>
+          {conSesion && <button type="button" className="btn btn-outline" disabled={!elegida} onClick={() => void comoViaje()}>Guardar como viaje en mi cuenta</button>}
+        </div>
+        <p role="status">{aviso}</p>
+      </form>
+
+      <section className="ticket space-y-3 p-5" aria-labelledby="mis-planes">
+        <h2 id="mis-planes" className="text-xl">Mis planificaciones</h2>
+        {listo && planes.length === 0 && <p className="text-ink-soft">Todavía no has guardado ninguna.</p>}
+        <ul className="space-y-2">{planes.map((p) => <li key={p.id} className="flex flex-wrap items-center gap-2 rounded-field border border-line p-3">
+          <span className="min-w-0 flex-1 [overflow-wrap:anywhere]"><strong>{p.nombre}</strong><span className="block text-sm text-ink-soft">{p.fecha ? new Date(`${p.fecha}T12:00`).toLocaleDateString("es-ES", { day: "numeric", month: "long" }) : "Sin fecha"} · {p.hora}</span></span>
+          <button type="button" className="chip text-sm" onClick={() => abrir(p)}>Abrir</button>
+          <button type="button" className="chip text-sm" onClick={() => { fijarPlanes((t) => t.filter((x) => x.id !== p.id)); if (editando === p.id) setEditando(undefined); }}>Borrar</button>
+        </li>)}</ul>
+      </section>
+    </div>
+
+    <div className="min-w-0">
+      {importada ? <div className="ticket space-y-4 p-3 sm:p-4">
+        <h2 className="text-2xl [overflow-wrap:anywhere]">{importada.nombre}</h2>
+        <div className="isolate h-96 overflow-hidden rounded-field"><MapaRuta route={{ id: "gpx", name: importada.nombre, km: importada.km, elevationGain: importada.subidaM ?? null, difficulty: null, province: null, track: importada.track, tips: [] }} /></div>
+        <DatosRuta datos={[
+          { titulo: "Distancia (aprox.)", valor: distancia(importada.km, preferencias.unidades), icono: "distancia" },
+          { titulo: "Subida (aprox.)", valor: importada.subidaM === undefined ? "No disponible" : `+${importada.subidaM} m`, icono: "subida" },
+          { titulo: "Bajada (aprox.)", valor: importada.bajadaM === undefined ? "No disponible" : `−${importada.bajadaM} m`, icono: "subida" },
+        ]} />
+        <p className="text-sm text-ink-soft">El fichero se lee en tu navegador y no se envía a ningún sitio. No se guarda con la planificación.</p>
+      </div> : rutaId ? <RutaElegida key={rutaId} id={rutaId} plan={borrador} puntos={puntos} marcar={(p) => setPuntos((t) => t.length >= 20 ? t : [...t, p])} />
+        : <p className="ticket p-5">Elige una ruta de partida o importa un GPX y la ves aquí en el mapa.</p>}
+    </div>
+  </div>;
+}
