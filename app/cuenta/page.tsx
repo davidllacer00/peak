@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <>
       <Header />
-      <main className="mx-auto max-w-5xl px-4 py-10">
+      <main className="mx-auto w-full min-w-0 max-w-5xl px-4 py-10">
         <AreaTabs area="mipeak" />
         <h1 className="my-6 text-4xl">Mi PEAK</h1>
         <TripList />

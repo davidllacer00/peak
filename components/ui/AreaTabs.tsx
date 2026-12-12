@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef } from "react";
 
 export const AREAS = {
   explorar: [["/rutas", "Rutas"], ["/rutas?favoritas=1", "Favoritas"], ["/planificar", "Planificar"], ["/comparar", "Comparar"]],
@@ -13,7 +13,13 @@ export const AREAS = {
 export type Area = keyof typeof AREAS;
 
 function Lista({ area, actual }: { area: Area; actual?: string }) {
-  return <nav aria-label="Secciones" className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1">
+  const nav = useRef<HTMLElement>(null);
+  // En pantallas estrechas, que la pestaña actual no quede cortada.
+  useEffect(() => {
+    const barra = nav.current, activa = barra?.querySelector("[aria-current]");
+    if (barra && activa) barra.scrollLeft += activa.getBoundingClientRect().right - barra.getBoundingClientRect().right + 8;
+  }, [actual]);
+  return <nav ref={nav} aria-label="Secciones" className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1">
     {AREAS[area].map(([href, texto]) => <Link key={href} href={href} aria-current={href === actual ? "page" : undefined}
       className="chip shrink-0 aria-[current=page]:!border-accent aria-[current=page]:!bg-accent aria-[current=page]:!text-white">{texto}</Link>)}
   </nav>;

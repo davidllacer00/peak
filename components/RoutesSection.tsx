@@ -125,7 +125,7 @@ export function RoutesSection({ inicios = {} }: { inicios?: Record<string, [numb
     <section id="rutas" ref={sectionRef} aria-labelledby="rutas-titulo">
       <div className="mx-auto max-w-6xl px-4 py-16">
         <p className="eyebrow">Rutas</p>
-        <h2 id="rutas-titulo" className="mt-1 text-4xl sm:text-5xl">Elige por dónde tirar</h2>
+        <h1 id="rutas-titulo" className="mt-1 text-4xl sm:text-5xl">Elige por dónde tirar</h1>
 
         {list.status === "ok" && list.live && (
           <p className="mt-4 inline-block rounded-field border border-gold/40 bg-gold-wash px-4 py-2 font-semibold">

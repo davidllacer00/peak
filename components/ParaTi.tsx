@@ -9,6 +9,7 @@ import { useFavoritas } from "@/lib/peak/favoritas";
 import { usePlanes } from "@/lib/planes";
 import { usePreferencias } from "@/lib/preferencias";
 import { distancia } from "@/lib/unidades";
+import { Topo } from "./art";
 import { field } from "./AuthForm";
 import { Icono } from "./iconos";
 
@@ -40,14 +41,15 @@ export function ParaTi({ catalogo }: { catalogo: RutaCatalogo[] }) {
         <h2 id="para-ti" className="text-3xl">{personal ? `Para ti${preferencias.nombre.trim() ? `, ${preferencias.nombre.trim()}` : ""}` : "Para empezar"}</h2>
         <p className="text-ink-soft">{personal ? "Según lo que me has contado. Calculado aquí, con reglas sencillas." : "Recomendaciones generales: una ruta asequible de varias sierras."}</p>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        {primera && <Link href={`/rutas/${primera.ruta.id}`} className="lift flex min-h-64 flex-col justify-end rounded-panel bg-house p-6 text-on-dark shadow-card">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        {primera && <Link href={`/rutas/${primera.ruta.id}`} className="lift relative isolate flex min-h-64 min-w-0 flex-col justify-end overflow-hidden rounded-panel bg-house p-6 text-on-dark shadow-card">
+          <Topo className="absolute inset-0 -z-10 size-full opacity-40" />
           <span className="text-sm font-bold text-mint">{primera.ruta.zona}</span>
           <span className="mt-1 text-3xl font-extrabold tracking-tight [overflow-wrap:anywhere]">{primera.ruta.nombre}</span>
           <span className="mt-2">{distancia(primera.ruta.km, preferencias.unidades)} · +{primera.ruta.desnivelM} m · {Math.floor(primera.ruta.duracionMin / 60)} h {primera.ruta.duracionMin % 60} min</span>
           <span className="mt-3 flex flex-wrap gap-2">{primera.motivos.map((m) => <span key={m} className="rounded-pill bg-white/15 px-3 py-1 text-sm">{m}</span>)}</span>
         </Link>}
-        <ul className="space-y-3">{resto.map(({ ruta, motivos }) => <li key={ruta.id}>
+        <ul className="min-w-0 space-y-3">{resto.map(({ ruta, motivos }) => <li key={ruta.id}>
           <Link href={`/rutas/${ruta.id}`} className="ticket lift flex items-center gap-3 p-4">
             <span className="min-w-0 flex-1">
               <span className="block truncate font-bold">{ruta.nombre}</span>
