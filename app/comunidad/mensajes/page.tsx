@@ -1,18 +1,7 @@
-import { Suspense } from "react";
-import type { Metadata } from "next";
-import { Pagina } from "@/components/Pagina";
-import { DemoMarca, SoloConDemos } from "@/components/ui/DemoMarca";
-import { Pantalla } from "@/components/ui/Pantalla";
-import { Mensajes } from "@/components/comunidad/Mensajes";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Mensajes" };
-
-export default function Page() {
-  return (
-    <Pagina>
-      <Pantalla area="comunidad" titulo="Mensajes" entradilla="Tus mensajes se guardan en este navegador." marca={<DemoMarca>Conversaciones de ejemplo</DemoMarca>}>
-        <SoloConDemos><Suspense fallback={<p role="status">Cargando conversaciones…</p>}><Mensajes /></Suspense></SoloConDemos>
-      </Pantalla>
-    </Pagina>
-  );
+/** Dirección antigua: Mensajes es ahora un apartado propio. */
+export default async function Page({ searchParams }: { searchParams: Promise<{ c?: string }> }) {
+  const { c } = await searchParams;
+  redirect(c ? `/mensajes?c=${encodeURIComponent(c)}` : "/mensajes");
 }

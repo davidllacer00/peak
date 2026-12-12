@@ -61,7 +61,7 @@ export function Header() {
         <div className="app-acciones">
           <Link href="/comunidad#publicar" prefetch={false} className="icon-btn" aria-label="Publicar una ruta"
             onClick={() => window.setTimeout(() => document.getElementById("publicacion")?.focus(), 300)}><Icono nombre="mas" /></Link>
-          <Link href="/comunidad/mensajes" prefetch={false} className="icon-btn" aria-label="Mensajes"><Icono nombre="mensaje" /></Link>
+          <Link href="/mensajes" prefetch={false} className="icon-btn" aria-label="Mensajes"><Icono nombre="mensaje" /></Link>
         </div>
       </div>
       <Suspense fallback={<Menu />}><MenuActual /></Suspense>
