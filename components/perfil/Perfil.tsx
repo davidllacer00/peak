@@ -43,7 +43,7 @@ export function Perfil() {
 
       <nav aria-label="Lo tuyo" className="space-y-2">
         <Fila href="#actividad" media={<Icono nombre="actividad" />} titulo="Mi actividad" />
-        <Fila href="/rutas?favoritas=1" media={<Icono nombre="corazon" />} titulo="Mis rutas" detalle={`${favoritas.length} favoritas`} />
+        <Fila href="/rutas?favoritas=1" media={<Icono nombre="corazon" />} titulo="Favoritas" detalle={`${favoritas.length} ${favoritas.length === 1 ? "ruta" : "rutas"}`} />
         <Fila href="/cuenta" media={<Icono nombre="rutas" />} titulo="Mis viajes" />
         <Fila href="/planificar" media={<Icono nombre="mapa" />} titulo="Mis planificaciones" />
         <Fila href="/actividad/descargas" media={<Icono nombre="descarga" />} titulo="Descargas" />

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { AVATARES, usePreferencias } from "@/lib/preferencias";
 import { Avatar } from "./ui/Avatar";
 import { Suspense } from "react";
@@ -33,7 +33,7 @@ function Menu({ ruta }: { ruta?: string }) {
       </Link>)}
     </nav>
     <nav aria-label="Atajos" className="app-atajos">
-      {ATAJOS.map((a) => <Link key={a.href} href={a.href} prefetch={false} className="app-nav-link"><Icono nombre={a.icono} /><span>{a.texto}</span></Link>)}
+      {ATAJOS.map((a) => <Link key={a.href} href={a.href} prefetch={false} aria-current={a.href === ruta ? "page" : undefined} className="app-nav-link"><Icono nombre={a.icono} /><span>{a.texto}</span></Link>)}
     </nav>
     <YoEnElMenu actual={Boolean(ruta && AREAS.at(-1)!.rutas.some((base) => dentro(ruta, base)))} />
   </>;
@@ -50,7 +50,10 @@ function YoEnElMenu({ actual }: { actual: boolean }) {
 }
 
 function MenuActual() {
-  return <Menu ruta={usePathname()} />;
+  const ruta = usePathname();
+  // Favoritas usa la dirección de las rutas, pero en el menú no es Explorar.
+  const favoritas = useSearchParams().get("favoritas") === "1";
+  return <Menu ruta={ruta === "/rutas" && favoritas ? "/rutas?favoritas=1" : ruta} />;
 }
 
 export function Header() {
