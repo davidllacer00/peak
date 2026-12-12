@@ -1,33 +1,56 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { AVATARES, usePreferencias } from "@/lib/preferencias";
+import { Avatar } from "./ui/Avatar";
 import { Suspense } from "react";
 import { Logo } from "./Logo";
 import { Icono, type NombreIcono } from "./iconos";
 
-const PAGINAS: { href: string; texto: string; corto: string; icono: NombreIcono }[] = [
-  { href: "/", texto: "Ruta para ti", corto: "Para ti", icono: "inicio" },
-  { href: "/rutas", texto: "Ver todas las rutas", corto: "Rutas", icono: "rutas" },
-  { href: "/rutas?favoritas=1", texto: "Favoritas", corto: "Favoritas", icono: "corazon" },
-  { href: "/que-es", texto: "¿Qué es PEAK?", corto: "Qué es", icono: "info" },
-  { href: "/cuenta", texto: "Mi PEAK", corto: "Mi PEAK", icono: "cuenta" },
+const AREAS: { href: string; texto: string; icono: NombreIcono; rutas: string[] }[] = [
+  { href: "/", texto: "Para ti", icono: "inicio", rutas: ["/"] },
+  { href: "/rutas", texto: "Explorar", icono: "brujula", rutas: ["/rutas", "/planificar", "/comparar"] },
+  { href: "/actividad", texto: "Actividad", icono: "actividad", rutas: ["/actividad"] },
+  { href: "/comunidad", texto: "Comunidad", icono: "comunidad", rutas: ["/comunidad"] },
+  { href: "/cuenta", texto: "Mi PEAK", icono: "cuenta", rutas: ["/cuenta", "/perfil", "/logros", "/ajustes", "/demo", "/bienvenida", "/que-es"] },
+];
+/** Accesos directos que solo caben en la barra lateral de escritorio. */
+const ATAJOS: { href: string; texto: string; icono: NombreIcono }[] = [
+  { href: "/actividad/descargas", texto: "Descargas", icono: "descarga" },
+  { href: "/rutas?favoritas=1", texto: "Favoritas", icono: "corazon" },
+  { href: "/que-es", texto: "¿Qué es PEAK?", icono: "info" },
 ];
 
-function Menu({ actual }: { actual?: string }) {
-  return <nav aria-label="Principal" className="app-nav">
-    {PAGINAS.map((p) => <Link key={p.href} href={p.href} aria-label={p.texto}
-      aria-current={p.href === actual ? "page" : undefined} className="app-nav-link">
-      <span className="md:hidden lg:inline-flex"><Icono nombre={p.icono} /></span>
-      <span className="md:hidden">{p.corto}</span><span className="hidden md:inline">{p.texto}</span>
-    </Link>)}
-  </nav>;
+const dentro = (ruta: string, base: string) => base === "/" ? ruta === "/" : ruta === base || ruta.startsWith(`${base}/`);
+
+function Menu({ ruta }: { ruta?: string }) {
+  return <>
+    <nav aria-label="Principal" className="app-nav">
+      {AREAS.map((a) => <Link key={a.href} href={a.href} prefetch={false} aria-current={ruta && a.rutas.some((base) => dentro(ruta, base)) ? "page" : undefined} className="app-nav-link">
+        <span className="md:hidden lg:inline-flex"><Icono nombre={a.icono} /></span>
+        <span>{a.texto}</span>
+      </Link>)}
+    </nav>
+    <nav aria-label="Atajos" className="app-atajos">
+      {ATAJOS.map((a) => <Link key={a.href} href={a.href} prefetch={false} className="app-nav-link"><Icono nombre={a.icono} /><span>{a.texto}</span></Link>)}
+    </nav>
+    <YoEnElMenu />
+  </>;
+}
+
+/** Tu avatar al pie de la barra lateral, como en las capturas. */
+function YoEnElMenu() {
+  const { preferencias } = usePreferencias();
+  const nombre = preferencias.nombre.trim();
+  return <Link href="/perfil" prefetch={false} className="app-yo">
+    <Avatar nombre={nombre || "PEAK"} color={AVATARES[preferencias.avatar] ?? AVATARES[0]} className="size-9 text-xs" />
+    <span className="truncate">{nombre || "Tu perfil"}</span>
+  </Link>;
 }
 
 function MenuActual() {
-  const ruta = usePathname();
-  const favoritas = useSearchParams().get("favoritas") === "1";
-  return <Menu actual={ruta === "/rutas" && favoritas ? "/rutas?favoritas=1" : ruta} />;
+  return <Menu ruta={usePathname()} />;
 }
 
 export function Header() {

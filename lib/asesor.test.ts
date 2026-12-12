@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ajuste, decidir, elegir, equipamiento, medir } from "./asesor";
+import { ajuste, avisoHoraPasada, decidir, elegir, equipamiento, medir, ordenar, porQue } from "./asesor";
 import { ZONAS } from "./peak/entender";
 import type { WeatherSummary } from "./weather-summary";
 
@@ -61,4 +61,28 @@ test("el perfil de ida y vuelta respeta el límite, las alturas y la distancia m
   assert.equal(perfil[49]![1], medida.altitudMaxM);
   assert.ok(Math.abs(perfil[49]![0] - medida.km / 2) < 0.011);
   assert.ok(perfil.every(([, altura], i) => Number.isInteger(altura) && (i === 0 || perfil[i]![0] >= perfil[i - 1]![0])));
+});
+
+test("cada propuesta explica por qué sale y en qué puesto", () => {
+  const opciones = ordenar([
+    { veredicto: "cuidado" as const, zona: "Montgó", medidas: { km: 12, desnivelM: 500 } },
+    { veredicto: "ve" as const, zona: "Serra Calderona", medidas: { km: 20, desnivelM: 900 } },
+  ], "normal");
+  assert.equal(opciones[0]!.veredicto, "ve");
+  const [primera, segunda] = porQue(opciones, "Serra Calderona", "normal");
+  const texto = primera!.join(" ");
+  assert.match(texto, /la sierra que buscábamos/);
+  assert.match(texto, /se pasa de larga/);
+  assert.match(texto, /100 m más de los 800/);
+  assert.match(texto, /el tiempo la trata mejor/);
+  assert.match(segunda!.join(" "), /No está en Serra Calderona.*entran en tu ritmo normal.*pinta peor/);
+  assert.doesNotMatch(texto, /transporte público/);
+  assert.match(porQue(opciones, "", "normal", "transporte_publico")[0]!.join(" "), /no sé si llega hasta la salida/);
+});
+
+test("avisa solo si la hora de hoy ya ha pasado", () => {
+  const ahora = new Date("2026-12-12T11:00:00Z"); // las 12:00 en València
+  assert.match(avisoHoraPasada("2026-12-12", "09:00", ahora), /ya han pasado/);
+  assert.equal(avisoHoraPasada("2026-12-12", "15:00", ahora), "");
+  assert.equal(avisoHoraPasada("2026-12-13", "09:00", ahora), "");
 });

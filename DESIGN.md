@@ -84,3 +84,13 @@ Contraste de texto ≥ 4,5:1 (grande ≥ 3:1), bordes de campo ≥ 3:1, controle
 
 ## Innegociables
 No se quita contenido ni se cambia una función por estética. Créditos de fotos y mapas siempre visibles. Avisos de seguridad y privacidad siempre legibles.
+
+## Producto en cinco áreas (rama `producto/mvp`)
+
+- Navegación principal: Para ti, Explorar, Actividad, Comunidad, Mi PEAK. Barra lateral en escritorio (con atajos a Favoritas y ¿Qué es PEAK?), cápsula inferior en móvil.
+- Subsecciones: `components/ui/AreaTabs.tsx`, cápsulas; la activa en verde y siempre visible.
+- Cabecera de pantalla: `components/ui/Pantalla.tsx`.
+- Demo: `DemoMarca` (etiqueta negra «DEMO» sobre dorado suave) una vez por pantalla; aviso fijo solo en navegación y descargas.
+- Patrones: `Avatar` con iniciales (sin fotos de personas), `Anillo` de progreso, `Barras`, interruptor `.interruptor`, `DatosRuta` para métricas.
+- Cada pantalla tiene su composición: la comunidad es un hilo estrecho, los mensajes van en dos columnas, los logros en rejilla de insignias, el planificador en formulario + mapa.
+- Ajustes de accesibilidad: `data-solido` (sin cristal) y `data-quieto` (sin movimiento) en `<html>`.

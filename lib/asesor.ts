@@ -5,15 +5,11 @@
 import medidas from "../data/medidas-rutas.json";
 import reglas from "../data/reglas-equipamiento.json";
 import { cumulativeDistances, elevationGain, isCircular, mideDurationMin, movingAverage, totalDistance, type LatLon } from "./geo";
+import { NIVELES, type Nivel } from "./niveles";
 import { ZONAS } from "./peak/entender";
 import type { WeatherSummary } from "./weather-summary";
 
-export const NIVELES = {
-  tranquilo: { minKm: 3, maxKm: 10, maxDesnivel: 400 },
-  normal: { minKm: 8, maxKm: 16, maxDesnivel: 800 },
-  fuerte: { minKm: 12, maxKm: 28, maxDesnivel: 1600 },
-} as const;
-export type Nivel = keyof typeof NIVELES;
+export { NIVELES, type Nivel };
 export type Transporte = "coche" | "transporte_publico";
 
 export interface Medidas {
@@ -121,6 +117,58 @@ export function elegir(zona: string, nivel: Nivel, todas = medidas as RutaMedida
 
 export type Veredicto = "ve" | "cuidado" | "no_vayas";
 
+const RANGO_VEREDICTO = { ve: 0, cuidado: 1, no_vayas: 2 } as const;
+
+type Puntuada = { veredicto: Veredicto; medidas: Pick<Medidas, "km" | "desnivelM"> };
+
+/** Primero la que mejor tiempo tiene; a igualdad, la que más se ajusta al ritmo. */
+export function ordenar<T extends Puntuada>(opciones: readonly T[], nivel: Nivel): T[] {
+  return [...opciones].sort((a, b) => RANGO_VEREDICTO[a.veredicto] - RANGO_VEREDICTO[b.veredicto] || ajuste(a.medidas, nivel) - ajuste(b.medidas, nivel));
+}
+
+const enKm = (km: number) => `${km.toLocaleString("es-ES")} km`;
+
+/** Frases que explican por qué sale cada ruta y en qué puesto. `opciones` ya viene ordenada. */
+export function porQue(
+  opciones: readonly (Puntuada & { medidas: Pick<Medidas, "km" | "desnivelM">; zona: string })[],
+  zonaPedida: string,
+  nivel: Nivel,
+  transporte?: Transporte,
+): string[][] {
+  const n = NIVELES[nivel];
+  const primera = opciones[0];
+  return opciones.map(({ medidas: m, zona, veredicto }, i) => {
+    const frases: string[] = [];
+    frases.push(!zonaPedida ? `Me has dejado elegir sierra: esta es de ${zona}.`
+      : zona === zonaPedida ? `Está en ${zona}, la sierra que buscábamos.`
+      : `No está en ${zonaPedida}: es de ${zona}, lo más cerca que tengo.`);
+    const horquilla = `tu ritmo ${nivel} (de ${n.minKm} a ${n.maxKm} km)`;
+    frases.push(m.km < n.minKm ? `Con ${enKm(m.km)} se queda corta para ${horquilla}.`
+      : m.km > n.maxKm ? `Con ${enKm(m.km)} se pasa de larga para ${horquilla}.`
+      : `Sus ${enKm(m.km)} entran en ${horquilla}.`);
+    frases.push(m.desnivelM > n.maxDesnivel
+      ? `Sube ${m.desnivelM} m, ${m.desnivelM - n.maxDesnivel} m más de los ${n.maxDesnivel} que pongo de tope.`
+      : `Sube ${m.desnivelM} m, sin pasar del tope de ${n.maxDesnivel} m.`);
+    if (opciones.length === 1) frases.push("No tengo otra que encaje mejor, así que no hay con qué compararla.");
+    else if (i === 0) frases.push(opciones.some((o) => RANGO_VEREDICTO[o.veredicto] > RANGO_VEREDICTO[veredicto])
+      ? "La pongo primera porque ese día el tiempo la trata mejor que a otras."
+      : "Con el tiempo salen parecidas; la pongo primera porque es la que más se ajusta a tu ritmo.");
+    else frases.push(RANGO_VEREDICTO[veredicto] > RANGO_VEREDICTO[primera!.veredicto]
+      ? "Va detrás porque ese día el tiempo pinta peor que en la primera."
+      : "Va detrás porque se ajusta un poco peor a tu ritmo que la primera.");
+    // El transporte no decide la ruta (no tenemos horarios ni paradas): se dice claro.
+    if (transporte === "transporte_publico") frases.push("Vas en transporte público y no sé si llega hasta la salida: compruébalo antes.");
+    return frases;
+  });
+}
+
+/** Aviso si la hora pedida es de hoy y ya ha pasado. */
+export function avisoHoraPasada(fecha: string, hora: string, ahora = new Date()): string {
+  const partes = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid", dateStyle: "short", timeStyle: "short" }).format(ahora);
+  const [hoy, ya] = partes.split(" ") as [string, string];
+  return fecha === hoy && hora < ya ? `Ojo: las ${hora} de hoy ya han pasado. Si ibas a salir más tarde o mañana, dímelo y lo recalculo.` : "";
+}
+
 export function decidir(r: WeatherSummary["resumen"], cielos: string[]): { veredicto: Veredicto; motivos: string[] } {
   const graves: string[] = [];
   if (cielos.some((c) => c.includes("tormenta"))) graves.push("Hay tormenta prevista en las horas de la ruta.");
@@ -132,6 +180,15 @@ export function decidir(r: WeatherSummary["resumen"], cielos: string[]): { vered
   const b = r.banderas;
   const dudas = b.riesgo_lluvia || b.viento_fuerte || b.calor || b.frio || b.poca_luz || cielos.some((c) => c.includes("nieve") || c.includes("helada"));
   return { veredicto: dudas ? "cuidado" : "ve", motivos: r.avisos };
+}
+
+type HoraPrevista = WeatherSummary["horas"][number];
+
+/** Si a la previsión le faltan datos, nunca se dice "ve". */
+export function exigirDatos(d: { veredicto: Veredicto; motivos: string[] }, horas: HoraPrevista[]): { veredicto: Veredicto; motivos: string[] } {
+  const incompleta = !horas.length || horas.some((h) => h.temp_c === null || h.viento_kmh === null || (h.precip_mm === null && h.prob_lluvia_pct === null));
+  if (!incompleta) return d;
+  return { veredicto: d.veredicto === "ve" ? "cuidado" : d.veredicto, motivos: [...d.motivos, "A la previsión le faltan datos: compruébala en AEMET antes de salir."] };
 }
 
 type Cond = { campo: string; op: string; valor: unknown };

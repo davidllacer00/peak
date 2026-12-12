@@ -1,5 +1,6 @@
 import { SITE } from "@/lib/peak/site";
 import { Logo } from "./Logo";
+import { CreditosFotos } from "./ui/Foto";
 
 export function Footer() {
   return (
@@ -21,6 +22,7 @@ export function Footer() {
           <p className="mt-2">{SITE.repoUrl ? <a className="underline" href={SITE.repoUrl}>Repositorio en GitHub</a> : "Repositorio en GitHub: próximamente"}</p>
         </div>
       </div>
+      <CreditosFotos />
     </footer>
   );
 }

@@ -18,7 +18,7 @@ type Session = { sendUserMessage: (text: string) => void; endSession: () => Prom
 
 type ClientTools = Record<string, (params: Record<string, unknown>) => Promise<string>>;
 
-export function AgentPanel({ clientTools }: { clientTools?: ClientTools }) {
+export function AgentPanel({ clientTools, preguntas = CHIPS }: { clientTools?: ClientTools; preguntas?: string[] }) {
   const [status, setStatus] = useState<Status>("idle");
   const [textOnly, setTextOnly] = useState(false);
   const [notice, setNotice] = useState("");
@@ -146,7 +146,7 @@ export function AgentPanel({ clientTools }: { clientTools?: ClientTools }) {
         {messages.length === 0 && <li className="text-ink-soft">Aquí saldrá la conversación.</li>}
         {messages.map((m) => (
           <li key={m.id} className={`flex ${m.me ? "justify-end" : ""}`}>
-            <p className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.me ? "bg-house text-on-dark" : "bg-mint"}`}>
+            <p className={`max-w-[85%] [overflow-wrap:anywhere] rounded-2xl px-4 py-2 ${m.me ? "bg-house text-on-dark" : "bg-mint"}`}>
               <span className="sr-only">{m.me ? "Tú: " : "PEAK: "}</span>{m.text}
             </p>
           </li>
@@ -154,7 +154,7 @@ export function AgentPanel({ clientTools }: { clientTools?: ClientTools }) {
       </ul>
 
       <ul aria-label="Preguntas sugeridas" className="mt-4 flex flex-wrap gap-2">
-        {CHIPS.map((chip) => (
+        {preguntas.map((chip) => (
           <li key={chip}>
             <button type="button" disabled={!ready || status === "connecting"} onClick={() => send(chip)}
               className="chip py-1 text-left text-sm !font-medium disabled:cursor-not-allowed disabled:opacity-60">
