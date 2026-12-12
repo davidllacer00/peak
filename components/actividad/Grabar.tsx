@@ -136,7 +136,7 @@ function Grabacion({ ejemplo, añadida, carga, recorrido, marco, yo, otra, eligi
       <div className="ticket p-3">
         {cerrada ? <div className="flex flex-wrap justify-center gap-2">
           {fase === "guardada" ? <>
-            <Link href="/perfil" prefetch={false} className="btn btn-primary">Ir a mi perfil</Link>
+            <Link href="/perfil#actividad" prefetch={false} className="btn btn-primary">Ver historial</Link>
             <button type="button" className="btn btn-outline" onClick={otra}>Nueva grabación</button>
           </> : <>
             <button type="button" className="btn btn-primary" onClick={guardar}>Guardar en la demo</button>
