@@ -1,16 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { Icono } from "@/components/iconos";
-import { Avatar } from "@/components/ui/Avatar";
 import { Foto } from "@/components/ui/Foto";
 import { INICIOS } from "@/lib/catalogo";
 import { RUTAS_DEMO } from "@/lib/demo/datos";
 import { usePreferencias } from "@/lib/preferencias";
 import { distancia } from "@/lib/unidades";
 import { useDemo } from "@/lib/demo/estado";
-import { PUBLICACIONES, alternar, fechaCorta, idLocal, personasPorId, rutasPorId, type Publicacion } from "@/lib/demo/social";
+import { PUBLICACIONES, alternar, idLocal, personasPorId, rutasPorId, type Publicacion } from "@/lib/demo/social";
+import { CLAVE_PUBLICACIONES } from "@/lib/demo/publicar";
+import { CabeceraPublicacion, ContenidoPublicacion } from "./publicar/TarjetaPublicacion";
 import { EnlaceRuta, Seguir, enlaceRuta } from "./Controles";
 
 const SIN_PUBLICACIONES: Publicacion[] = [];
@@ -73,21 +74,10 @@ function Entrada({ publicacion, gustado, cambiarMeGusta }: {
   }
 
   return (
-    <article className="ticket space-y-4 p-4 sm:p-6" aria-labelledby={`${id}-autor`}>
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Avatar nombre={autor?.nombre ?? "Tú"} color={autor?.color} />
-          <div className="min-w-0">
-            <h2 id={`${id}-autor`} className="text-lg">{autor?.nombre ?? "Tú"}</h2>
-            <p className="text-sm text-ink-soft">
-              {autor ? "Perfil de ejemplo · " : "Publicación local · "}
-              <time dateTime={publicacion.fecha}>{fechaCorta(publicacion.fecha)}</time>
-            </p>
-          </div>
-        </div>
-        {autor && <Seguir id={autor.id} nombre={autor.nombre} />}
-      </header>
-      <p className="whitespace-pre-wrap wrap-anywhere">{publicacion.texto}</p>
+    <article id={publicacion.id} className="ticket scroll-mt-24 space-y-4 p-4 sm:p-6" aria-labelledby={`${id}-autor`}>
+      <CabeceraPublicacion publicacion={publicacion} id={`${id}-autor`} nombre={autor?.nombre} color={autor?.color}
+        accion={autor && <Seguir id={autor.id} nombre={autor.nombre} />} />
+      <ContenidoPublicacion publicacion={publicacion} />
       {ruta && <EnlaceRuta ruta={ruta} ilustrado />}
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className="chip min-h-11 gap-2 text-sm" aria-pressed={gustado} onClick={cambiarMeGusta}>
@@ -153,7 +143,21 @@ function RutasDeEjemplo() {
 }
 
 export function Novedades() {
-  const [publicaciones] = useDemo("comunidad:publicaciones", SIN_PUBLICACIONES);
+  const [publicaciones, , listo] = useDemo(CLAVE_PUBLICACIONES, SIN_PUBLICACIONES);
+  useEffect(() => {
+    if (!listo) return;
+    function irAPublicacion() {
+      const id = window.location.hash.slice(1);
+      const destino = id ? document.getElementById(id) : null;
+      if (destino instanceof HTMLElement) destino.scrollIntoView({ block: "start" });
+    }
+    const cuadro = requestAnimationFrame(irAPublicacion);
+    window.addEventListener("hashchange", irAPublicacion);
+    return () => {
+      cancelAnimationFrame(cuadro);
+      window.removeEventListener("hashchange", irAPublicacion);
+    };
+  }, [listo]);
   const [meGusta, fijarMeGusta] = useDemo("comunidad:me-gusta", SIN_ME_GUSTA);
   return (
     <div className="min-w-0 space-y-5">
@@ -165,45 +169,5 @@ export function Novedades() {
         ))}
       </div>
     </div>
-  );
-}
-
-/** El formulario de publicar. Vive en /publicar, donde lleva el «+» de la cabecera. */
-export function Publicar() {
-  const [, fijarPublicaciones] = useDemo("comunidad:publicaciones", SIN_PUBLICACIONES);
-  const [borrador, fijarBorrador] = useState("");
-  const [aviso, fijarAviso] = useState("");
-  const [rutaElegida, fijarRutaElegida] = useState("");
-
-  function publicar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    const texto = borrador.trim();
-    if (!texto) return;
-    const publicacion = { id: idLocal(), texto, fecha: new Date().toISOString(), ...(rutaElegida && { ruta: rutaElegida }) };
-    fijarPublicaciones((actuales) => [publicacion, ...actuales]);
-    fijarBorrador("");
-    fijarRutaElegida("");
-    fijarAviso("Publicación guardada.");
-  }
-
-  return (
-    <form className="ticket space-y-3 p-4 sm:p-6" onSubmit={publicar}>
-      <h2 className="text-xl"><label htmlFor="publicacion">¿Qué tal la ruta?</label></h2>
-      <textarea id="publicacion" className="field w-full resize-y rounded-field py-3" rows={3}
-        placeholder="Cuenta algo de tu salida" maxLength={320} value={borrador}
-        onChange={(evento) => { fijarBorrador(evento.target.value); fijarAviso(""); }} />
-      <label className="block text-sm font-bold">¿Qué ruta?
-        <select className="field mt-1 w-full" value={rutaElegida} onChange={(evento) => fijarRutaElegida(evento.target.value)}>
-          <option value="">Ninguna en concreto</option>
-          {RUTAS_DEMO.map((ruta) => <option key={ruta.id} value={ruta.id}>{ruta.nombre}</option>)}
-        </select>
-      </label>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-ink-soft">Solo en este navegador · {borrador.length}/320</p>
-        <button type="submit" className="btn btn-primary" disabled={!borrador.trim()}>Publicar</button>
-      </div>
-      <p role="status" className={aviso ? "text-sm text-accent" : "sr-only"}>{aviso}</p>
-      {aviso && <Link href="/comunidad" prefetch={false} className="chip">Verla en Comunidad</Link>}
-    </form>
   );
 }

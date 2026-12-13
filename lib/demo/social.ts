@@ -1,3 +1,4 @@
+import type { DatosRecorrido, Experiencia, MedioPublicacion, VISIBILIDADES } from "./publicar";
 import { PERSONAS, RUTAS_DEMO } from "./datos";
 
 export const personasPorId = new Map(PERSONAS.map((persona) => [persona.id, persona]));
@@ -18,6 +19,12 @@ export interface Publicacion {
   texto: string;
   ruta?: string;
   fecha: string;
+  titulo?: string;
+  valoracion?: number;
+  dificultad?: Exclude<Experiencia["dificultad"], "">;
+  recorrido?: DatosRecorrido;
+  medios?: MedioPublicacion[];
+  visibilidad?: typeof VISIBILIDADES[number];
 }
 
 export const PUBLICACIONES: Publicacion[] = [
