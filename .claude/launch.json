@@ -1,6 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "peak", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "/Users/davidllacer/Claude/MBA AI Project/PEAK", "run", "dev"], "port": 3000 }
+    { "name": "peak", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 }
   ]
 }

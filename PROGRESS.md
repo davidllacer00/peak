@@ -1,9 +1,9 @@
-# PEAK · avance del Product MVP (rama `producto/mvp`)
+# PEAK · avance
 
 ## Decisiones
 - Sin cambios de base de datos: preferencias, planificaciones y estados demo se guardan en el navegador (`localStorage`). `perfil_usuario` existe en las migraciones del motor, sin aplicar en el proyecto compartido: es el camino a real.
 - No se envían las preferencias a ElevenLabs ni a otros terceros; las usa el asesor escrito (reglas propias).
-- Navegación en 5 áreas: Para ti `/` · Explorar `/rutas` · Actividad `/actividad` · Comunidad `/comunidad` · Mi PEAK `/cuenta`. Las direcciones anteriores se mantienen.
+- Navegación en 5 áreas: Para ti `/` · Explorar `/rutas` · Actividad `/actividad` · Comunidad `/comunidad` · Mi perfil `/perfil`. Las direcciones anteriores se mantienen.
 - Demos bajo el prefijo `peak:demo:`; se reinician desde `/demo`. Nunca escriben en Supabase.
 
 ## Estado
@@ -17,8 +17,8 @@ Todos los módulos M01–M17 están implementados y navegables. El detalle por f
 - Revisión independiente (14 fallos corregidos) y rendimiento comparado.
 
 ## Pendiente
-- Revisión en http://localhost:3000. Con OK: fusionar `producto/mvp` en `main`.
+- Subir a GitHub y desplegar en Vercel (variables de `.env.example`).
+- Aplicar en Supabase las migraciones del catálogo de rutas y cargarlas.
 - Sin probar: correo de recuperación real, registro real, voz con micrófono, GPS andando, móvil físico, lector de pantalla.
-- No se ha subido, fusionado ni publicado nada.
 
 Informe: `docs/informe-mvp.md`.
