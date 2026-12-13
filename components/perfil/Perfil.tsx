@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ACTIVIDADES, totales } from "@/lib/demo/datos";
 import { sumar, useHechas } from "@/lib/hechas";
 import { useFavoritas } from "@/lib/peak/favoritas";
 import { AVATARES, EXPERIENCIAS, RITMOS } from "@/lib/preferencias";
@@ -11,7 +10,6 @@ import { Icono } from "../iconos";
 import { Avatar } from "../ui/Avatar";
 import { Fila } from "../ui/Fila";
 import { Foto } from "../ui/Foto";
-import { DemoMarca, SoloConDemos } from "../ui/DemoMarca";
 import { Pantalla } from "../ui/Pantalla";
 import { Gustos, Monte, Presentacion, useCampos } from "./Campos";
 
@@ -29,7 +27,6 @@ export function Perfil() {
   const v = campos.valor;
   const hechas = useHechas();
   const mias = sumar(hechas);
-  const ejemplo = totales(ACTIVIDADES);
   const nombre = v.nombre.trim() || "Senderista";
   const rasgos = [EXPERIENCIAS.find(([k]) => k === v.experiencia)?.[1], RITMOS.find(([k]) => k === v.nivel)?.[1] && `Ritmo ${RITMOS.find(([k]) => k === v.nivel)![1].toLowerCase()}`, ...v.zonas].filter(Boolean);
 
@@ -41,13 +38,8 @@ export function Perfil() {
           <span className="inline-block rounded-full border-4 border-white"><Avatar nombre={nombre} color={AVATARES[v.avatar] ?? AVATARES[0]} className="size-24 text-3xl" /></span>
           <h2 className="mt-2 text-2xl [overflow-wrap:anywhere]">{nombre}</h2>
           <p className="text-ink-soft">{rasgos.length ? rasgos.join(" · ") : "Aún no me has contado cómo andas."}</p>
-          {hechas.length > 0 ? <>
-            <Cifras datos={mias} unidades={v.unidades} />
-            <p className="mt-2 text-xs text-ink-soft">Tus rutas marcadas como hechas. Distancia y subida según la ficha.</p>
-          </> : <SoloConDemos>
-            <Cifras datos={ejemplo} unidades={v.unidades} />
-            <div className="mt-2"><DemoMarca>Cifras de ejemplo, no son tuyas</DemoMarca></div>
-          </SoloConDemos>}
+          <Cifras datos={mias} unidades={v.unidades} />
+          <p className="mt-2 text-xs text-ink-soft">Cuentan las rutas que marques como hechas. Distancia y subida según la ficha.</p>
         </div>
       </section>
 

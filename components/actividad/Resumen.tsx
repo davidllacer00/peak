@@ -8,10 +8,10 @@ import { Segmentos } from "@/components/ui/Segmentos";
 import { INICIOS } from "@/lib/catalogo";
 import { DatosRuta } from "@/components/DatosRuta";
 import { Barras } from "@/components/ui/Barras";
-import { DemoMarca, SoloConDemos } from "@/components/ui/DemoMarca";
-import { agruparDistancia, filtrarActividades, GRABACIONES_INICIALES, PERIODOS, type Periodo } from "@/lib/demo/actividad";
-import { ACTIVIDADES, HOY_DEMO, totales } from "@/lib/demo/datos";
-import { useDemo } from "@/lib/demo/estado";
+import { agruparDistancia, filtrarActividades, PERIODOS, type Periodo } from "@/lib/demo/actividad";
+import { useActividades } from "@/lib/actividad-hechas";
+import { totales } from "@/lib/demo/datos";
+import { hoy } from "@/lib/hechas";
 import { usePreferencias } from "@/lib/preferencias";
 import { distancia } from "@/lib/unidades";
 import { duracion, enUnidades, numero, ritmo } from "./formato";
@@ -22,27 +22,22 @@ const agrupacion = { Semana: "día", Mes: "semana", Año: "mes", Todo: "año" };
 
 /** Tu actividad, dentro del perfil. */
 export function Resumen() {
-  return <SoloConDemos>
-    <section id="actividad" aria-labelledby="mi-actividad" className="scroll-mt-20 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="mi-actividad" className="text-2xl">Mi actividad</h2>
-        <DemoMarca />
-      </div>
-      <ResumenDemo />
-    </section>
-  </SoloConDemos>;
+  return <section id="actividad" aria-labelledby="mi-actividad" className="scroll-mt-20 space-y-3">
+    <h2 id="mi-actividad" className="text-2xl">Mi actividad</h2>
+    <Cuerpo />
+  </section>;
 }
 
-function ResumenDemo() {
+function Cuerpo() {
   const [periodo, setPeriodo] = useState<Periodo>("Mes");
   const [seleccion, setSeleccion] = useState<string>();
-  const [grabaciones] = useDemo("actividades", GRABACIONES_INICIALES);
+  const actividades = useActividades();
+  const fechaDeHoy = hoy();
   const { preferencias: { unidades } } = usePreferencias();
-  const lista = filtrarActividades([...grabaciones, ...ACTIVIDADES], periodo);
+  const lista = filtrarActividades(actividades, periodo, fechaDeHoy);
   const total = totales(lista);
   const activa = lista.find((actividad) => actividad.id === seleccion);
-  const simuladas = new Set(grabaciones.map(({ id }) => id));
-  const barras = agruparDistancia(lista, periodo).map(({ etiqueta, valor }) => ({ etiqueta, valor: enUnidades(valor, unidades) }));
+  const barras = agruparDistancia(lista, periodo, fechaDeHoy).map(({ etiqueta, valor }) => ({ etiqueta, valor: enUnidades(valor, unidades) }));
 
   const maximo = Math.max(1, ...barras.map(({ valor }) => valor));
   const cifras = [
@@ -60,7 +55,7 @@ function ResumenDemo() {
           <Segmentos titulo="Periodo" opciones={opciones} valor={periodo}
             elegir={(opcion) => { setPeriodo(opcion); setSeleccion(undefined); }} />
         </div>
-        <p className="text-sm text-ink-soft">Hasta el {fecha.format(new Date(HOY_DEMO))}</p>
+        <p className="text-sm text-ink-soft">Hasta el {fecha.format(new Date(fechaDeHoy))}</p>
       </div>
       <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
         {cifras.map(({ titulo, valor }) => <div key={titulo} className="ticket min-w-0 px-3 py-2">
@@ -97,7 +92,6 @@ function ResumenDemo() {
             titulo={actividad.ruta.nombre}
             className="[&>span:nth-child(2)>span]:whitespace-normal [&>span:nth-child(2)>span]:wrap-anywhere"
             detalle={<><time dateTime={actividad.fecha}>{fecha.format(new Date(actividad.fecha))}</time>
-              {simuladas.has(actividad.id) && " · simulada"}
               <span className="block">{distancia(actividad.km, unidades)} · +{numero(actividad.desnivelM)} m · {duracion(actividad.minutos)}</span></>}
             fin={<span className={activa?.id === actividad.id ? "rotate-90" : ""}>
               <Icono nombre="flecha" /><span className="sr-only">{activa?.id === actividad.id ? "Ocultar detalle" : "Ver detalle"}</span>

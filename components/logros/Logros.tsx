@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { Icono } from "@/components/iconos";
 import { Anillo } from "@/components/ui/Anillo";
-import { ACTIVIDADES } from "@/lib/demo/datos";
+import { useActividades } from "@/lib/actividad-hechas";
+import { hoy } from "@/lib/hechas";
 import { useDemo } from "@/lib/demo/estado";
 import { calcularLogros } from "@/lib/demo/logros";
 import { usePreferencias } from "@/lib/preferencias";
 import { distancia } from "@/lib/unidades";
 
-const progreso = calcularLogros(ACTIVIDADES);
 const METAS = [20, 25, 30];
 const FORMATO = new Intl.NumberFormat("es-ES");
 type Filtro = "Todas" | "Conseguidas" | "Pendientes";
@@ -35,7 +35,7 @@ const COLORES = {
   sierras: "bg-[#446037]", racha: "bg-[#8a5336]", cumbre: "bg-[#375759]", horizonte: "bg-[#604868]",
 };
 const CANDADO = "M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4 M12 15v2";
-type Insignia = (typeof progreso.insignias)[number];
+type Insignia = ReturnType<typeof calcularLogros>["insignias"][number];
 
 function Medidor({ titulo, valor, maximo }: { titulo: string; valor: number; maximo: number }) {
   return (
@@ -50,6 +50,8 @@ function Medidor({ titulo, valor, maximo }: { titulo: string; valor: number; max
 }
 
 export function Logros() {
+  const actividades = useActividades();
+  const progreso = calcularLogros(actividades, hoy());
   const [filtro, fijarFiltro] = useState<Filtro>("Todas");
   const [seleccion, fijarSeleccion] = useState<Insignia["id"]>();
   const [meta, fijarMeta] = useDemo("logros:meta-rutas", METAS[0] ?? 20);

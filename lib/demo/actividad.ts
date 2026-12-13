@@ -7,10 +7,9 @@ export type Periodo = typeof PERIODOS[number];
 export const GRABACIONES_INICIALES: Actividad[] = [];
 
 const DIA = 86_400_000;
-const hoy = Date.parse(HOY_DEMO);
 const fechaISO = (dia: number) => new Date(dia).toISOString().slice(0, 10);
 const mes = new Intl.DateTimeFormat("es-ES", { month: "short", timeZone: "UTC" });
-const desde = (periodo: Periodo) => {
+const desde = (periodo: Periodo, hoy: number) => {
   const fecha = new Date(hoy);
   if (periodo === "Semana") return hoy - ((fecha.getUTCDay() + 6) % 7) * DIA;
   if (periodo === "Mes") return Date.UTC(fecha.getUTCFullYear(), fecha.getUTCMonth(), 1);
@@ -18,18 +17,20 @@ const desde = (periodo: Periodo) => {
   return -Infinity;
 };
 
-export function filtrarActividades(lista: Actividad[], periodo: Periodo) {
+export function filtrarActividades(lista: Actividad[], periodo: Periodo, referencia = HOY_DEMO) {
+  const hoy = Date.parse(referencia);
   return lista.filter(({ fecha }) => {
     const dia = Date.parse(fecha);
-    return dia >= desde(periodo) && dia <= hoy;
+    return dia >= desde(periodo, hoy) && dia <= hoy;
   }).sort((a, b) => b.fecha.localeCompare(a.fecha));
 }
 
-export function agruparDistancia(lista: Actividad[], periodo: Periodo) {
+export function agruparDistancia(lista: Actividad[], periodo: Periodo, referencia = HOY_DEMO) {
+  const hoy = Date.parse(referencia);
   const grupos = new Map<string, { etiqueta: string; valor: number }>();
   const inicio = periodo === "Todo"
     ? Math.min(hoy, ...lista.map(({ fecha }) => Date.parse(fecha)))
-    : desde(periodo);
+    : desde(periodo, hoy);
 
   function grupo(dia: number): [string, string] {
     const fecha = new Date(dia);

@@ -105,6 +105,8 @@ const VEREDICTO: Record<Veredicto, { titulo: string; clase: string }> = {
 const horas = (min: number) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")} min`;
 const num = (n: number) => Math.round(n).toLocaleString("es-ES");
 
+const SIN_VOZ = "La voz no está disponible ahora mismo. Escríbeme aquí y seguimos igual.";
+
 export function Advisor() {
   const { preferencias } = usePreferencias();
   const [plan, setPlan] = useState<Plan>({});
@@ -167,6 +169,7 @@ export function Advisor() {
     }
     try {
       const { Conversation } = await import("@elevenlabs/client");
+      let contestado = false;
       const creada = await Conversation.startSession({
         agentId: ASESOR_AGENT_ID,
         clientTools: {
@@ -181,10 +184,18 @@ export function Advisor() {
           },
         },
         onMessage: ({ message, source }) => {
+          if (source === "ai") contestado = true;
           // El agente intercala marcas de entonación, tipo [warmly]: no se enseñan.
           if (mio === intentoVoz.current) decir(source !== "ai", message.replace(/\[[a-z ]{2,30}\]\s*/gi, ""));
         },
-        onDisconnect: () => { if (mio === intentoVoz.current) { voz.current = null; setLlamada("no"); } },
+        onDisconnect: () => {
+          if (mio !== intentoVoz.current) return;
+          voz.current = null;
+          setLlamada("no");
+          // Si el servicio cuelga sin haber dicho nada (sin créditos, agente no disponible), se avisa:
+          // si no, el botón vuelve sin explicación. Colgar tú no pasa por aquí.
+          if (!contestado) decir(false, SIN_VOZ);
+        },
       });
       if (mio !== intentoVoz.current) { await creada.endSession(); return; }
       voz.current = creada;
@@ -192,7 +203,7 @@ export function Advisor() {
     } catch {
       if (mio !== intentoVoz.current) return;
       setLlamada("no");
-      decir(false, "No he podido conectar la voz. Revisa la cobertura o escríbeme y seguimos igual.");
+      decir(false, SIN_VOZ);
     }
   }
 
