@@ -2,7 +2,7 @@
 import { NIVELES, type Nivel } from "./niveles";
 
 export interface RutaCatalogo {
-  id: string; nombre: string; zona: string; km: number; desnivelM: number; duracionMin: number; circular: boolean;
+  id: string; nombre: string; zona: string; km: number; desnivelM: number; duracionMin: number; circular: boolean; altitudMaxM?: number;
 }
 export interface Gustos { nivel: "" | Nivel; zonas: string[]; tipos: string[]; }
 export type Recomendacion = { ruta: RutaCatalogo; motivos: string[] };

@@ -24,7 +24,14 @@ export function ModoDemo() {
     entradilla="Así se verá lo que aún no está construido. Las rutas son reales; las personas, actividades y mensajes, inventados.">
     <div className="ticket space-y-4 p-5">
       <Interruptor titulo="Enseñar las demostraciones" detalle="Si las apagas, esas pantallas avisan de que aún no funcionan." activo={activas} cambiar={fijar} />
-      <button type="button" className="btn btn-outline" onClick={() => { reiniciarDemos(); setAviso("Demos como el primer día."); }}>Reiniciar las demos</button>
+      <button type="button" className="btn btn-outline" onClick={async () => {
+        try {
+          await reiniciarDemos();
+          setAviso("Demos como el primer día.");
+        } catch {
+          setAviso("No se pudieron borrar los archivos de las demos en este navegador.");
+        }
+      }}>Reiniciar las demos</button>
       <p role="status">{aviso}</p>
     </div>
     <ul className="space-y-3">

@@ -15,12 +15,13 @@ function leer(clave: string): string | null {
   }
 }
 
-export function guardarLocal(clave: string, valor: unknown) {
+export function guardarLocal(clave: string, valor: unknown, persistente = false) {
   const texto = JSON.stringify(valor);
   try {
     window.localStorage.setItem(clave, texto);
     memoria.delete(clave);
-  } catch {
+  } catch (error) {
+    if (persistente) throw error;
     memoria.set(clave, texto);
   }
   window.dispatchEvent(new Event(evento));
@@ -73,13 +74,13 @@ export function interpretar<T>(texto: string | null, inicial: T): T {
 }
 
 /** `inicial` debe ser una constante estable (definida fuera del componente). `listo` es false en el servidor. */
-export function useLocal<T>(clave: string, inicial: T) {
+export function useLocal<T>(clave: string, inicial: T, persistente = false) {
   const texto = useSyncExternalStore(suscribir, () => leer(clave), () => undefined);
   const listo = texto !== undefined;
   const valor = useMemo(() => interpretar(texto ?? null, inicial), [texto, inicial]);
   const fijar = useCallback((siguiente: T | ((actual: T) => T)) => {
     const actual = interpretar(leer(clave), inicial);
-    guardarLocal(clave, typeof siguiente === "function" ? (siguiente as (a: T) => T)(actual) : siguiente);
-  }, [clave, inicial]);
+    guardarLocal(clave, typeof siguiente === "function" ? (siguiente as (a: T) => T)(actual) : siguiente, persistente);
+  }, [clave, inicial, persistente]);
   return [valor, fijar, listo] as const;
 }

@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 import { Pagina } from "@/components/Pagina";
-import { Publicar } from "@/components/comunidad/Novedades";
-import { DemoMarca, SoloConDemos } from "@/components/ui/DemoMarca";
-import { Pantalla } from "@/components/ui/Pantalla";
+import { AsistentePublicacion } from "@/components/comunidad/publicar/AsistentePublicacion";
+import { SoloConDemos } from "@/components/ui/DemoMarca";
 
 export const metadata: Metadata = { title: "Publicar" };
 
 export default function Page() {
   return (
     <Pagina>
-      <Pantalla area="publicar" titulo="Publicar" ancho="max-w-2xl" marca={<DemoMarca>No se envía a nadie</DemoMarca>}>
-        <SoloConDemos><Publicar /></SoloConDemos>
-      </Pantalla>
+      <SoloConDemos><AsistentePublicacion /></SoloConDemos>
     </Pagina>
   );
 }
