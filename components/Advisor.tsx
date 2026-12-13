@@ -10,8 +10,7 @@ import { ASESOR_AGENT_ID } from "@/lib/peak/site";
 import type { RouteDetail } from "@/lib/peak/types";
 import type { WeatherSummary } from "@/lib/weather-summary";
 import { LogoMark } from "./Logo";
-import { AVATARES, usePreferencias } from "@/lib/preferencias";
-import { Avatar } from "./ui/Avatar";
+import { usePreferencias } from "@/lib/preferencias";
 
 const RoutesMap = dynamic(() => import("./RoutesMap"), { ssr: false });
 
@@ -263,12 +262,6 @@ export function Advisor() {
   return (
     <section id="asesor" aria-labelledby="asesor-titulo" className="scroll-mt-20">
       <div className="mx-auto max-w-6xl space-y-3 px-4 pt-2 pb-3 sm:pt-8">
-        {/* En móvil, fila con tu avatar como en la captura; en escritorio ya está en la barra lateral. */}
-        <div className="flex items-center gap-3 md:hidden">
-          <Link prefetch={false} href="/perfil" aria-label="Tu perfil"><Avatar nombre={nombre || "PEAK"} color={AVATARES[preferencias.avatar] ?? AVATARES[0]} className="size-11 text-sm" /></Link>
-          <p className="mr-auto text-sm leading-tight"><span className="block text-ink-soft">Rutas en</span><strong>Comunitat Valenciana</strong></p>
-          <Link prefetch={false} href="/rutas" className="icon-btn" aria-label="Ver el mapa de rutas"><Icono nombre="mapa" /></Link>
-        </div>
         <header>
           <h1 id="asesor-titulo" className="text-4xl [overflow-wrap:anywhere] sm:text-5xl">{nombre ? `Hola, ${nombre}` : "Hola"} <span aria-hidden="true">👋</span></h1>
           <p className="mt-1 text-ink-soft sm:text-lg">Hazle caso al Tío Pepe, los montañeros no tienen ni idea</p>
