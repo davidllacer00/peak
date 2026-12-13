@@ -54,7 +54,7 @@ function DescargasDemo() {
           const descargando = enCurso?.id === ruta.id;
           const porcentaje = Math.floor(progreso * 100);
           return <li key={ruta.id} className="space-y-2">
-            <Fila media={<Foto zona={ruta.zona} coordenada={INICIOS[ruta.id]} mini className="size-14 shrink-0 rounded-2xl" />}
+            <Fila media={<Foto ruta={ruta.id} zona={ruta.zona} coordenada={INICIOS[ruta.id]} mini className="size-14 shrink-0 rounded-2xl" />}
               titulo={ruta.nombre}
               className="[&>span:nth-child(2)>span]:whitespace-normal [&>span:nth-child(2)>span]:wrap-anywhere"
               detalle={<>{ruta.mb} MB estimados · {distancia(ruta.km, preferencias.unidades)}</>}

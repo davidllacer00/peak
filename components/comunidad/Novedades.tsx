@@ -130,7 +130,7 @@ function RutasDeEjemplo() {
       <ul className="flex min-w-0 snap-x gap-3 overflow-x-auto pb-2">
         {RUTAS_DEMO.slice(0, 4).map((ruta) => <li key={ruta.id} className="w-40 shrink-0 snap-start sm:w-52">
           <Link href={enlaceRuta(ruta.id)} prefetch={false} className="ticket block overflow-hidden hover:underline">
-            <Foto zona={ruta.zona} coordenada={INICIOS[ruta.id]} mini className="h-24 w-full sm:h-28" />
+            <Foto ruta={ruta.id} zona={ruta.zona} coordenada={INICIOS[ruta.id]} mini className="h-24 w-full sm:h-28" />
             <span className="block p-2 text-sm">
               <strong className="block leading-snug">{ruta.nombre}</strong>
               <span className="text-xs text-ink-soft">{ruta.zona} · {distancia(ruta.km, preferencias.unidades)}</span>

@@ -93,7 +93,7 @@ function ResumenDemo() {
       <ul className="space-y-2">
         {lista.map((actividad) => <li key={actividad.id}>
           <Fila onClick={() => setSeleccion(activa?.id === actividad.id ? undefined : actividad.id)}
-            media={<Foto zona={actividad.ruta.zona} coordenada={INICIOS[actividad.ruta.id]} mini className="size-14 shrink-0 rounded-2xl" />}
+            media={<Foto ruta={actividad.ruta.id} zona={actividad.ruta.zona} coordenada={INICIOS[actividad.ruta.id]} mini className="size-14 shrink-0 rounded-2xl" />}
             titulo={actividad.ruta.nombre}
             className="[&>span:nth-child(2)>span]:whitespace-normal [&>span:nth-child(2)>span]:wrap-anywhere"
             detalle={<><time dateTime={actividad.fecha}>{fecha.format(new Date(actividad.fecha))}</time>
