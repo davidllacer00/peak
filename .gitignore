@@ -38,5 +38,3 @@ data/tmp/
 # capturas de revisión (solo en local)
 docs/capturas/
 
-# fotos propias de cada ruta: copias locales, sin permiso de publicación comprobado
-public/portadas/

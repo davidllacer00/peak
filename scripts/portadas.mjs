@@ -1,7 +1,7 @@
 // Copias ligeras de las portadas de cada ruta a partir de la carpeta de fotos (que no se toca).
 //   node scripts/portadas.mjs ["../PEAK-Fotos-rutas"]
 // Las imágenes van a public/portadas/ (fuera de git: no tienen permiso de publicación comprobado)
-// y sus fuentes a data/portadas.json. La web solo las usa con NEXT_PUBLIC_PORTADAS_PROPIAS=1.
+// y sus fuentes a data/portadas.json. La web las usa salvo con NEXT_PUBLIC_PORTADAS_PROPIAS=0.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
