@@ -60,7 +60,7 @@ export function Bienvenida() {
       {ultimo
         ? <Link href="/" prefetch={false} className="btn btn-primary w-full" onClick={terminar}>Ver mis rutas</Link>
         : <button type="button" className="btn btn-primary w-full" onClick={() => setPaso(paso + 1)}>Siguiente</button>}
-      <p className="text-center text-sm text-ink-soft">Tus respuestas se guardan solo en este navegador. No se envían a nadie.</p>
+      <p className="text-center text-sm text-ink-soft">Sin cuenta, tus respuestas se quedan en este navegador. Si entras con tu cuenta, se guardan también en ella.</p>
     </div>
   </div>;
 }

@@ -11,6 +11,7 @@ import { Favorita } from "./Favorita";
 import { MisRutas } from "./explorar/MisRutas";
 import { useEffect, useRef, useState } from "react";
 import { haversine } from "@/lib/geo";
+import { kmHastaRuta } from "@/lib/cercania";
 import { getRoute, getRoutes } from "@/lib/peak/api";
 import { DIFFICULTIES, DIFFICULTY_LABEL, type Difficulty, type RouteDetail, type RouteSummary } from "@/lib/peak/types";
 
@@ -59,6 +60,22 @@ function Listado({ inicios = {}, catalogo }: Props) {
   const [tanda, setTanda] = useState({ filtros: "", n: TANDA });
   const [detail, setDetail] = useState<{ id: string; route: RouteDetail | null } | null>(null);
 
+  // La lista sale de la más cercana a la más lejana: se pide la ubicación al entrar.
+  useEffect(() => {
+    if (!navigator.geolocation) return;
+    let fuera = false;
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        if (fuera) return;
+        setAqui([p.coords.latitude, p.coords.longitude]);
+        setAvisoCerca("Primero las más cercanas, en línea recta. Tu posición no se guarda.");
+      },
+      () => { if (!fuera) setAvisoCerca("Permite la ubicación y verás primero las rutas más cercanas."); },
+      { timeout: 10_000, maximumAge: 60_000 },
+    );
+    return () => { fuera = true; };
+  }, []);
+
   // El mapa y los datos solo se cargan cuando la sección se acerca a la pantalla.
   useEffect(() => {
     const el = sectionRef.current;
@@ -91,28 +108,15 @@ function Listado({ inicios = {}, catalogo }: Props) {
     && (!kind || (kind === "varios") === Boolean(r.multiDay))
     && plain(`${r.name} ${r.province ?? ""}`).includes(consulta)
   );
-  const lejos = (id: string) => aqui && inicios[id] ? kmEntre(aqui, inicios[id]) : Infinity;
-  if (aqui) visible.sort((a, b) => lejos(a.id) - lejos(b.id));
+  // Sin permiso de ubicación se quedan en el orden en que llegan.
+  if (aqui) {
+    const lejos = kmHastaRuta(aqui, inicios, catalogo);
+    visible.sort((a, b) => lejos(a) - lejos(b) || 0);
+  }
   const salidas = visible.flatMap((r) => inicios[r.id] ? [{ id: r.id, nombre: r.name, posicion: inicios[r.id]! }] : []);
   const filtros = JSON.stringify([difficulty, distance, kind, consulta, Boolean(aqui)]);
   const cuantas = tanda.filtros === filtros ? tanda.n : TANDA;
   const hayFiltros = Boolean(difficulty || distance || kind || query);
-
-  function cerca() {
-    if (aqui) { setAqui(undefined); setAvisoCerca(""); return; }
-    if (!navigator.geolocation) { setAvisoCerca("Este navegador no sabe dónde estás."); return; }
-    if (avisoCerca.startsWith("Buscando")) return;
-    setAvisoCerca("Buscando dónde estás…");
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        setAqui([p.coords.latitude, p.coords.longitude]);
-        setSelectedId(null);
-        setAvisoCerca("Primero las salidas más cercanas, en línea recta; las rutas sin medir van al final. Tu posición no se guarda (para pintar el mapa se piden a OpenStreetMap las imágenes de esa zona).");
-      },
-      () => setAvisoCerca("No he podido saber dónde estás. Revisa el permiso de ubicación."),
-      { timeout: 10_000, maximumAge: 60_000 },
-    );
-  }
 
   const activeId = visible.some((r) => r.id === selectedId) ? selectedId : (visible[0]?.id ?? null);
 
@@ -150,12 +154,11 @@ function Listado({ inicios = {}, catalogo }: Props) {
           ]} />
           <Chips titulo="Distancia" activo={distance} elegir={setDistance}
             opciones={DISTANCES.map((d, valor) => ({ valor, label: d.label }))} />
-          <button type="button" className="chip" aria-pressed={Boolean(aqui)} onClick={cerca}>Cerca de mí</button>
           <p role="status" className="text-sm text-ink-soft empty:hidden">{avisoCerca}</p>
         </div>
 
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <div ref={mapaRef} tabIndex={-1} aria-label="Mapa de la ruta seleccionada" role="region" className="ticket isolate h-80 scroll-mt-24 overflow-hidden sm:h-[28rem]">{near && <RoutesMap route={current} posicion={aqui} puntos={salidas} alElegir={setSelectedId} encuadrarPosicion />}</div>
+          <div ref={mapaRef} tabIndex={-1} aria-label="Mapa de la ruta seleccionada" role="region" className="ticket isolate h-80 scroll-mt-24 overflow-hidden sm:h-[28rem]">{near && <RoutesMap route={current} posicion={aqui} puntos={salidas} alElegir={setSelectedId} />}</div>
           <div className="ticket space-y-3 p-4" aria-live="polite">
             {current ? <>
               <h2 className="text-lg [overflow-wrap:anywhere]">{current.name}</h2>
@@ -193,7 +196,7 @@ function Listado({ inicios = {}, catalogo }: Props) {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {visible.slice(0, cuantas).map((r) => (
               <li key={r.id} className="min-w-0">
-                <RouteCard ruta={r} medida={medidas.get(r.id)} activa={r.id === activeId} aKm={aqui && inicios[r.id] ? lejos(r.id) : undefined} seleccionar={() => {
+                <RouteCard ruta={r} medida={medidas.get(r.id)} activa={r.id === activeId} aKm={aqui && inicios[r.id] ? kmEntre(aqui, inicios[r.id]!) : undefined} seleccionar={() => {
                   setSelectedId(r.id);
                   mapaRef.current?.focus({ preventScroll: true });
                   mapaRef.current?.scrollIntoView({ block: "start" });

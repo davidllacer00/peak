@@ -16,6 +16,9 @@ import { Favorita } from "./Favorita";
 import { FotoConCredito, useFotos } from "./FotosZona";
 import { LaHeHecho } from "./LaHeHecho";
 import { Icono, type NombreIcono } from "./iconos";
+import { ConsejosPepe } from "./ConsejosPepe";
+import { usePrevision } from "./usePrevision";
+import { equipoDeRuta } from "@/lib/consejos";
 import { MapaRuta } from "./MapaRuta";
 import { PerfilSubida } from "./PerfilSubida";
 import { TrackShape } from "./TrackShape";
@@ -34,6 +37,8 @@ export function FichaRuta({ id }: { id: string }) {
   const [pestana, setPestana] = useState<Pestana>("resumen");
   const paneles = useRef<HTMLDivElement>(null);
   const { preferencias: { unidades } } = usePreferencias();
+  // El día elegido vale para el resumen y para los consejos.
+  const prevision = usePrevision(id);
 
   async function compartir() {
     const url = window.location.href;
@@ -73,6 +78,8 @@ export function FichaRuta({ id }: { id: string }) {
     ["Tiempo", tiempo === undefined ? sinSenal : `${Math.floor(tiempo / 60)} h ${tiempo % 60} min`, "tiempo"],
     ruta.difficulty ? ["Dificultad", DIFFICULTY_LABEL[ruta.difficulty], "info"] : ["Altura máx.", altura === undefined ? sinSenal : `${numero(altura)} m`, "rutas"],
   ];
+
+  const datosConsejo = { id, zona: ruta.province ?? "", km: medida?.km ?? ruta.km, desnivelM: medida?.desnivelM, duracionMin: medida?.duracionMin, altitudMaxM: medida?.altitudMaxM, circular: medida?.circular, variosDias: ruta.multiDay };
 
   function descargar() {
     const url = URL.createObjectURL(new Blob([generarGpx(ruta!)], { type: "application/gpx+xml" }));
@@ -144,7 +151,10 @@ export function FichaRuta({ id }: { id: string }) {
         </button>
       </div>}
       <LaHeHecho ruta={{ ruta: id, nombre: ruta.name, zona: ruta.province ?? "", km: medida?.km ?? ruta.km, desnivelM: subida ?? 0 }} />
-      {medida && <Preparacion id={id} />}
+      {!cargandoMedida && (medida || tieneTrack) && <Preparacion id={id} resumen={{
+        prevision, verDetalle: () => ver("consejos"),
+        imprescindibles: equipoDeRuta(datosConsejo, prevision.datos?.equipo).filter((p) => p.prioridad === "imprescindible").map((p) => p.nombre),
+      }} />}
       {aviso}
     </div>
 
@@ -178,11 +188,8 @@ export function FichaRuta({ id }: { id: string }) {
       </div> : <p className="ticket p-5">{fotos || !coordenada ? "Aún no hay fotos de la zona." : "Buscando fotos de la zona…"}</p>)}
 
     <div hidden={pestana !== "consejos"} className="space-y-4">
-      <section className="ticket space-y-3 p-4">
-        <h2 className="text-xl">Lo que te diría Tío Pepe</h2>
-        {ruta.tips.length ? <ul className="list-disc space-y-2 pl-5">{ruta.tips.map((t, i) => <li key={i}>{t}</li>)}</ul> : <p>Aún no hay consejos para esta ruta.</p>}
-        {aviso}
-      </section>
+      <ConsejosPepe delEquipo={ruta.tips} ruta={datosConsejo} prevision={prevision} />
+      {aviso}
       <PreguntarPepe preguntas={[
         `Háblame de la ruta ${ruta.name}${ruta.province ? `, en ${ruta.province}` : ""}: ${numero(medida?.km ?? ruta.km)} km${subida == null ? "" : ` y ${numero(subida)} m de subida`}. ¿Qué me recomiendas?`,
         `¿Qué meto en la mochila para ${ruta.name}?`,

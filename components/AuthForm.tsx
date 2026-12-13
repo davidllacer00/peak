@@ -19,7 +19,7 @@ function explain(code: string | undefined): string {
 }
 
 export function AuthForm() {
-  const { guardar } = usePreferencias();
+  const { preferencias: { completado } } = usePreferencias();
   const [signUp, setSignUp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -67,7 +67,7 @@ export function AuthForm() {
             });
           }}>¿Has olvidado la contraseña?</button>}
           <p aria-hidden="true" className="flex items-center gap-3 text-sm text-ink-soft before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">o</p>
-          <Link href="/" prefetch={false} className="campo flex min-h-14 items-center justify-center font-bold" onClick={() => guardar({ completado: true })}>Continuar sin cuenta</Link>
+          <Link href={completado ? "/" : "/bienvenida"} prefetch={false} className="campo flex min-h-14 items-center justify-center font-bold">Continuar sin cuenta</Link>
           <button type="button" className="mt-auto min-h-11 w-full cursor-pointer pt-4 font-bold text-brand" onClick={() => cambiar(!signUp)}>
             {signUp ? "Ya tengo cuenta" : "Crear una cuenta"}
           </button>

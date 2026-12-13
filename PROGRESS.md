@@ -20,6 +20,8 @@ Todos los módulos M01–M17 están implementados y navegables. El detalle por f
 - Publicada en https://peak-gold-omega.vercel.app desde `davidllacer00/peak`. Las portadas propias están activas y sus permisos sin comprobar.
 - Base de datos nueva (cuenta propia, `guwndvanljhuqxffopdi`): tablas de viajes, perfil, favoritas y rutas hechas; direcciones de los correos apuntando a la web publicada.
 - Perfil, favoritas y «La he hecho» se copian a la cuenta (`lib/peak/cuenta.ts`). Probado con base de datos de mentira; falta probarlo con una cuenta real. Logros y «Mi actividad» siguen con datos de ejemplo.
+- Registro abierto sin confirmar correo (la recuperación de contraseña no llega a terceros).
+- Rutas ordenadas por cercanía; consejos de Tío Pepe por ruta, día y equipo (`lib/consejos.ts`). «Resumen» resume y «Consejos» detalla.
 - Aplicar en Supabase las migraciones del catálogo de rutas y cargarlas.
 - Sin probar: correo de recuperación real, registro real, voz con micrófono, GPS andando, móvil físico, lector de pantalla.
 

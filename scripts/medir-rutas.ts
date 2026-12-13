@@ -2,7 +2,8 @@
  * Mide una sola vez las rutas de un día (distancia, subida, duración) y lo guarda en
  * data/medidas-rutas.json, para que el asesor no tenga que pedir altitudes en cada consulta.
  * Altitudes: EU-DEM 25 m (Copernicus) vía api.opentopodata.org, máximo 1 petición por segundo.
- * Uso: npx tsx scripts/medir-rutas.ts
+ * Uso: npx tsx scripts/medir-rutas.ts            (mide todas de nuevo)
+ *      npx tsx scripts/medir-rutas.ts --faltan   (añade solo las que no están, sin tocar las demás)
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { medir, muestrear, unirRecorrido } from "../lib/asesor";
@@ -26,8 +27,10 @@ async function altitudes(puntos: { lat: number; lon: number }[]): Promise<number
 }
 
 async function main() {
-  const rutas = (await vivoRoutes()).filter((r) => !r.multiDay);
-  const salida: unknown[] = [];
+  const previas = JSON.parse(readFileSync("data/medidas-rutas.json", "utf8")) as { id: string }[];
+  const soloFaltan = process.argv.includes("--faltan");
+  const rutas = (await vivoRoutes()).filter((r) => !r.multiDay && !(soloFaltan && previas.some((p) => p.id === r.id)));
+  const salida: unknown[] = soloFaltan ? [...previas] : [];
   const fuera: string[] = [];
   for (const r of rutas) {
     try {
@@ -43,8 +46,7 @@ async function main() {
     }
   }
   // Si un servicio falla a medias, no se pisan los datos buenos.
-  const previas = (JSON.parse(readFileSync("data/medidas-rutas.json", "utf8")) as unknown[]).length;
-  if (salida.length < previas * 0.95) throw new Error(`Solo ${salida.length} de ${previas}: no se guarda. ${fuera.slice(0, 3).join("; ")}`);
+  if (salida.length < previas.length * 0.95) throw new Error(`Solo ${salida.length} de ${previas.length}: no se guarda. ${fuera.slice(0, 3).join("; ")}`);
   writeFileSync("data/medidas-rutas.json", JSON.stringify(salida, null, 1));
   console.log(`${salida.length} medidas, ${fuera.length} fuera`);
   console.log(fuera.join("\n"));
