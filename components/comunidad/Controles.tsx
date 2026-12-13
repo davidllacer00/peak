@@ -42,7 +42,7 @@ export function EnlaceRuta({ ruta, ilustrado = false }: { ruta: RutaDemo; ilustr
 
   return (
     <div className={ilustrado ? "overflow-hidden rounded-field bg-mint" : ""}>
-      {ilustrado && <Foto zona={ruta.zona} coordenada={INICIOS[ruta.id]} credito
+      {ilustrado && <Foto ruta={ruta.id} zona={ruta.zona} coordenada={INICIOS[ruta.id]} credito
         className="h-40 sm:h-52 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center" />}
       <Link href={enlaceRuta(ruta.id)} prefetch={false}
         className="flex min-h-11 items-center gap-2 rounded-field bg-mint px-3 py-2 text-ink hover:underline">

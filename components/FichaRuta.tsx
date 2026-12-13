@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { portadaDe } from "@/lib/portadas";
 import { useRef, useState } from "react";
 import { usePreferencias } from "@/lib/preferencias";
 import { distancia } from "@/lib/unidades";
@@ -93,12 +94,12 @@ export function FichaRuta({ id }: { id: string }) {
 
   return <article className="mx-auto max-w-4xl space-y-4 px-4 py-4 sm:py-8">
     <header className="relative overflow-hidden rounded-card shadow-card">
-      <Foto zona={ruta.province ?? undefined} coordenada={coordenada} alt="Paisaje de la zona" credito className="h-[21rem] sm:h-[27rem]" />
+      <Foto ruta={id} zona={ruta.province ?? undefined} coordenada={coordenada} alt="Paisaje de la zona" credito className="h-[21rem] sm:h-[27rem]" />
       <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4 pb-10 text-white sm:p-6 sm:pb-10">
         {ruta.province && <p className="text-sm font-bold">{ruta.province}</p>}
         <h1 className="text-2xl text-white [overflow-wrap:anywhere] sm:text-4xl">{ruta.name}</h1>
-        <p className="mt-1 text-sm">{medida ? `${medida.circular ? "Ruta circular" : "Ida y vuelta por el mismo camino"} · ` : ""}Foto de la zona, puede no ser del sendero</p>
+        <p className="mt-1 text-sm">{medida ? `${medida.circular ? "Ruta circular" : "Ida y vuelta por el mismo camino"} · ` : ""}{portadaDe(id) ? "Foto orientativa" : "Foto de la zona"}, puede no ser del sendero</p>
       </div>
       <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
         <Link href="/rutas" className="icon-btn" aria-label="Volver a rutas"><Icono nombre="volver" /></Link>
@@ -137,7 +138,7 @@ export function FichaRuta({ id }: { id: string }) {
           <span className="block text-sm font-bold">Ver recorrido</span>
         </button>
         <button type="button" onClick={() => ver("fotos")} className="relative h-32 cursor-pointer overflow-hidden rounded-card sm:h-40">
-          <Foto zona={ruta.province ?? undefined} coordenada={coordenada} mini className="size-full" />
+          <Foto ruta={id} zona={ruta.province ?? undefined} coordenada={coordenada} mini className="size-full" />
           <span className="absolute inset-x-0 bottom-0 bg-black/60 py-1 text-sm font-bold text-white">Ver fotos</span>
         </button>
       </div>}

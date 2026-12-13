@@ -37,7 +37,7 @@ export function TarjetaRuta({ ruta, motivo, fotoDeZona = true, inerte = false }:
   return <article ref={ref} inert={inerte} className="lift relative isolate h-[18rem] sm:h-[19rem] overflow-hidden rounded-card bg-house shadow-card">
     <div className="absolute inset-0">
       {/* El crédito va arriba para que no lo tape el cuadro de datos. */}
-      <Foto zona={fotoDeZona ? ruta.zona : undefined} coordenada={INICIOS[ruta.id]} alt={`Foto de la zona: ${ruta.zona}`} credito
+      <Foto ruta={ruta.id} zona={fotoDeZona ? ruta.zona : undefined} coordenada={INICIOS[ruta.id]} alt={`Foto de la zona: ${ruta.zona}`} credito
         className="size-full [&>a]:!top-16 [&>a]:!right-3 [&>a]:!bottom-auto" />
     </div>
     <Link prefetch={false} href={`/rutas/${ruta.id}`} aria-label={ruta.nombre} className="absolute inset-0 z-[1]" />

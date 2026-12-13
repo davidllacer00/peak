@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { FOTO_DE_ZONA, FOTOS, type NombreFoto } from "@/lib/fotos-fijas";
 import type { FotoZona } from "@/lib/peak/fotos";
+import { portadaDe } from "@/lib/portadas";
 import { Topo } from "../art";
 import { useFotos } from "../FotosZona";
 
@@ -21,17 +22,20 @@ function apuntar(foto: FotoZona) {
 }
 
 /**
- * `nombre` usa una foto fija; `zona` la de esa sierra; si no la hay, `coordenada` busca una cercana.
+ * `ruta` usa la portada propia de esa ruta, si está activada. `nombre` usa una foto fija; `zona` la de esa sierra; si no la hay, `coordenada` busca una cercana.
  * Las miniaturas piden el tamaño pequeño. `credito` lo escribe encima (para las fotos grandes).
  */
-export function Foto({ nombre, zona, coordenada, alt = "", mini = false, credito = false, className = "" }: {
-  nombre?: NombreFoto; zona?: string; coordenada?: [number, number]; alt?: string; mini?: boolean; credito?: boolean; className?: string;
+export function Foto({ ruta, nombre, zona, coordenada, alt = "", mini = false, credito = false, className = "" }: {
+  ruta?: string; nombre?: NombreFoto; zona?: string; coordenada?: [number, number]; alt?: string; mini?: boolean; credito?: boolean; className?: string;
 }) {
   const clave = nombre ?? (zona ? FOTO_DE_ZONA[zona] : undefined);
   const fija = clave ? FOTOS[clave] : undefined;
-  const { fotos } = useFotos(fija ? undefined : coordenada);
-  const foto = fija ?? fotos?.[0];
   const [rota, setRota] = useState<string>();
+  const propia = portadaDe(ruta, mini);
+  // Si la portada propia no carga, se vuelve a la foto con licencia.
+  const usarPropia = propia && rota !== propia.url;
+  const { fotos } = useFotos(fija || usarPropia ? undefined : coordenada);
+  const foto = usarPropia ? propia : fija ?? fotos?.[0];
   useEffect(() => { if (foto) apuntar(foto); }, [foto]);
   const url = mini ? foto?.url.replace("/1280px-", "/330px-") : foto?.url;
 
@@ -47,7 +51,7 @@ export function CreditosFotos() {
   const creditos = useSyncExternalStore((f) => { oyentes.add(f); return () => { oyentes.delete(f); }; }, () => lista, () => NINGUNA);
   if (!creditos.length) return null;
   return <details className="mx-auto max-w-6xl px-4 pb-6 text-sm text-ink-soft">
-    <summary className="min-h-11 cursor-pointer py-3">Créditos de las fotos (Wikimedia Commons)</summary>
+    <summary className="min-h-11 cursor-pointer py-3">Créditos de las fotos</summary>
     <ul className="space-y-1">{creditos.map((f) => <li key={f.archivo} className="[overflow-wrap:anywhere]"><a className="underline" href={f.archivo}>{f.autor} · {f.licencia}</a></li>)}</ul>
   </details>;
 }
