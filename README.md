@@ -4,31 +4,25 @@
 > «Llévate el chubasquero, que a las 2 se pone feo; si bajas mojado te enfrías en el
 > coche y te comes tres días de resfriado».
 
-Este repositorio es la **base técnica** del producto (práctica de IA del máster):
+**PEAK** es la web del proyecto (práctica de IA del máster): explorar rutas reales, preguntar al
+Tío Pepe (agente de ElevenLabs, por chat o voz), planificar salidas y compartirlas.
 
-- **Base de datos** en Supabase (Postgres + PostGIS), con un esquema pensado para recomendar,
-  personalizar y analizar.
-- **Pipeline de ingesta** de rutas reales: OpenStreetMap → GPX → métricas calculadas → Supabase.
-- **API** (Next.js Route Handlers, desplegable en Vercel). Será el conjunto de *tools* del futuro
-  agente conversacional de ElevenLabs. Devuelve JSON compacto y orientado a decisión.
+> **¿Retomas el proyecto?** Empieza por [docs/PEAK-TRASPASO.md](docs/PEAK-TRASPASO.md) y [PROGRESS.md](PROGRESS.md).
 
-Todavía no están hechos la landing, el agente de ElevenLabs, las alertas ni la integración con
-Google Calendar. La arquitectura ya está preparada para enchufarlos.
+## Qué es real y qué es de ejemplo
 
-> **¿Retomas el proyecto?** Empieza por [docs/TRASPASO.md](docs/TRASPASO.md): estado, pendientes y cómo seguir.
+| Parte | Estado |
+|---|---|
+| Rutas, mapas y medidas | Reales (OpenStreetMap), leídas de `data/` |
+| Tiempo y recomendación de equipo | Real (Open-Meteo) |
+| Tío Pepe (chat y voz) | Real (ElevenLabs) |
+| Cuentas y viajes | Reales (Supabase) |
+| Preferencias, favoritas y planificaciones | Se guardan en el navegador |
+| Comunidad, mensajes, publicaciones, actividad y logros | De ejemplo, marcados como DEMO, en el navegador |
 
-## Qué hace (visión completa)
-
-| Capacidad | Estado | Dónde vive |
-|---|---|---|
-| Buscar rutas por km, desnivel, dificultad, terreno o cercanía | ✅ | `GET /api/routes`, RPC `buscar_rutas` |
-| Ficha de ruta con puntos de interés, consejos y GPX | ✅ | `GET /api/route` |
-| Tiempo para la franja de la salida (lluvia, viento, UV, luz, frío arriba) | ✅ | `GET /api/weather` |
-| Consejos de la comunidad y del equipo | ✅ | `GET /api/tips`, tabla `consejos` |
-| «Este sábado podéis salir todos» | 🟡 datos + RPC listos | `disponibilidad`, RPC `disponibilidad_grupo` |
-| Qué llevar (calzado, chubasquero, crema…) | 🟡 reglas en BD | `catalogo_equipamiento`, `reglas_equipamiento` |
-| Aprender de las rutas hechas | 🟡 esquema listo | `ejecuciones` y vistas analíticas |
-| Agente de voz (ElevenLabs) y landing (Vercel) | ⏳ siguiente fase | — |
+**Pendiente:** las migraciones del catálogo de rutas (`supabase/migrations`) no están aplicadas en
+el proyecto de Supabase compartido. Por eso `/api/routes` y `/api/route` devuelven error y
+`/api/health` no lo detecta.
 
 ## Stack
 
@@ -52,7 +46,7 @@ docs/               api.md (endpoints con ejemplos) · datos.md (modelo y decisi
 
 ```bash
 npm install
-cp .env.example .env.local          # y rellena las claves de Supabase
+cp .env.example .env.local          # y rellena las claves de Supabase y los agentes de ElevenLabs
 npm run dev                         # http://localhost:3000
 npm run check                       # lint + typecheck + tests
 ```
