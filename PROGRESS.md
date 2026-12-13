@@ -17,7 +17,8 @@ Todos los módulos M01–M17 están implementados y navegables. El detalle por f
 - Revisión independiente (14 fallos corregidos) y rendimiento comparado.
 
 ## Pendiente
-- Subir a GitHub y desplegar en Vercel (variables de `.env.example`).
+- Publicada en https://peak-gold-omega.vercel.app desde `davidllacer00/peak`. Las portadas propias están activas y sus permisos sin comprobar.
+- Ajustar en Supabase las direcciones de retorno de los correos para el dominio publicado.
 - Aplicar en Supabase las migraciones del catálogo de rutas y cargarlas.
 - Sin probar: correo de recuperación real, registro real, voz con micrófono, GPS andando, móvil físico, lector de pantalla.
 
