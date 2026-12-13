@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import { SITE } from "@/lib/peak/site";
 import "./globals.css";
 import { Apariencia } from "@/components/Apariencia";
+import { SincronizarCuenta } from "@/components/SincronizarCuenta";
 
 // Una sola familia variable: un archivo para todos los pesos.
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
@@ -24,7 +25,7 @@ const PRIMERA_VEZ = 'try{if(location.pathname==="/"&&!location.hash&&!JSON.parse
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es" data-scroll-behavior="smooth" className={jakarta.variable}>
-      <body className="antialiased"><script dangerouslySetInnerHTML={{ __html: PRIMERA_VEZ }} /><Apariencia />{children}</body>
+      <body className="antialiased"><script dangerouslySetInnerHTML={{ __html: PRIMERA_VEZ }} /><Apariencia /><SincronizarCuenta />{children}</body>
     </html>
   );
 }

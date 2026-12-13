@@ -71,7 +71,7 @@ export function AuthForm() {
           <button type="button" className="mt-auto min-h-11 w-full cursor-pointer pt-4 font-bold text-brand" onClick={() => cambiar(!signUp)}>
             {signUp ? "Ya tengo cuenta" : "Crear una cuenta"}
           </button>
-          <p className="text-center text-xs text-ink-soft">Guardamos tu correo y tus viajes en Supabase (servidor en la UE) solo para este proyecto académico.</p>
+          <p className="text-center text-xs text-ink-soft">Guardamos tu correo, viajes, perfil, favoritas y rutas hechas en Supabase (servidor en la UE) solo para este proyecto académico.</p>
         </form>
       </div>
       <Foto nombre="atardecer" credito className="hidden lg:block" />

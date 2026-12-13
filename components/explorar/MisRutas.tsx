@@ -1,12 +1,13 @@
 "use client";
 
 /**
- * «Mis rutas»: tus favoritas y cuántas veces has completado cada una. Las favoritas viven en este navegador;
- * las veces salen de las actividades de ejemplo (PEAK aún no registra salidas reales), y así se dice.
+ * «Mis rutas»: tus favoritas y cuántas veces has completado cada una. Las veces salen de lo marcado con
+ * «La he hecho»; mientras no haya nada marcado, de las actividades de ejemplo, y así se dice.
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { INICIOS } from "@/lib/catalogo";
+import { useHechas } from "@/lib/hechas";
 import { GRABACIONES_INICIALES } from "@/lib/demo/actividad";
 import { ACTIVIDADES } from "@/lib/demo/datos";
 import { CLAVE_DEMOS_ACTIVAS, useDemo } from "@/lib/demo/estado";
@@ -31,8 +32,11 @@ export function MisRutas({ catalogo }: { catalogo: RutaCatalogo[] }) {
   const favoritas = useFavoritas();
   const [demos] = useLocal(CLAVE_DEMOS_ACTIVAS, true);
   const [grabaciones] = useDemo("actividades", GRABACIONES_INICIALES);
-  const hechas = demos ? [...grabaciones, ...ACTIVIDADES] : [];
-  const veces = (id: string) => hechas.filter((a) => a.ruta.id === id).length;
+  // En cuanto marcas una ruta como hecha, los ejemplos dejan de contar.
+  const mias = useHechas();
+  const ejemplos = demos && mias.length === 0;
+  const veces = (id: string) => mias.length ? mias.filter((h) => h.ruta === id).length
+    : ejemplos ? [...grabaciones, ...ACTIVIDADES].filter((a) => a.ruta.id === id).length : 0;
   const { preferencias: { unidades } } = usePreferencias();
   const [traidas, setTraidas] = useState<{ ids: readonly string[]; rutas: RouteDetail[] }>();
   const [intento, setIntento] = useState(0);
@@ -63,7 +67,7 @@ export function MisRutas({ catalogo }: { catalogo: RutaCatalogo[] }) {
 
   return <div className="mx-auto max-w-3xl space-y-4 px-4 py-4 sm:py-8">
     <h1 className="text-3xl">Mis rutas</h1>
-    {demos && filas.some((r) => veces(r.id) > 0) && <DemoMarca>Las veces completadas son de ejemplo, no son tuyas</DemoMarca>}
+    {ejemplos && filas.some((r) => veces(r.id) > 0) && <DemoMarca>Las veces completadas son de ejemplo, no son tuyas</DemoMarca>}
 
     <div className="space-y-2" aria-live="polite">
       {cargando && <p>Buscando tus favoritas…</p>}

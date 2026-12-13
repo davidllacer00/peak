@@ -14,6 +14,7 @@ import { Foto } from "./ui/Foto";
 import { Segmentos } from "./ui/Segmentos";
 import { Favorita } from "./Favorita";
 import { FotoConCredito, useFotos } from "./FotosZona";
+import { LaHeHecho } from "./LaHeHecho";
 import { Icono, type NombreIcono } from "./iconos";
 import { MapaRuta } from "./MapaRuta";
 import { PerfilSubida } from "./PerfilSubida";
@@ -142,6 +143,7 @@ export function FichaRuta({ id }: { id: string }) {
           <span className="absolute inset-x-0 bottom-0 bg-black/60 py-1 text-sm font-bold text-white">Ver fotos</span>
         </button>
       </div>}
+      <LaHeHecho ruta={{ ruta: id, nombre: ruta.name, zona: ruta.province ?? "", km: medida?.km ?? ruta.km, desnivelM: subida ?? 0 }} />
       {medida && <Preparacion id={id} />}
       {aviso}
     </div>

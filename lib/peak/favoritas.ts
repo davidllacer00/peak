@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { anotar } from "../pendientes";
 
 const clave = "peak:favoritas";
 const evento = "peak:favoritas-cambio";
@@ -49,8 +50,7 @@ export function useFavoritas() {
   return useSyncExternalStore(subscribe, snapshot, () => vacias);
 }
 
-export function cambiarFavorita(id: string) {
-  const nuevas = alternarFavorita(snapshot(), id);
+function escribir(nuevas: readonly string[]) {
   try {
     window.localStorage.setItem(clave, JSON.stringify(nuevas));
     sinAlmacenamiento = undefined;
@@ -58,4 +58,15 @@ export function cambiarFavorita(id: string) {
     sinAlmacenamiento = nuevas;
   }
   window.dispatchEvent(new Event(evento));
+}
+
+export const favoritasGuardadas = () => snapshot();
+
+/** Pone la lista que llega de la cuenta. */
+export const reemplazarFavoritas = (nuevas: readonly string[]) => escribir(nuevas);
+
+export function cambiarFavorita(id: string) {
+  const nuevas = alternarFavorita(snapshot(), id);
+  escribir(nuevas);
+  anotar(`fav:${id}`, nuevas.includes(id));
 }

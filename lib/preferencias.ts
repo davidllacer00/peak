@@ -1,9 +1,10 @@
 "use client";
 
-/** Preferencias del senderista. Son reales y se guardan solo en este navegador. */
-import { useMemo } from "react";
+/** Preferencias del senderista. Se guardan en este navegador y, si hay cuenta, también en ella. */
+import { useCallback, useMemo } from "react";
 import type { Nivel, Transporte } from "./asesor";
 import { useLocal } from "./local";
+import { anotar } from "./pendientes";
 
 export const CLAVE_PREFERENCIAS = "peak:preferencias";
 
@@ -41,7 +42,11 @@ export const AVATARES = ["#006241", "#10261e", "#8a6d2f", "#4a5aa8"] as const;
 const vale = <T extends string>(valor: T, admitidos: readonly string[], otro: T) => admitidos.includes(valor) ? valor : otro;
 
 export function usePreferencias() {
-  const [guardadas, fijar, listo] = useLocal(CLAVE_PREFERENCIAS, SIN_PREFERENCIAS);
+  const [guardadas, escribir, listo] = useLocal(CLAVE_PREFERENCIAS, SIN_PREFERENCIAS);
+  const fijar = useCallback((siguiente: Preferencias | ((actual: Preferencias) => Preferencias)) => {
+    escribir(siguiente);
+    anotar("perfil");
+  }, [escribir]);
   const preferencias = useMemo((): Preferencias => ({
     ...guardadas,
     nivel: vale(guardadas.nivel, RITMOS.map(([v]) => v), ""),

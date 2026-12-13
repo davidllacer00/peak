@@ -37,7 +37,7 @@ export function Ajustes() {
   return <Pantalla area="mipeak" titulo="Ajustes" ancho="max-w-2xl">
     <div className="space-y-2">
       <Bloque titulo="Cuenta" icono="cuenta" valor={user ? "Con sesión" : "Sin entrar"}>
-        <p>{user ? <>Dentro como <strong className="[overflow-wrap:anywhere]">{user.email}</strong></> : "No has entrado. Con cuenta se guardan tus viajes y maletas."}</p>
+        <p>{user ? <>Dentro como <strong className="[overflow-wrap:anywhere]">{user.email}</strong></> : "No has entrado. Con cuenta se guardan tus viajes, maletas, perfil, favoritas y rutas hechas."}</p>
         <Link href="/perfil" prefetch={false} className="chip">Editar perfil y preferencias</Link>
       </Bloque>
       <Bloque titulo="Notificaciones" icono="campana" valor="No disponibles"><p>PEAK todavía no envía avisos. Cuando lo haga, se activarán aquí.</p></Bloque>
@@ -54,14 +54,17 @@ export function Ajustes() {
         <Link href="/actividad/descargas" prefetch={false} className="chip">Descargas (demo)</Link>
       </Bloque>
       <Bloque titulo="Privacidad y seguridad" icono="escudo">
-        <p>Preferencias, favoritas, planificaciones y demos se guardan solo en este navegador. Tu correo y tus viajes, en Supabase. Lo que digas o escribas a Tío Pepe en el chat o por voz se envía a ElevenLabs.</p>
+        <p>Sin cuenta, todo se guarda solo en este navegador. Con cuenta, tu correo, viajes, perfil, favoritas y rutas hechas se guardan en Supabase; las planificaciones y las demos siguen solo aquí. Lo que digas o escribas a Tío Pepe en el chat o por voz se envía a ElevenLabs.</p>
         <button type="button" className="btn btn-outline" onClick={async () => {
-          if (!window.confirm("¿Borrar de este navegador tus preferencias, favoritas, planificaciones y demos? Tu cuenta y tus viajes no se tocan.")) return;
+          if (!window.confirm("¿Borrar de este navegador tus preferencias, favoritas, rutas hechas, planificaciones y demos? Lo que esté en tu cuenta no se toca.")) return;
           try {
             await reiniciarDemos();
             borrarLocal("peak:preferencias");
             borrarLocal("peak:favoritas");
             borrarLocal("peak:planes");
+            borrarLocal("peak:hechas");
+            borrarLocal("peak:pendientes");
+            borrarLocal("peak:cuenta");
             setAviso("Borrado.");
           } catch {
             setAviso("No se pudieron borrar los archivos de las demos en este navegador.");
